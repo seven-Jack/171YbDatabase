@@ -6,6 +6,8 @@ test('homepage shows the latest update and expands a scrollable history in order
   const trigger = page.locator('#siteUpdates > summary');
   const latest = '2026-12-04 · 里德堡跃迁 · 默认展示从 6 条扩展为 144 条 R017 零场分支';
   await expect(trigger.locator('.site-updates-latest')).toHaveText(latest);
+  await expect(trigger).toHaveText(`${latest}⌄`);
+  await expect(trigger).toHaveAccessibleName(`近期更新 · ${latest}`);
   await expect(trigger.locator('.site-updates-latest')).toHaveCSS('white-space', 'nowrap');
   const subtitle = await page.locator('#top .subtitle').boundingBox();
   expect((await trigger.boundingBox()).y).toBeGreaterThanOrEqual(subtitle.y + subtitle.height - 1);

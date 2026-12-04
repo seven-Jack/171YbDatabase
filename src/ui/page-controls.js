@@ -11,7 +11,9 @@ function initSiteUpdates() {
   const updates = document.getElementById('siteUpdates');
   if (!updates) return;
   const summary = updates.querySelector('summary');
-  writeUpdateSummary(summary.querySelector('.site-updates-latest'), publicUpdates[0]);
+  const latest = summary.querySelector('.site-updates-latest');
+  writeUpdateSummary(latest, publicUpdates[0]);
+  summary.setAttribute('aria-label', `近期更新 · ${latest.textContent}`);
   const recent = document.getElementById('recentUpdateList');
   const older = document.getElementById('olderUpdateList');
 
