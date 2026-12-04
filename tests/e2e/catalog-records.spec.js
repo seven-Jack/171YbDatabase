@@ -8,17 +8,17 @@ async function downloadJSON(page,button){
   return JSON.parse(await readFile(await download.path(),'utf8'));
 }
 
-test('Rydberg table defaults to R017 branches and keeps legacy estimates under historical comparison',async({page})=>{
+test('Rydberg table defaults to all 144 R017 branches and keeps legacy estimates under historical comparison',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('yb171.onboarding.556.v1','skipped'));
   await page.goto('./');
   const tab=page.getByRole('tab',{name:/里德堡跃迁/});
   await tab.click();
-  await expect(tab).toHaveText('里德堡跃迁 6');
+  await expect(tab).toHaveText('里德堡跃迁 144');
   const table=page.locator('#rydberg-data-table');
   const rows=table.locator(':scope > tbody > tr[data-row-id]');
-  await expect(rows).toHaveCount(6);
-  await expect(table.locator('[data-adoption="current"]')).toHaveCount(6);
-  for (const n of [50,65,80]) {
+  await expect(rows).toHaveCount(144);
+  await expect(table.locator('[data-adoption="current"]')).toHaveCount(144);
+  for (const n of [29,50,65,80,100]) {
     await expect(table.locator(`[data-row-id="NS-${n}-F12"]`)).toContainText(`${n}S · F′=1/2`);
     await expect(table.locator(`[data-row-id="NS-${n}-F32"]`)).toContainText(`${n}S · F′=3/2`);
   }
@@ -29,12 +29,14 @@ test('Rydberg table defaults to R017 branches and keeps legacy estimates under h
   await expect(table.locator('[data-row-id="NS-65-F32"] [data-column="wavelength_vac_nm"]')).toHaveText('301.888533 nm');
   const history=page.getByRole('button',{name:'显示历史对照（7 条）'});
   await history.click();
-  await expect(rows).toHaveCount(13);
+  await expect(rows).toHaveCount(151);
   const oldR2=table.locator('[data-row-id="R2"]');
   await expect(oldR2.locator('[data-adoption="historical"]')).toHaveText('历史对照');
   await expect(oldR2.locator('[data-column="wavelength_vac_nm"]')).toHaveText('301.87 nm');
+  await expect.poll(()=>page.getByRole('region',{name:'R017 零场里德堡跃迁表'}).evaluate(region=>region.scrollTop)).toBeGreaterThan(0);
   await page.getByRole('button',{name:'收起历史对照'}).click();
   await expect(oldR2).toHaveCount(0);
+  await expect(rows).toHaveCount(144);
 });
 
 test('65S search distinguishes adopted and archived records, exports scopes and loads the requested branch',async({page})=>{
