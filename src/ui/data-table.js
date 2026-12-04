@@ -1,4 +1,4 @@
-import {formatLifetime} from './format.js';
+import {formatLifetime,signedScientific} from './format.js';
 import {getRecordAdoption} from './record-adoption.js';
 import {RYDBERG_SERIES_TRANSITIONS,getQuantity,getSourceRecord} from '../data/catalog.js';
 import {createFieldView,createDipoleFieldViews,renderFieldSourceHTML,renderR2ProvenanceHTML,renderBatchRelationHTML,escapeHTML,formatFrequency} from './source-panel.js';
@@ -75,6 +75,11 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
   const cleanups=[];
   const coreRenderListeners=new Set();
   const searchable=new Map([...CORE_TRANSITIONS,...RYDBERG_SERIES_TRANSITIONS].map(row=>[row.id,row]));
+  const rydbergRows=RYDBERG_SERIES_TRANSITIONS.filter(row=>[50,65,80].includes(row.n)).map(row=>({
+    ...row,energy_cm:1e7/row.wavelength_vac_nm,excitation:'单光子',
+    rab_freq:'需指定通道、功率与束腰',forbidden_reason:'奇偶性改变；具体通道由 F、mF 和偏振确定'
+  }));
+  let showHistoricalRydberg=false;
   let coreLimit=Infinity;
   let coreFilterIds=null;
   const bind=(target,event,listener)=>{target.addEventListener(event,listener);cleanups.push(()=>target.removeEventListener(event,listener));};
@@ -84,7 +89,7 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
   const rydCols=['id','label','n','wavelength_vac_nm','energy_cm','excitation','rab_freq','classification','multipole','forbidden_reason','source'];
   const stateCols=['series','n','nstar','energy_cm','binding_cm','radius_um','lifetime_us','C6_ghz_um6','blockade_um','source'];
   const defectCols=['series','term','delta0','delta2','range','note','source'];
-  const definitions=[['core',CORE_TRANSITIONS,coreCols,false],['rydberg',RYDBERG_TRANSITIONS,rydCols,true],['states',RYDBERG_STATES,stateCols,true],['defects',QUANTUM_DEFECTS,defectCols,true]];
+  const definitions=[['core',CORE_TRANSITIONS,coreCols,false],['rydberg',rydbergRows,rydCols,true],['states',RYDBERG_STATES,stateCols,true],['defects',QUANTUM_DEFECTS,defectCols,true]];
 
   function infoTip(model,content) {
     return `<button type="button" class="info-tip" aria-label="${escapeHTML(model.title)}，查看来源说明" data-tooltip="${escapeHTML(JSON.stringify(model))}">${content}</button>`;
@@ -103,7 +108,7 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
     const source=row.source||'详见来源与条件';
     const field=createFieldView(row.id,column);
     const cellTip=(title,content,quantityColumn=column)=>infoTip(buildTableTooltipModel(row,quantityColumn,tableId,title),content);
-    if (column==='classification' && (row.id==='R2'||(tableId==='rydberg' && row.classification==='强' && row.multipole==='E1'))) {
+    if (column==='classification' && (row.id==='R2'||(tableId==='rydberg' && (row.Fp!==undefined || row.classification==='强') && row.multipole==='E1'))) {
       return '<span class="badge badge-ungraded">E1 允许 · 耦合未分级</span>';
     }
     if (tableId==='core') {
@@ -146,7 +151,16 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
       }
     }
     if (column==='id') return `<span class="mono">${escapeHTML(row.id)}</span>`;
-    if (column==='source') return `<div class="src-text">${row.id==='R2'?`<span class="record-status" data-adoption="historical">历史对照 · R2</span><br>`:''}${escapeHTML(source)}</div>`;
+    if (tableId==='rydberg') {
+      const isBranch=row.Fp!==undefined;
+      if (column==='source') return isBranch
+        ? `<span class="record-status" data-adoption="current">R017 零场计算</span>${sourceSummaryHTML(row)}`
+        : `<div class="src-text"><span class="record-status" data-adoption="historical">历史对照</span><br>${escapeHTML(source)}</div>`;
+      if (isBranch && column==='wavelength_vac_nm') return cellTip('真空波长',`<span class="mono">${row.wavelength_vac_nm.toFixed(6)} nm</span>`);
+      if (isBranch && column==='energy_cm') return `<span class="mono">${row.energy_cm.toFixed(6)} cm⁻¹</span>`;
+      if (isBranch && column==='rab_freq') return `${cellTip('F 级约化矩阵元',`<span class="mono">${signedScientific(row.d_num,5)} ea₀</span>`,'d_num')}<div class="wl-sub">${row.rab_freq}</div>`;
+    }
+    if (column==='source') return `<div class="src-text">${escapeHTML(source)}</div>`;
     if (tableId==='states'&&['lifetime_us','C6_ghz_um6','blockade_um'].includes(column)) return '<span class="mono" title="历史标度锚点缺乏适用态证据；数值归档于 data/literature，不作为预测展示">—</span>';
     if (column==='label') return `<div class="trans-label">${escapeHTML(row.label)}</div><div class="trans-pair">${escapeHTML(row.lower)} → ${escapeHTML(row.upper_full||row.upper)}</div>`;
     if (column==='wavelength_vac_nm') return `<div class="wl-cell"><span class="wl-dot" style="background:${escapeHTML(row.color)}"></span>${escapeHTML(row.wavelength_vac_nm)} nm</div>`;
@@ -165,7 +179,9 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
     if (!table) return;
     const tbody=table.querySelector('tbody');
     const visible=tableId==='core'&&coreFilterIds!==null?[...coreFilterIds].map(id=>searchable.get(id)).filter(Boolean):data;
-    tbody.innerHTML=sortTableRows(visible,sortStates[tableId]).slice(0,tableId==='core'?coreLimit:Infinity).map(row=>`<tr${isRyd?' class="ryd-row"':''} data-row-id="${escapeHTML(row.id||'')}">${columns.map(column=>`<td data-column="${column}">${formatCell(row,column,tableId)}</td>`).join('')}</tr>`).join('');
+    const sorted=sortTableRows(visible,sortStates[tableId]);
+    if (tableId==='rydberg'&&showHistoricalRydberg) sorted.push(...sortTableRows(RYDBERG_TRANSITIONS,sortStates[tableId]));
+    tbody.innerHTML=sorted.slice(0,tableId==='core'?coreLimit:Infinity).map(row=>`<tr${isRyd?' class="ryd-row"':''} data-row-id="${escapeHTML(row.id||'')}">${columns.map(column=>`<td data-column="${column}">${formatCell(row,column,tableId)}</td>`).join('')}</tr>`).join('');
     table.querySelectorAll('th[data-sort]').forEach(header=>{
       const active=sortStates[tableId].col===header.dataset.sort;
       header.classList.toggle('sort-asc',active&&sortStates[tableId].dir==='asc');header.classList.toggle('sort-desc',active&&sortStates[tableId].dir==='desc');
@@ -180,7 +196,24 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
   definitions.forEach(([tableId,data,columns,isRyd])=>{
     const table=document.querySelector(`table[data-table="${tableId}"]`);if (!table) return;
     const headers=Array.from(table.querySelectorAll('thead th'));
-    if (tableId==='rydberg') headers[7].textContent='允许性 / 耦合';
+    if (tableId==='rydberg') {
+      headers[6].textContent='F 级约化矩阵元 / Rabi 条件';
+      delete headers[6].dataset.sort;
+      headers[7].textContent='允许性 / 耦合';
+      table.id ||= 'rydberg-data-table';
+      const controls=document.createElement('div');controls.className='table-controls';
+      const button=document.createElement('button');button.type='button';button.className='table-columns-toggle';
+      button.textContent=`显示历史对照（${RYDBERG_TRANSITIONS.length} 条）`;
+      button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',table.id);
+      bind(button,'click',()=>{
+        showHistoricalRydberg=!showHistoricalRydberg;
+        button.setAttribute('aria-expanded',String(showHistoricalRydberg));
+        button.textContent=showHistoricalRydberg?'收起历史对照':`显示历史对照（${RYDBERG_TRANSITIONS.length} 条）`;
+        renderTable(tableId,data,columns,isRyd);
+      });
+      controls.append(button);table.closest('.table-wrap').prepend(controls);
+      cleanups.push(()=>controls.remove());
+    }
     if (tableId==='core') {
       headers[9].textContent='原记录分级';
       headers[2].textContent='真空波长 λ / nm';headers[6].textContent='线宽频率系数';headers[8].textContent='矩阵元 / 约定';headers[13].textContent='来源与条件';
@@ -211,7 +244,7 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
     bind(button,'click',()=>selectTab(button));
     bind(button,'keydown',event=>{let target;if(event.key==='ArrowRight')target=(index+1)%tabButtons.length;else if(event.key==='ArrowLeft')target=(index+tabButtons.length-1)%tabButtons.length;else if(event.key==='Home')target=0;else if(event.key==='End')target=tabButtons.length-1;else return;event.preventDefault();tabButtons[target].focus();selectTab(tabButtons[target]);});
   });
-  const counts={core:CORE_TRANSITIONS.length,rydberg:RYDBERG_TRANSITIONS.length,states:RYDBERG_STATES.length,defects:QUANTUM_DEFECTS.length};
+  const counts={core:CORE_TRANSITIONS.length,rydberg:rydbergRows.length,states:RYDBERG_STATES.length,defects:QUANTUM_DEFECTS.length};
   tabButtons.forEach(button=>{const count=button.querySelector('.count');if(count)count.textContent=counts[button.dataset.tab];});
   const metaCore=document.getElementById('metaCoreCount');if(metaCore)metaCore.textContent=`${counts.core} 条`;
   const list=document.getElementById('refList');
