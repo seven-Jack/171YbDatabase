@@ -10,13 +10,25 @@ test('homepage shows the latest update and expands a scrollable history in order
   await expect(trigger).toHaveText(`${diaryLabel}⌄`);
   await expect(trigger).toHaveAccessibleName(diaryLabel);
   await expect(trigger.locator('.site-updates-latest')).toHaveCSS('white-space', 'nowrap');
+  await expect(trigger).toHaveCSS('color', 'rgba(207, 222, 246, 0.64)');
   const subtitle = await page.locator('#top .subtitle').boundingBox();
   expect((await trigger.boundingBox()).y).toBeGreaterThanOrEqual(subtitle.y + subtitle.height - 1);
 
   const history = page.getByRole('region', {name: '网页更新记录', includeHidden: true});
   await expect(history).toBeHidden();
+  const nav = page.locator('#sectionNav');
+  const navTop = (await nav.boundingBox()).y;
   await trigger.press('Enter');
   await expect(history).toBeVisible();
+  await expect(history).toHaveCSS('position', 'absolute');
+  await expect(history).toHaveCSS('background-color', 'rgba(16, 26, 40, 0.82)');
+  await expect(history).toHaveCSS('color', 'rgba(207, 222, 246, 0.64)');
+  expect((await nav.boundingBox()).y).toBeCloseTo(navTop, 0);
+  expect(await history.evaluate(region => {
+    const x = region.getBoundingClientRect().left + 16;
+    const y = document.getElementById('sectionNav').getBoundingClientRect().top + 10;
+    return region.contains(document.elementFromPoint(x, y));
+  })).toBe(true);
   const recent = page.locator('#recentUpdateList > li');
   const older = page.locator('#olderUpdateList > li');
   await expect(recent).toHaveCount(10);
@@ -30,7 +42,12 @@ test('homepage shows the latest update and expands a scrollable history in order
   await expect.poll(() => history.evaluate(region => region.scrollTop)).toBeGreaterThan(0);
   await expect(older.last()).toBeInViewport();
 
+  await history.press('Escape');
+  await expect(history).toBeHidden();
+  await expect(trigger).toBeFocused();
   await trigger.click();
+  await expect(history).toBeVisible();
+  await page.locator('#top h1').click();
   await expect(history).toBeHidden();
   await page.locator('#data-tab-rydberg').click();
   await expect(page.locator('[data-public-update="r017-all-transitions"]')).toHaveText(latest);
