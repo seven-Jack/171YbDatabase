@@ -53,8 +53,6 @@ thead th{text-transform:none;letter-spacing:normal;font-size:12px;}
 .source-meta,.source-audit,.source-extra,.source-links{font-size:13px;color:var(--text-1);overflow-wrap:anywhere;}
 .source-links a{color:var(--accent);}
 .data-table .source-grid{grid-template-columns:1fr;}
-.recent-changes{margin-top:16px;text-align:left;font-size:13px;}
-.recent-changes ul{padding-left:20px;}
 .table-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0;}
 .table-columns-toggle{font:inherit;font-size:13px;color:var(--text-0);background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:7px 12px;}
 .info-tip{font:inherit;color:inherit;border:0;background:transparent;text-align:left;padding:0;}
