@@ -49,6 +49,14 @@
     <div class="header-left">
       <h1 class="title"><span class="hero-isotope"><sup>171</sup>Yb</span><span class="hero-title-text">跃迁数据图谱</span></h1>
       <p class="subtitle">查询跃迁与零场 nS 光谱，按实际通道计算单光子耦合。</p>
+      <details class="site-updates" id="siteUpdates" hidden>
+        <summary aria-controls="siteUpdateHistory"><span class="site-updates-latest"></span><span class="site-updates-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="site-updates-history" id="siteUpdateHistory" role="region" aria-label="网页更新记录" tabindex="0">
+          <ol id="recentUpdateList" aria-label="最近 10 条更新"></ol>
+          <p class="site-updates-older">更早的更新</p>
+          <ol id="olderUpdateList" start="11" aria-label="更早的更新"></ol>
+        </div>
+      </details>
       <div class="hero-actions"><a href="#secLevel">打开能级图</a><a href="#secData" data-open-search>检索数据</a></div>
     </div>
     <div class="header-right">
@@ -621,7 +629,8 @@
     <!-- Rydberg Transitions Table -->
     <div class="tab-panel" id="tab-rydberg">
       <aside class="science-scope" aria-label="里德堡跃迁更新记录">
-        <p><strong>更新记录 · <time datetime="2026-12-04">2026-12-04</time></strong>　全表列出 R017 的 ³P₀ → 29S–100S 共 144 条零场跃迁，含两条 F′ 分支的波长、波数和 F 级约化矩阵元。原 R1–R7（含 R2 的 301.87 nm）可在「显示历史对照」中查看。</p>
+        <p data-public-update="r017-all-transitions"></p>
+        <p>原 R1–R7（含 R2 的 301.87 nm）可在「显示历史对照」中查看。</p>
       </aside>
       <div class="table-wrap">
         <div class="table-scroll" style="max-height: 34rem" role="region" tabindex="0" aria-label="R017 零场里德堡跃迁表">
@@ -650,7 +659,7 @@
     <!-- Rydberg States Table -->
     <div class="tab-panel" id="tab-states">
       <aside class="science-scope" aria-label="里德堡态参数更新记录">
-        <p><strong>更新记录 · <time datetime="2026-12-04">2026-12-04</time></strong>　态参数改用 R017 的 29S–100S 零场结果，逐行列出两条 F′ 分支。旧单通道估算见下方「历史对照」。</p>
+        <p data-public-update="r017-state-parameters"></p>
         <p>能级以中性原子基态为零点。ν 与束缚波数以离子芯 F<sub>c</sub>=1 的电离阈值为基准。表中为 <a href="#diagram-source-internal-r017-ns-20261111">R017 模型值</a>，物理不确定度未评估。</p>
       </aside>
       <div class="table-wrap">
@@ -834,16 +843,7 @@
       <p class="review-preview-note"><strong>核查边界</strong>：578 nm 的绝对实验标定仍未闭合；图表读数为当前模型计算。代码、数据与公式版本分别记录于上方。</p>
     </section>
 
-    <details class="recent-changes">
-      <summary><span class="updates-heading"><span class="footer-eyebrow">RECENT CHANGES</span><span class="updates-title">近期更新</span></span><span class="updates-count">3 项</span><span class="updates-indicator" aria-hidden="true"></span></summary>
-      <ul>
-        <li><span class="update-category">输入定义</span><p>区分功率位置、偏振分量与光束尺寸；支持三向求解和旧配置恢复。</p></li>
-        <li><span class="update-category">证据状态</span><p>578 nm 分层展示 Xu／Offer 核查，保留来源缺口与条件边界。</p></li>
-        <li><span class="update-category">图表读数</span><p>支持曲线吸附、固定读数、束腰显示，以及工作点聚焦与视图恢复。</p></li>
-      </ul>
-    </details>
-
-    <div class="footer-bottom"><span>© 太一量生 · 研发-理论部</span><a href="#sectionNav">返回分区导航 <span aria-hidden="true">↑</span></a></div>
+    <div class="footer-bottom"><span>© 太一量生 · 研发-理论部</span><a href="#siteUpdates" data-open-site-updates>查看更新记录 <span aria-hidden="true">↑</span></a><a href="#sectionNav">返回分区导航 <span aria-hidden="true">↑</span></a></div>
   </footer>
 
 </div>

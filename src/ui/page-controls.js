@@ -1,4 +1,51 @@
+import {publicUpdates} from '../data/public-updates.js';
+
+function writeUpdateSummary(element, update) {
+  const date = document.createElement('time');
+  date.dateTime = update.publishedAt;
+  date.textContent = update.publishedAt.slice(0, 10);
+  element.replaceChildren(date, ` · ${update.area} · ${update.summary}`);
+}
+
+function initSiteUpdates() {
+  const updates = document.getElementById('siteUpdates');
+  if (!updates) return;
+  const summary = updates.querySelector('summary');
+  const latest = summary.querySelector('.site-updates-latest');
+  writeUpdateSummary(latest, publicUpdates[0]);
+  summary.setAttribute('aria-label', `近期更新 · ${latest.textContent}`);
+  const recent = document.getElementById('recentUpdateList');
+  const older = document.getElementById('olderUpdateList');
+
+  publicUpdates.forEach((update, index) => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = new URL(update.reference, 'https://github.com/seven-Jack/171YbDatabase/');
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    writeUpdateSummary(link, update);
+    item.append(link);
+    if (update.detail) {
+      const detail = document.createElement('p');
+      detail.textContent = update.detail;
+      item.append(detail);
+    }
+    (index < 10 ? recent : older).append(item);
+  });
+
+  document.querySelectorAll('[data-public-update]').forEach(element => {
+    const update = publicUpdates.find(record => record.id === element.dataset.publicUpdate);
+    if (update) writeUpdateSummary(element, update);
+  });
+  document.querySelector('[data-open-site-updates]')?.addEventListener('click', () => {
+    updates.open = true;
+    summary.focus({preventScroll: true});
+  });
+  updates.hidden = false;
+}
+
 export function initPageControls(HYPERFINE_DATA) {
+  initSiteUpdates();
   document.querySelectorAll("[data-hfs-a]").forEach(el=>{el.textContent=String(HYPERFINE_DATA[el.dataset.hfsA].A);});
   // Background changes are independent of the selected line palette and physics.
   const opticalStage = document.querySelector('.diagram-wrap[data-canvas-theme]');
@@ -12,26 +59,6 @@ export function initPageControls(HYPERFINE_DATA) {
       opticalStage.dispatchEvent(new CustomEvent('canvas-theme-change'));
     });
   });
-// ===== Changelog toggle =====
-(function() {
-  const panel = document.getElementById('changelogPanel');
-  const header = panel && panel.querySelector('.changelog-header');
-  if (!header) return;
-  function togglePanel() {
-    const open = panel.classList.toggle('open');
-    header.setAttribute('aria-expanded', String(open));
-    const icon = header.querySelector('.changelog-icon');
-    if (icon) icon.textContent = open ? '▼' : '▶';
-  }
-  header.addEventListener('click', togglePanel);
-  header.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      togglePanel();
-    }
-  });
-})();
-
 // ===== Calc-note toggle (计算口径折叠) =====
 (function() {
   const panel = document.getElementById('calcNotePanel');
