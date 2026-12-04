@@ -111,7 +111,7 @@ test('filters compose with numeric sorting and the original five or fourteen tab
   await expect(table.locator('thead th:visible')).toHaveCount(5);
   await page.locator('#tableTabs [data-tab="states"]').click();
   await expect(page.locator('#dataBrowser')).toBeHidden();
-  await expect(page.locator('table[data-table="states"] tbody tr')).toHaveCount(21);
+  await expect(page.locator('table[data-table="states"] tbody tr')).toHaveCount(144);
   await page.locator('#tableTabs [data-tab="core"]').click();
   expect(await ids(page)).toEqual(sorted);
 });

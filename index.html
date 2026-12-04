@@ -582,7 +582,7 @@
         里德堡跃迁 <span class="count">7</span>
       </button>
       <button class="tab-btn" data-tab="states">
-        里德堡态参数 <span class="count">21</span>
+        里德堡态参数 <span class="count">144</span>
       </button>
       <button class="tab-btn" data-tab="defects">
         量子缺陷 <span class="count">6</span>
@@ -649,26 +649,20 @@
 
     <!-- Rydberg States Table -->
     <div class="tab-panel" id="tab-states">
-      <aside class="science-scope" aria-label="里德堡标度参数的适用范围">
-        <p><strong>单通道标度示意 · 尚未独立物理验证</strong>：模型 legacy-rydberg-scaling-v1；本表 n* 是标度模型的有效主量子数，与 65S 零场 MQDT 表中按离子芯阈值定义的 ν 不能直接互换。</p>
-        <p><strong>寿命、C₆ 与阻塞半径已隔离：</strong>旧寿命锚点没有高 n 适用证据；旧 C₆ 锚点将 Peper 图 6 中用于对比的 Rb n=57 误作 Yb 态。对应数值停止在此表及其生产数组中输出，原值保留在本地审计档案。</p>
-        <p><strong>可定位的文献点：</strong>Peper 的 C₆/h≈34 GHz·µm⁶ 对应 ¹⁷¹Yb 三重连通 ν≈54.28、F=1/2、mF=−1/2，B=4.88(6) G、θ=π/2；不能直接外推为本表各态的参数。</p>
-        <p><strong>尺度估计：</strong>采用 1.5a₀n*²（hydrogenic size-scale estimate），不是具体 MQDT 态的径向期望；a₀ 沿用 CODATA 2018。65S 例为约 0.310 µm，仅是旧模型示意，误差未知。</p>
+      <aside class="science-scope" aria-label="里德堡态参数更新记录">
+        <p><strong>更新记录 · <time datetime="2026-12-04">2026-12-04</time></strong>　态参数改用 R017 的 29S–100S 零场结果，逐行列出两条 F′ 分支。旧单通道估算见下方「历史对照」。</p>
+        <p>能级以中性原子基态为零点。ν 与束缚波数以离子芯 F<sub>c</sub>=1 的电离阈值为基准。表中为 <a href="#diagram-source-internal-r017-ns-20261111">R017 模型值</a>，物理不确定度未评估。</p>
       </aside>
       <div class="table-wrap">
-        <div class="table-scroll">
+        <div class="table-scroll" style="max-height: 34rem" role="region" tabindex="0" aria-label="R017 零场 S 态能级表">
           <table class="data-table" data-table="states">
             <thead>
               <tr>
-                <th data-sort="series">系列</th>
                 <th data-sort="n">n</th>
-                <th data-sort="nstar">标度 n*</th>
+                <th data-sort="Fp">F′</th>
+                <th data-sort="nu">有效主量子数 ν</th>
                 <th data-sort="energy_cm">能级 (cm⁻¹)</th>
-                <th data-sort="binding_cm">束缚能 (cm⁻¹)</th>
-                <th data-sort="radius_um">氢样尺度估计 (µm)</th>
-                <th data-sort="lifetime_us">寿命 (µs)</th>
-                <th data-sort="C6_ghz_um6">C₆/h (GHz·µm⁶)</th>
-                <th data-sort="blockade_um">1 MHz 参考半径 (µm)</th>
+                <th data-sort="binding_cm">束缚波数 (cm⁻¹)</th>
                 <th>来源</th>
               </tr>
             </thead>
@@ -676,6 +670,36 @@
           </table>
         </div>
       </div>
+      <details class="science-scope" id="rydbergHistoricalStates">
+        <summary>历史对照 · 旧单通道估算</summary>
+        <aside class="science-scope" aria-label="里德堡标度参数的适用范围">
+          <p><strong>单通道标度示意 · 尚未独立物理验证</strong>：模型 legacy-rydberg-scaling-v1；本表 n* 是标度模型的有效主量子数，与 65S 零场 MQDT 表中按离子芯阈值定义的 ν 不能直接互换。</p>
+          <p><strong>寿命、C₆ 与阻塞半径已隔离：</strong>旧寿命锚点没有高 n 适用证据；旧 C₆ 锚点将 Peper 图 6 中用于对比的 Rb n=57 误作 Yb 态。对应数值停止在此表及其生产数组中输出，原值保留在本地审计档案。</p>
+          <p><strong>可定位的文献点：</strong>Peper 的 C₆/h≈34 GHz·µm⁶ 对应 ¹⁷¹Yb 三重连通 ν≈54.28、F=1/2、mF=−1/2，B=4.88(6) G、θ=π/2；不能直接外推为本表各态的参数。</p>
+          <p><strong>尺度估计：</strong>采用 1.5a₀n*²（hydrogenic size-scale estimate），不是具体 MQDT 态的径向期望；a₀ 沿用 CODATA 2018。65S 例为约 0.310 µm，仅是旧模型示意，误差未知。</p>
+        </aside>
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table class="data-table" data-table="states-legacy">
+              <thead>
+                <tr>
+                  <th data-sort="series">系列</th>
+                  <th data-sort="n">n</th>
+                  <th data-sort="nstar">标度 n*</th>
+                  <th data-sort="energy_cm">能级 (cm⁻¹)</th>
+                  <th data-sort="binding_cm">束缚能 (cm⁻¹)</th>
+                  <th data-sort="radius_um">氢样尺度估计 (µm)</th>
+                  <th data-sort="lifetime_us">寿命 (µs)</th>
+                  <th data-sort="C6_ghz_um6">C₆/h (GHz·µm⁶)</th>
+                  <th data-sort="blockade_um">1 MHz 参考半径 (µm)</th>
+                  <th>来源</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </div>
 
     <!-- Quantum Defects Table -->
@@ -800,7 +824,7 @@
       </section>
       <section aria-labelledby="footerScopeTitle">
         <h2 id="footerScopeTitle">使用范围</h2>
-        <p>里德堡态参数表采用单通道量子亏损与幂律标度估算；寿命、C₆ 和阻塞半径不代表逐态测量或经验证的实验工作点。</p>
+        <p>里德堡态参数表采用 R017 零场 S 态模型。单通道估算保留在历史对照中。寿命、C₆ 和阻塞半径暂缺逐态结果。</p>
       </section>
     </div>
 

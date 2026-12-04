@@ -1,7 +1,7 @@
 import { canonicalCatalog } from './generated-catalog.js';
 
 const series = canonicalCatalog['rydberg-series'];
-const { planck_eV_s } = series.spectroscopy;
+const { c_m_s, planck_eV_s, rydberg_Hz } = series.spectroscopy;
 
 export const rydbergFLabel = Fp => Fp === 0.5 ? '1/2' : '3/2';
 
@@ -48,3 +48,10 @@ function makeEntry(row) {
 }
 
 export const rydbergEntries = series.states.map(makeEntry);
+
+export const rydbergLevelRows = series.states.map(({n, Fp, nu, level_Hz}) => ({
+  id: `yb171-6s${n}s-f${Fp * 2}2`, n, Fp, nu,
+  energy_cm: level_Hz / (100 * c_m_s),
+  binding_cm: rydberg_Hz / (100 * c_m_s * nu ** 2),
+  source: 'R017 零场模型'
+}));
