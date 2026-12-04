@@ -76,11 +76,12 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
   const cleanups=[];
   const coreRenderListeners=new Set();
   const searchable=new Map([...CORE_TRANSITIONS,...RYDBERG_SERIES_TRANSITIONS].map(row=>[row.id,row]));
-  const rydbergRows=RYDBERG_SERIES_TRANSITIONS.filter(row=>[50,65,80].includes(row.n)).map(row=>({
+  const rydbergRows=RYDBERG_SERIES_TRANSITIONS.map(row=>({
     ...row,energy_cm:1e7/row.wavelength_vac_nm,excitation:'单光子',
     rab_freq:'需指定通道、功率与束腰',forbidden_reason:'奇偶性改变；具体通道由 F、mF 和偏振确定'
   }));
   let showHistoricalRydberg=false;
+  let rydbergTableRendered=false;
   let coreLimit=Infinity;
   let coreFilterIds=null;
   const bind=(target,event,listener)=>{target.addEventListener(event,listener);cleanups.push(()=>target.removeEventListener(event,listener));};
@@ -212,11 +213,17 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
       const button=document.createElement('button');button.type='button';button.className='table-columns-toggle';
       button.textContent=`显示历史对照（${RYDBERG_TRANSITIONS.length} 条）`;
       button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',table.id);
+      const scroll=table.closest('.table-scroll');
+      let currentScrollTop=0;
       bind(button,'click',()=>{
         showHistoricalRydberg=!showHistoricalRydberg;
+        if (showHistoricalRydberg) currentScrollTop=scroll.scrollTop;
         button.setAttribute('aria-expanded',String(showHistoricalRydberg));
         button.textContent=showHistoricalRydberg?'收起历史对照':`显示历史对照（${RYDBERG_TRANSITIONS.length} 条）`;
         renderTable(tableId,data,columns,isRyd);
+        const firstHistoricalRow=table.tBodies[0].rows[rydbergRows.length];
+        if (firstHistoricalRow) scroll.scrollTop+=firstHistoricalRow.getBoundingClientRect().top-scroll.getBoundingClientRect().top;
+        else scroll.scrollTop=currentScrollTop;
       });
       controls.append(button);table.closest('.table-wrap').prepend(controls);
       cleanups.push(()=>controls.remove());
@@ -237,13 +244,17 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
       const button=document.createElement('button');button.type='button';button.className='table-sort-button';button.textContent=header.textContent;header.replaceChildren(button);
       bind(button,'click',()=>{const previous=sortStates[tableId];sortStates[tableId]={col:header.dataset.sort,dir:previous.col===header.dataset.sort&&previous.dir==='asc'?'desc':'asc'};renderTable(tableId,data,columns,isRyd);});
     });
-    renderTable(tableId,data,columns,isRyd);
+    if (tableId!=='rydberg') renderTable(tableId,data,columns,isRyd);
   });
 
   const tabButtons=Array.from(document.querySelectorAll('#tableTabs .tab-btn'));
   if (tabs) {tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','数据类别');}
   function selectTab(button) {
     tabButtons.forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));const panel=document.getElementById('tab-'+tab.dataset.tab);if(panel){panel.classList.toggle('active',active);panel.hidden=!active;}});
+    if (button.dataset.tab==='rydberg'&&!rydbergTableRendered) {
+      renderTable('rydberg',rydbergRows,rydCols,true);
+      rydbergTableRendered=true;
+    }
   }
   tabButtons.forEach((button,index)=>{
     button.id ||= `data-tab-${button.dataset.tab}`;button.type='button';button.setAttribute('role','tab');button.setAttribute('aria-controls','tab-'+button.dataset.tab);button.setAttribute('aria-selected',String(button.classList.contains('active')));
