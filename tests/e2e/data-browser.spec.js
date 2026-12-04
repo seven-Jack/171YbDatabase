@@ -104,10 +104,10 @@ test('filters compose with numeric sorting and the original five or fourteen tab
   await page.locator('#dataSearch').fill('重泵');
   const sorted=await ids(page);
   expect(sorted).toEqual(['T6','T7','T5']);
-  await page.locator('.table-columns-toggle').click();
+  await page.locator('#tab-core').getByRole('button',{name:'显示全部字段',exact:true}).click();
   await expect(table.locator('thead th:visible')).toHaveCount(14);
   expect(await ids(page)).toEqual(sorted);
-  await page.locator('.table-columns-toggle').click();
+  await page.locator('#tab-core').getByRole('button',{name:'仅显示主要字段',exact:true}).click();
   await expect(table.locator('thead th:visible')).toHaveCount(5);
   await page.locator('#tableTabs [data-tab="states"]').click();
   await expect(page.locator('#dataBrowser')).toBeHidden();
