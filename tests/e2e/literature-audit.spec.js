@@ -82,9 +82,23 @@ test('browser adopts T2 literature dipole while retaining clock and wavelength s
   expect(data.t7.reviewStatus).toBe('conflict-unresolved');
 });
 
-test('state table and production array omit unsupported lifetime and interaction predictions',async({page})=>{
+test('state table shows R017 levels and keeps suppressed predictions in historical context',async({page})=>{
   await page.locator('#data-tab-states').click();
-  const table=page.locator('table[data-table="states"]');
+  await expect(page.locator('#data-tab-states .count')).toHaveText('144');
+  const current=page.locator('table[data-table="states"]');
+  await expect(current.locator('tbody tr')).toHaveCount(144);
+  await expect(current.locator('tbody tr').first().locator('[data-column="n"]')).toHaveText('29');
+  await expect(current.locator('tbody tr').last().locator('[data-column="n"]')).toHaveText('100');
+  const row=current.locator('[data-row-id="yb171-6s65s-f12"]');
+  await expect(row.locator('[data-column="Fp"]')).toHaveText('1/2');
+  await expect(row.locator('[data-column="nu"]')).toHaveText('60.17612705');
+  await expect(row.locator('[data-column="energy_cm"]')).toHaveText('50412.913174');
+  await expect(row.locator('[data-column="binding_cm"]')).toHaveText('30.304315');
+  await expect(current.locator('[data-column="lifetime_us"], [data-column="C6_ghz_um6"], [data-column="blockade_um"]')).toHaveCount(0);
+  const table=page.locator('table[data-table="states-legacy"]');
+  await expect(table).toBeHidden();
+  await page.locator('#rydbergHistoricalStates > summary').click();
+  await expect(table).toBeVisible();
   await expect(table.locator('tbody tr')).toHaveCount(21);
   for(const column of ['lifetime_us','C6_ghz_um6','blockade_um']) {
     const cells=table.locator(`tbody td[data-column="${column}"]`);

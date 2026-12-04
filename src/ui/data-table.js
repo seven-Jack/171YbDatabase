@@ -1,13 +1,14 @@
 import {formatLifetime,signedScientific} from './format.js';
 import {getRecordAdoption} from './record-adoption.js';
 import {RYDBERG_SERIES_TRANSITIONS,getQuantity,getSourceRecord} from '../data/catalog.js';
+import {rydbergFLabel,rydbergLevelRows} from '../data/rydberg-series.js';
 import {createFieldView,createDipoleFieldViews,renderFieldSourceHTML,renderR2ProvenanceHTML,renderBatchRelationHTML,escapeHTML,formatFrequency} from './source-panel.js';
 import {DIAGRAM_SUPPLEMENTAL_SOURCE_COUNT,renderDiagramProvenanceIndexHTML} from './diagram-references.js';
 import {renderCompactTooltip} from './compact-tooltip.js';
 import {getTransitionWavelength,wavelengthLabel} from './transition-wavelength.js';
 
 export const CORE_SUMMARY_COLUMNS=Object.freeze(['id','label','wavelength_vac_nm','d_num','source']);
-const NUMERIC_COLUMNS=new Set(['wavelength_vac_nm','frequency_THz','energy_eV','lifetime_ns','Gamma_per_s_num','oscillator_strength_f_num','d_num','n','nstar','energy_cm','binding_cm','radius_um','lifetime_us','C6_ghz_um6','blockade_um','delta0','delta2']);
+const NUMERIC_COLUMNS=new Set(['wavelength_vac_nm','frequency_THz','energy_eV','lifetime_ns','Gamma_per_s_num','oscillator_strength_f_num','d_num','n','Fp','nu','nstar','energy_cm','binding_cm','radius_um','lifetime_us','C6_ghz_um6','blockade_um','delta0','delta2']);
 function numericValue(row,column) {
   const quantity=getQuantity(row.id,column);
   const value=quantity?quantity.value:row[column];
@@ -83,13 +84,14 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
   let coreLimit=Infinity;
   let coreFilterIds=null;
   const bind=(target,event,listener)=>{target.addEventListener(event,listener);cleanups.push(()=>target.removeEventListener(event,listener));};
-  const sortStates={core:{col:null,dir:null},rydberg:{col:'n',dir:'asc'},states:{col:null,dir:null},defects:{col:null,dir:null}};
+  const sortStates={core:{col:null,dir:null},rydberg:{col:'n',dir:'asc'},states:{col:'n',dir:'asc'},'states-legacy':{col:null,dir:null},defects:{col:null,dir:null}};
   let fullCore=false;
   const coreCols=['id','label','wavelength_vac_nm','frequency_THz','energy_eV','lifetime_ns','Gamma_per_s_num','oscillator_strength_f_num','d_num','classification','multipole','forbidden_reason','use','source'];
   const rydCols=['id','label','n','wavelength_vac_nm','energy_cm','excitation','rab_freq','classification','multipole','forbidden_reason','source'];
-  const stateCols=['series','n','nstar','energy_cm','binding_cm','radius_um','lifetime_us','C6_ghz_um6','blockade_um','source'];
+  const stateCols=['n','Fp','nu','energy_cm','binding_cm','source'];
+  const legacyStateCols=['series','n','nstar','energy_cm','binding_cm','radius_um','lifetime_us','C6_ghz_um6','blockade_um','source'];
   const defectCols=['series','term','delta0','delta2','range','note','source'];
-  const definitions=[['core',CORE_TRANSITIONS,coreCols,false],['rydberg',rydbergRows,rydCols,true],['states',RYDBERG_STATES,stateCols,true],['defects',QUANTUM_DEFECTS,defectCols,true]];
+  const definitions=[['core',CORE_TRANSITIONS,coreCols,false],['rydberg',rydbergRows,rydCols,true],['states',rydbergLevelRows,stateCols,true],['states-legacy',RYDBERG_STATES,legacyStateCols,true],['defects',QUANTUM_DEFECTS,defectCols,true]];
 
   function infoTip(model,content) {
     return `<button type="button" class="info-tip" aria-label="${escapeHTML(model.title)}，查看来源说明" data-tooltip="${escapeHTML(JSON.stringify(model))}">${content}</button>`;
@@ -161,7 +163,12 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
       if (isBranch && column==='rab_freq') return `${cellTip('F 级约化矩阵元',`<span class="mono">${signedScientific(row.d_num,5)} ea₀</span>`,'d_num')}<div class="wl-sub">${row.rab_freq}</div>`;
     }
     if (column==='source') return `<div class="src-text">${escapeHTML(source)}</div>`;
-    if (tableId==='states'&&['lifetime_us','C6_ghz_um6','blockade_um'].includes(column)) return '<span class="mono" title="历史标度锚点缺乏适用态证据；数值归档于 data/literature，不作为预测展示">—</span>';
+    if (tableId==='states') {
+      if (column==='Fp') return rydbergFLabel(row.Fp);
+      if (column==='nu') return `<span class="mono">${row.nu.toFixed(8)}</span>`;
+      if (column==='energy_cm'||column==='binding_cm') return `<span class="mono">${row[column].toFixed(6)}</span>`;
+    }
+    if (tableId==='states-legacy'&&['lifetime_us','C6_ghz_um6','blockade_um'].includes(column)) return '<span class="mono" title="历史标度锚点缺乏适用态证据；数值归档于 data/literature，不作为预测展示">—</span>';
     if (column==='label') return `<div class="trans-label">${escapeHTML(row.label)}</div><div class="trans-pair">${escapeHTML(row.lower)} → ${escapeHTML(row.upper_full||row.upper)}</div>`;
     if (column==='wavelength_vac_nm') return `<div class="wl-cell"><span class="wl-dot" style="background:${escapeHTML(row.color)}"></span>${escapeHTML(row.wavelength_vac_nm)} nm</div>`;
     if (column==='forbidden_reason'||column==='note') return `<div class="reason-text">${escapeHTML(row[column]||'未提供')}</div>`;
@@ -244,7 +251,7 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
     bind(button,'click',()=>selectTab(button));
     bind(button,'keydown',event=>{let target;if(event.key==='ArrowRight')target=(index+1)%tabButtons.length;else if(event.key==='ArrowLeft')target=(index+tabButtons.length-1)%tabButtons.length;else if(event.key==='Home')target=0;else if(event.key==='End')target=tabButtons.length-1;else return;event.preventDefault();tabButtons[target].focus();selectTab(tabButtons[target]);});
   });
-  const counts={core:CORE_TRANSITIONS.length,rydberg:rydbergRows.length,states:RYDBERG_STATES.length,defects:QUANTUM_DEFECTS.length};
+  const counts={core:CORE_TRANSITIONS.length,rydberg:rydbergRows.length,states:rydbergLevelRows.length,defects:QUANTUM_DEFECTS.length};
   tabButtons.forEach(button=>{const count=button.querySelector('.count');if(count)count.textContent=counts[button.dataset.tab];});
   const metaCore=document.getElementById('metaCoreCount');if(metaCore)metaCore.textContent=`${counts.core} 条`;
   const list=document.getElementById('refList');
