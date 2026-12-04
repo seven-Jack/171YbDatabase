@@ -38,9 +38,19 @@ function initSiteUpdates() {
     const update = publicUpdates.find(record => record.id === element.dataset.publicUpdate);
     if (update) writeUpdateSummary(element, update);
   });
-  document.querySelector('[data-open-site-updates]')?.addEventListener('click', () => {
+  const openLink = document.querySelector('[data-open-site-updates]');
+  openLink?.addEventListener('click', () => {
     updates.open = true;
     summary.focus({preventScroll: true});
+  });
+  document.addEventListener('click', event => {
+    if (updates.open && !updates.contains(event.target) && !openLink?.contains(event.target)) updates.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !updates.open) return;
+    const focusWasInside = updates.contains(document.activeElement);
+    updates.open = false;
+    if (focusWasInside) summary.focus({preventScroll: true});
   });
   updates.hidden = false;
 }
