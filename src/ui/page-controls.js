@@ -13,7 +13,8 @@ function initSiteUpdates() {
   const summary = updates.querySelector('summary');
   const latest = summary.querySelector('.site-updates-latest');
   writeUpdateSummary(latest, publicUpdates[0]);
-  summary.setAttribute('aria-label', `近期更新 · ${latest.textContent}`);
+  latest.prepend('更新日记 · ');
+  summary.setAttribute('aria-label', latest.textContent);
   const recent = document.getElementById('recentUpdateList');
   const older = document.getElementById('olderUpdateList');
 
