@@ -46,6 +46,7 @@
 .hero-actions a:first-child { color: #102039; border-color: #a7caff; background: #a7caff; }
 .hero-actions a:hover { border-color: #d7e7ff; }
 .hero-actions a:first-child:hover { background: #c7dfff; }
+.hero-actions #guideOpen { min-height: 40px; padding-inline: 17px; font: 400 var(--ui-type-control)/1.5 var(--font-ui); border-radius: var(--ui-radius-control); }
 #sectionNav { column-gap: clamp(10px,2.2vw,30px); }
 #sectionNav .nav-data::before { content: ''; width: 12px; height: 12px; margin-right: 5px; background: radial-gradient(circle at 40% 40%,transparent 0 3px,currentColor 3.3px 4.4px,transparent 4.7px),linear-gradient(45deg,transparent 39%,currentColor 42% 58%,transparent 62%) bottom right/5px 5px no-repeat; }
 :is(#secCalc,#secRabi,#secData,#secLevel,#secReference,#secBibliography) .section-title { letter-spacing: -.025em; }
@@ -80,7 +81,7 @@
 
 @media (min-width: 960px) {
   #top { padding-block: 16px 12px; }
-  #top .header-left { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 2px 18px; }
+  #top .header-left { display: grid; grid-template-columns: minmax(0, 1fr) max-content; max-width: 760px; align-items: center; gap: 2px 18px; }
   #top :is(.site-attribution, h1, .site-updates) { grid-column: 1 / -1; }
   #top .subtitle, #top .hero-actions { margin: 0; }
   #top .hero-actions { grid-area: 3 / 2; }
@@ -92,7 +93,7 @@
   #top .meta-card :is(.label,.value) { font-size: 12px; }
   #top .site-updates > summary { min-height: 36px; }
   .hero-actions { margin-top: 7px; }
-  .hero-actions a { min-height: 44px; padding-inline: 13px; }
+  #top .hero-actions :is(a, button) { min-height: 44px; padding-inline: 13px; }
   #sectionNav { gap: 0 8px; }
   #sectionNav a, #sectionNav .nav-secondary { font-size: 13px; }
   #sectionNav .nav-data::before { display: none; }
@@ -104,7 +105,6 @@
   #sectionNav, html[data-app-ready="true"] #sectionNav { display: flex; flex-wrap: nowrap; justify-content: start; gap: 0 13px; overflow-x: auto; overscroll-behavior-x: contain; }
   #sectionNav > * { flex: none; }
   #sectionNav .nav-data { margin-inline-start: 0; }
-  #sectionNav #guideOpen { min-height: 42px; }
   #secCalc .cg-table, #secCalc .cg-table tbody { display: block; min-width: 0; width: 100%; }
   #secCalc .cg-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #secCalc .cg-table tbody tr { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px 8px; padding: 10px; border-bottom: 1px solid #35465a; }

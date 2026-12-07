@@ -36,9 +36,9 @@
   <link rel="stylesheet" href="src/styles/evidence.css?v=clock-evidence-status-20261031.1">
   <link rel="stylesheet" href="src/styles/chart-readout.css?v=chart-readout-20261031.1">
   <link rel="stylesheet" href="src/styles/atlas-workspace.css?v=atlas-layout-20261118.1">
-  <link rel="stylesheet" href="src/styles/onboarding.css?v=guided-atlas-20261118.3">
+  <link rel="stylesheet" href="src/styles/onboarding.css?v=guided-atlas-20261207.1">
   <link rel="stylesheet" href="src/styles/chart-presentation.css">
-  <link rel="stylesheet" href="src/styles/research-desk.css?v=header-attribution-20261207.1">
+  <link rel="stylesheet" href="src/styles/research-desk.css?v=header-guide-20261207.1">
 </head>
 <body>
 <a href="#secLevel" class="skip-to-atlas">跳到能级图谱</a>
@@ -58,7 +58,11 @@
           <ol id="olderUpdateList" start="11" aria-label="更早的更新"></ol>
         </div>
       </details>
-      <div class="hero-actions"><a href="#secLevel">打开能级图</a><a href="#secData" data-open-search>检索数据</a></div>
+      <div class="hero-actions">
+        <a href="#secLevel">打开能级图</a>
+        <a href="#secData" data-open-search>检索数据</a>
+        <button id="guideOpen" type="button" aria-controls="guideCard">新手向导</button>
+      </div>
     </div>
     <div class="header-right">
       <div class="meta-card"><span class="label">电离能</span><span class="value" id="metaIonEnergy">6.2541 eV</span></div>
@@ -74,7 +78,6 @@
     <a class="nav-secondary nav-data" href="#secData" data-open-search>检索数据</a>
     <a class="nav-secondary" href="#secReference">方法与约定</a>
     <a class="nav-secondary" href="#secBibliography">来源</a>
-    <button id="guideOpen" type="button" aria-controls="guideCard">新手向导</button>
   </nav>
 
   <aside id="selectionContext" class="selection-context" aria-label="当前计算对象" hidden>
