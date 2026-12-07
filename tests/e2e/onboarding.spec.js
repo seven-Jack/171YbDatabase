@@ -37,7 +37,9 @@ test('a first visitor can skip, then reopen or close the guide without losing a 
   await ready(page);
   const invite = page.locator('#guideInvite');
   const card = page.locator('#guideCard');
-  const open = page.locator('#sectionNav #guideOpen');
+  const actions = page.locator('#top .hero-actions');
+  const open = actions.getByRole('button', { name: '新手向导' });
+  await expect(actions.locator('a, button')).toHaveText(['打开能级图', '检索数据', '新手向导']);
   await expect(invite).toBeVisible();
   await expect(card).toBeHidden();
   await invite.locator('[data-guide-skip]').click();

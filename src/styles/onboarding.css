@@ -241,8 +241,6 @@ html[data-guide-active="true"] :is(#secCalc, #secRabi) .guide-target:not(tr, lin
   }
   #sectionNav { column-gap: 4px; }
   #sectionNav a { padding-inline: 1px; flex-shrink: 0; }
-  #guideOpen { position: relative; padding-inline: 5px; min-height: 34px; font-size: 12px; }
-  #guideOpen::before { content: ""; position: absolute; inset: -5px 0; }
   #guideInvite { padding: 8px 12px; gap: 4px 10px; }
   .guide-intro { gap: 10px; }
   .guide-wavelength { font-size: 29px; padding-inline-end: 10px; }
