@@ -8,6 +8,12 @@
 }
 #top .hero-art { inset: 0 1% 0 auto; width: min(44%, 510px); opacity: .9; }
 #secLevel :is(.original-legend-title,.original-filter-label) { color: #abc0d7; font-size: 12px; }
+#top .site-attribution {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font: 500 13px/1.5 var(--font-ui);
+  letter-spacing: .035em;
+}
 #top h1 { font-size: clamp(31px, 3.1vw, 46px); }
 #top .subtitle { color: #b4c7df; font-size: clamp(14px, 1.2vw, 17px); }
 #top:has(.site-updates[open]) { overflow: visible; z-index: 60; }
@@ -75,10 +81,9 @@
 @media (min-width: 960px) {
   #top { padding-block: 16px 12px; }
   #top .header-left { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 2px 18px; }
-  #top h1 { grid-column: 1 / -1; }
+  #top :is(.site-attribution, h1, .site-updates) { grid-column: 1 / -1; }
   #top .subtitle, #top .hero-actions { margin: 0; }
-  #top .hero-actions { grid-area: 2 / 2; }
-  #top .site-updates { grid-column: 1 / -1; }
+  #top .hero-actions { grid-area: 3 / 2; }
 }
 @media (max-width: 700px) {
   #top { grid-template-columns: minmax(0,1fr); gap: 9px; padding: 17px 0 12px; }
