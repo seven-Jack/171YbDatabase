@@ -8,7 +8,7 @@
 .flow-step:not(.is-current) .fs-num { color: var(--text-3); }
 .object-workspace { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; align-items: start; }
 .object-workspace .source-grid { gap: 12px 22px; }
-.object-workspace .source-field-value { font-size: 23px; }
+.object-workspace .source-field-value { font-size: 24px; }
 .object-workspace #selectedSource { border-bottom: 0; }
 .object-workspace .transition-knowledge { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.15fr) minmax(0,1.1fr); gap: 0 36px; padding: 18px 0 24px; border-top: 1px solid var(--line); }
 .object-workspace .knowledge-header { grid-column: 1; grid-row: 1; padding-bottom: 18px; }

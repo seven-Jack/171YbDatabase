@@ -735,13 +735,13 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       const cls = key === selKey ? 'selected-cg' : '';
       const angCell = formatCG(ch.angFactor);
       const matCell = hfMode || branchMode
-        ? '<span style="font-family:\'JetBrains Mono\',monospace;color:var(--accent)">' + (ch.matEl >= 0 ? '+' : '−') + Math.abs(ch.matEl).toExponential(branchMode ? 6 : 2) + '</span>'
-        : '<span style="font-family:\'JetBrains Mono\',monospace">' + (ch.matEl >= 0 ? '+' : '−') + Math.abs(ch.matEl).toFixed(4) + '</span>';
+        ? '<span style="font-family:var(--mono);color:var(--accent)">' + (ch.matEl >= 0 ? '+' : '−') + Math.abs(ch.matEl).toExponential(branchMode ? 6 : 2) + '</span>'
+        : '<span style="font-family:var(--mono)">' + (ch.matEl >= 0 ? '+' : '−') + Math.abs(ch.matEl).toFixed(4) + '</span>';
       html += `<tr class="${cls}" data-key="${key}">
         <td><button type="button" class="channel-select" data-channel-key="${key}" aria-label="从 F=${fraction(ch.F)}，mF=${magnetic(ch.m)} 到 F′=${fraction(ch.Fp)}，mF′=${magnetic(ch.mp)}，${polLabel(ch.q)}" aria-pressed="${key === selKey}" aria-controls="rabiResult" title="查看此通道的 Rabi 结果">|F=${fStr(ch.F)}, m<sub>F</sub>=${mStr(ch.m)}⟩</button></td>
         <td>|F′=${fStr(ch.Fp)}, m<sub>F</sub>′=${mStr(ch.mp)}⟩</td>
         <td>${polLabel(ch.q)}</td>
-        <td style="font-family:'JetBrains Mono',monospace">${angCell}</td>
+        <td style="font-family:var(--mono)">${angCell}</td>
         <td>${matCell} <span style="color:var(--text-2);font-size:12px">ea₀</span></td>
       </tr>`;
     }
