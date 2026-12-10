@@ -8,7 +8,7 @@
 .chart-presentation-fields legend { color: var(--text-1); padding-inline-end: 8px; }
 .chart-fixed-color { flex-basis: 100%; }
 .chart-presentation-fields label { display: grid; gap: 3px; color: var(--text-1); }
-#secRabi .chart-presentation-fields :is(select, input, button) { min-height: 40px; padding: 5px 8px; border: 1px solid #718198; border-radius: 5px; background: var(--surface); color: var(--text-0); font: inherit; }
+#secRabi .chart-presentation-fields :is(select, input, button) { min-height: 40px; padding: 5px 8px; border: 1px solid #818188; border-radius: var(--ui-radius-control); background: var(--surface); color: var(--text-0); font: inherit; }
 #secRabi .chart-presentation :is(select, input, button, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .chart-presentation-fields input { width: 9em; max-width: 100%; }
 .chart-presentation-fields fieldset > span, #heatColorStatus { color: var(--ui-muted); font-size: 13px; }

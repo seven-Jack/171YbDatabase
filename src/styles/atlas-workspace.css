@@ -6,11 +6,9 @@
   padding: 26px 0 18px;
   margin: 0;
 }
-#top .hero-art {
-  inset: 0 0 0 auto;
-  width: min(32%, 300px);
-  opacity: .65;
-}
+/* The decorative atom field (assets/quantum-field.svg) competed with the title; data starts at #secLevel.
+   [aria-hidden] outranks research-desk.css, which re-shows the art on narrow screens. */
+#top .hero-art[aria-hidden=true] { display: none; }
 #top h1 {
   gap: 4px 12px;
   font-size: clamp(28px, 3.1vw, 42px);
@@ -25,7 +23,7 @@
   min-height: 48px;
   padding: 0;
   gap: 0 24px;
-  background: rgba(5, 8, 14, .94);
+  background: rgba(9,9,10,.94);
 }
 #sectionNav a {
   display: inline-flex;
@@ -55,15 +53,15 @@
     min-height: 44px;
     box-sizing: border-box;
     padding: 6px 12px;
-    border: 1px solid #3b4e69;
+    border: 1px solid #505054;
     border-radius: 6px;
-    background: #141f31;
-    color: #d3e2f8;
+    background: #212224;
+    color: #b8baff;
     font: 500 13px/1.45 var(--font-ui);
     cursor: pointer;
   }
-  #atlasZoom { position: absolute; inset: 0 0 auto auto; color: #c3dbff; border-color: #5879a1; }
-  #atlasZoom[aria-pressed="true"] { background: #243956; }
+  #atlasZoom { position: absolute; inset: 0 0 auto auto; color: #b8baff; border-color: #797980; }
+  #atlasZoom[aria-pressed="true"] { background: #3b3b3f; }
   #atlasFilters > summary { max-width: calc(100% - 100px); }
   #atlasFilters > summary::-webkit-details-marker { display: none; }
   #atlasFilters > summary::after {
@@ -76,13 +74,13 @@
     transform: rotate(45deg);
   }
   #atlasFilters[open] > summary::after { transform: rotate(225deg); }
-  #atlasFilterState { color: #adbed5; }
+  #atlasFilterState { color: #bfbfc3; }
   #atlasFilterState:empty { display: none; }
   #atlasFilters .original-filter-bar { display: grid; gap: 8px; margin: 8px 0 0; }
   #atlasFilters .original-filter-group { flex-wrap: wrap; }
   #atlasFilters .original-filter-label, #atlasFilters .original-f-btn { white-space: nowrap; }
   #atlasFilters .original-f-btn { min-height: 36px; padding-inline: 9px; font-family: var(--font-ui); }
-  #atlasPanHint { margin: 0 0 8px; color: #bacce2; font: 13px/1.5 var(--font-ui); }
+  #atlasPanHint { margin: 0 0 8px; color: #cdcdcf; font: 13px/1.5 var(--font-ui); }
   #atlasViewport { max-width: 100%; }
   #atlasViewport > svg { width: 100%; height: auto; aspect-ratio: 1000 / 760; }
   #atlasViewport[data-zoomed] {
@@ -90,7 +88,7 @@
     overflow: auto;
     overscroll-behavior-x: contain;
     border-radius: 5px;
-    outline: 1px solid #32435a;
+    outline: 1px solid #444448;
   }
   #atlasViewport[data-zoomed]:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 1px; }
   /* Scale the original 18-unit hit band to 24.3px without widening it into its neighbours. */
@@ -145,24 +143,24 @@
   justify-content: flex-start;
   gap: 8px;
   padding: clamp(20px, 3vw, 40px);
-  background: linear-gradient(125deg, #182435, #101925);
+  background: #202021;
 }
 #secRabi #rabiResult > span {
   font-size: 14px;
 }
 #secRabi #rabiResult > strong {
   max-width: 100%;
-  color: #f1d39a;
+  color: #999cff;
   font-size: clamp(38px, 5vw, 68px);
   line-height: 1.12;
   letter-spacing: -.035em;
 }
 #secRabi #rabiResult > small {
-  color: #bccce0;
+  color: #cdcdcf;
   font-size: 12px;
 }
 #secRabi #rabiResult .result-validation {
-  color: #dfc89e;
+  color: #999cff;
   font-size: 13px;
 }
 #secRabi .calculation-toolbar.rabi-record-actions {

@@ -3,7 +3,7 @@
 :root {
   --ui-type-section: 32px;
   --ui-type-panel: 18px;
-  --ui-type-body: 13px;
+  --ui-type-body: 14px;
   --ui-type-control: 12px;
   --ui-type-note: 11px;
   --ui-type-eyebrow: 10px;
@@ -12,18 +12,22 @@
   --ui-panel-gap: 20px;
   --ui-radius-control: 8px;
   --ui-radius-panel: 12px;
+  --ui-radius-compact: 4px;
   --ui-control-height: 36px;
   --ui-control-compact: 28px;
-  --ui-control-surface: #101d30;
-  --ui-control-hover: #172a43;
-  --ui-control-border: #30445f;
-  --ui-control-ink: #c2d2e8;
-  --ui-muted: #9aacc4;
-  --ui-selected-ink: #e3c795;
-  --ui-selected-surface: #30291f;
-  --ui-selected-border: #685537;
-  --ui-focus: #91b9f2;
+  --ui-control-surface: #18181b;
+  --ui-control-hover: #202024;
+  --ui-control-border: #2c2c31;
+  --ui-control-ink: #d6d6da;
+  --ui-muted: #a6a6a6;
+  --ui-selected-ink: #c9cbff;
+  --ui-selected-surface: #16173a;
+  --ui-selected-border: #474cfd;
+  --ui-focus: #7c80ff;
 }
+
+/* quantum.css is hash-protected; remove its nav-underline glow here instead. */
+.section-nav a[aria-current="location"]::after { box-shadow: none; }
 
 /* One type hierarchy for headings, prose, metadata, and controls. */
 :is(#top,#sectionNav,#secLevel > .section-head,#transitionPicker,#transitionComparison,#currentContext,#secLevel > .object-workspace,#secLevel > .workflow-handoff,#ryd65HyperfineData,#secCalc,#secRabi,#secData,#secReference,#secBibliography,#pageFooter) {
@@ -39,7 +43,7 @@
   gap: 8px 14px;
 }
 :is(#secLevel,#secCalc,#secRabi,#secData,#secReference,#secBibliography) .section-index {
-  color: #bba57f;
+  color: var(--text-2);
   font: 500 var(--ui-type-eyebrow)/1.5 var(--font-ui);
   letter-spacing: .18em;
   margin-bottom: 8px;
@@ -85,7 +89,7 @@
 #secCalc .hf-calc-panel,#secRabi .rabi-chart-card,#secRabi .coupling-console,
 #secReference .info-card,#pageFooter .footer-version-panel,#pageFooter .recent-changes {
   border-radius: var(--ui-radius-panel);
-  border-color: #293a52;
+  border-color: #3c3c3f;
 }
 #secRabi .rabi-result { padding: 28px; }
 #secRabi .chart-toolbar { top: var(--ui-panel-space); right: var(--ui-panel-space); }
@@ -113,11 +117,11 @@
   box-shadow: none;
 }
 #explorerToolbar select,#secCalc .hf-mf-select,#secRabi .calculation-toolbar select { padding-right: 26px; }
-#explorerToolbar .explorer-search { height: var(--ui-control-height); box-sizing: border-box; border-radius: var(--ui-radius-control); border-color: var(--ui-control-border); background: #0b1421; }
+#explorerToolbar .explorer-search { height: var(--ui-control-height); box-sizing: border-box; border-radius: var(--ui-radius-control); border-color: var(--ui-control-border); background: #151517; }
 #explorerToolbar .explorer-search input { font: 400 var(--ui-type-control)/1.5 var(--font-ui); padding-block: 7px; }
 #explorerToolbar .explorer-filters > summary:hover,
 #secRabi :is(.calculation-toolbar button,.rabi-formula-open):hover,
-#secData :is(.table-columns-toggle,.tab-btn):hover { background: var(--ui-control-hover); border-color: #55749d; color: #e0ebfa; }
+#secData :is(.table-columns-toggle,.tab-btn):hover { background: var(--ui-control-hover); border-color: #75767d; color: #ececee; }
 #explorerToolbar .explorer-filters[open] > summary,
 #secData .tab-btn.active {
   color: var(--ui-selected-ink); background: var(--ui-selected-surface); border-color: var(--ui-selected-border);
@@ -129,7 +133,7 @@
 /* Segmented controls are compact, with the same gold selection language. */
 #secCalc .hf-pol-seg,#secRabi .chart-toolbar {
   box-sizing: border-box; height: var(--ui-control-height); padding: 3px;
-  gap: 2px; border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius-control); background: #080f19;
+  gap: 2px; border: 1px solid var(--ui-control-border); border-radius: var(--ui-radius-control); background: #101011;
 }
 #secCalc .hf-pol-seg button,#secRabi .chart-toolbar button {
   box-sizing: border-box; min-height: var(--ui-control-compact); height: var(--ui-control-compact);
@@ -137,7 +141,7 @@
   color: var(--ui-muted); background: transparent; box-shadow: none;
   font: 400 var(--ui-type-control)/1.5 var(--font-ui);
 }
-#secCalc .hf-pol-seg button:hover,#secRabi .chart-toolbar button:hover { color: #dce8f8; background: var(--ui-control-hover); }
+#secCalc .hf-pol-seg button:hover,#secRabi .chart-toolbar button:hover { color: #e9e9eb; background: var(--ui-control-hover); }
 #secCalc .hf-pol-seg button.active,#secRabi .chart-toolbar button.active { color: var(--ui-selected-ink); background: var(--ui-selected-surface); box-shadow: inset 0 0 0 1px var(--ui-selected-border); }
 #secRabi .rp-calc-field :is(input[type="number"],.rp-calc-unit) { height: 44px; }
 #secRabi .rp-calc-field input[type="number"] { border-radius: var(--ui-radius-control) 0 0 var(--ui-radius-control); }
@@ -163,6 +167,15 @@
 #currentContext { font: 400 var(--ui-type-body)/1.75 var(--font-ui); }
 #selectedSource :is(summary,.source-meta,.source-audit,.source-extra,.source-links),
 #transitionKnowledge :is(.knowledge-hint,.knowledge-related-meta,.knowledge-source-fields) { font-size: var(--ui-type-control); line-height: 1.8; }
+
+/* research-desk.css and onboarding.css still set 15px; out-rank them here so both files stay untouched. */
+body :is(.saved-record-view, .state-conventions) { font-size: 14px; }
+body .guide-reading span { font-size: 14px; }
+
+/* index.html (hash-locked) writes both chevrons as the "⌄" glyph, which sits off the text baseline.
+   Hide the glyph and draw a line chevron; research-desk.css keeps rotating the open state. */
+body :is(.site-updates-chevron, .selection-context-chevron) { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; font-size: 0; line-height: 0; }
+body :is(.site-updates-chevron, .selection-context-chevron)::before { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
 
 @media(max-width:780px) {
   :root { --ui-section-gap: 56px; }
