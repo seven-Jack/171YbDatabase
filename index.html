@@ -112,7 +112,6 @@
         <h2 class="section-title">能级与跃迁</h2>
         <p class="diagram-click-guide">点选跃迁线，进入偏振分量图。</p>
       </div>
-      <a class="branch-jump" href="#rydbergSelection">调整里德堡分支 ↓</a>
     </div>
     <div id="guideInvite" hidden>
       <div class="guide-intro">
@@ -124,6 +123,18 @@
         <button type="button" data-guide-skip>跳过</button>
       </div>
     </div>
+    <form id="rydbergSelection" class="rydberg-selection" aria-label="里德堡跃迁选择">
+      <strong>里德堡分支 · ³P₀ → nS</strong>
+      <div class="rydberg-quantum-numbers">
+        <label>主量子数 n <input id="rydbergN" type="number" min="29" max="100" step="1" value="65" aria-describedby="rydbergEntryHint rydbergInputMessage" required></label>
+        <label>有效主量子数 ν <input id="rydbergNu" type="number" inputmode="decimal" step="any" list="rydbergNuChoices" aria-describedby="rydbergEntryHint rydbergInputMessage" required></label>
+        <datalist id="rydbergNuChoices"></datalist>
+      </div>
+      <label>末态 F′ <select id="rydbergFp"><option value="0.5">1/2</option><option value="1.5" selected>3/2</option></select></label>
+      <span class="rydberg-conditions">¹⁷¹Yb · B = E = 0</span>
+      <span class="rydberg-conditions" id="rydbergEntryHint">输入 n 或 ν，匹配后自动跳到偏振分量图。</span>
+      <span id="rydbergInputMessage" role="status"></span>
+    </form>
     <div class="original-diagram-main">
     <div class="original-diagram-wrap" data-diagram-version="published-original">
       <div class="atlas-controls">
@@ -209,21 +220,10 @@
     </div>
     </div>
     <section class="rydberg-details" aria-labelledby="rydbergDetailsTitle">
-    <form id="rydbergSelection" class="rydberg-selection" aria-label="里德堡跃迁选择">
-      <strong>里德堡分支 · ³P₀ → nS</strong>
-      <div class="rydberg-quantum-numbers">
-        <label>主量子数 n <input id="rydbergN" type="number" min="29" max="100" step="1" value="65" aria-describedby="rydbergEntryHint rydbergInputMessage" required></label>
-        <label>有效主量子数 ν <input id="rydbergNu" type="number" inputmode="decimal" step="any" list="rydbergNuChoices" aria-describedby="rydbergEntryHint rydbergInputMessage" required></label>
-        <datalist id="rydbergNuChoices"></datalist>
-      </div>
-      <label>末态 F′ <select id="rydbergFp"><option value="0.5">1/2</option><option value="1.5" selected>3/2</option></select></label>
-      <span class="rydberg-conditions">¹⁷¹Yb · B = E = 0</span>
-      <span class="rydberg-conditions" id="rydbergEntryHint">输入 n 或 ν，匹配后自动跳到偏振分量图。</span>
-      <span id="rydbergInputMessage" role="status"></span>
-    </form>
       <div class="rydberg-details-heading">
         <h3 id="rydbergDetailsTitle">65S 零场分支</h3>
         <span>R017 模型 · ν 相对 F<sub>c</sub>=1 · 物理不确定度未评估</span>
+        <a class="branch-jump" href="#rydbergSelection">返回分支输入 ↑</a>
       </div>
       <p id="rydbergLegacyContext" class="rydberg-conditions" hidden>当前 Rabi 使用旧 R2 参数。选择下方分支可切换到 R017 系列。</p>
       <p id="rydbergActiveBranch" class="rydberg-conditions"></p>
