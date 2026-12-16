@@ -2,6 +2,7 @@ import {test, expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {CORE_TRANSITIONS} from '../../src/data/catalog.js';
 import {rabiHz} from '../../src/physics/rabi.js';
+import {goRabiPage} from './docs-sidebar.js';
 
 const browserProblems=new WeakMap();
 const t2Dipole=CORE_TRANSITIONS.find(row=>row.id==='T2').d_num/3;
@@ -64,8 +65,8 @@ async function reading(page,kind='curve'){
 }
 
 async function moveAway(page){
-  const navigation=await page.locator('#sectionNav').boundingBox();
-  await page.mouse.move(navigation.x+10,navigation.y+10);
+  const breadcrumbs=await page.locator('.docs-breadcrumbs').boundingBox();
+  await page.mouse.move(breadcrumbs.x+10,breadcrumbs.y+10);
 }
 
 async function axisMaximum(page,id,value){
@@ -103,7 +104,7 @@ test.beforeEach(async({page})=>{
   });
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
 });
 
 test.afterEach(async({page})=>{

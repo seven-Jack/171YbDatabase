@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {goRabiPage, goIndexPage, sidebarLink} from './docs-sidebar.js';
 
 const problems=new WeakMap();
 const coreRows=page=>page.locator('table[data-table="core"] tbody tr[data-row-id]');
@@ -7,10 +8,11 @@ const card=(page,id)=>page.locator(`#dataComparison [data-comparison-id="${id}"]
 const compare=(page,id)=>page.locator(`[data-data-compare="${id}"]`);
 const unit=field=>`.rp-calc-unit[data-field="${field}"]`;
 const ids=page=>coreRows(page).evaluateAll(rows=>rows.map(row=>row.dataset.rowId));
-const goData=page=>page.locator('#sectionNav a[href="#secData"]').click();
-const goRabi=page=>page.locator('#sectionNav a[href="#secRabi"]').click();
+const goData=page=>goIndexPage(page);
+const goRabi=page=>goRabiPage(page);
 
 async function choose(page,id,channel){
+  await sidebarLink(page,'[data-page-link="levels"]').click();
   await page.locator(`#levelDiagram .transition-line[data-id="${id}"]`).press('Enter');
   if(channel)await page.locator(`#hfCGTableBody [data-channel-key="${channel}"]`).click();
   await goRabi(page);

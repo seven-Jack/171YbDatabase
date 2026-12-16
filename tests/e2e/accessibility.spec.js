@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {goIndexPage, sidebarLink} from './docs-sidebar.js';
 
 test('formula dialog closes with Escape and returns focus', async ({page})=>{
   await page.goto('./');
@@ -34,13 +35,17 @@ for(const [id,key,rows] of [['T3','Enter',4],['NS-65-F32','Space',10]]){
 test('navigation search restores the core tab and keeps keyboard focus below the sticky bar', async ({page})=>{
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
+  await goIndexPage(page);
   await page.locator('#data-tab-states').click();
-  const link=page.locator('#sectionNav [data-open-search]');
-  await link.press('Enter');
+  await sidebarLink(page,'[data-page-link="levels"]').click();
+  await sidebarLink(page,'[data-page-link="index"]').press('Enter');
   const search=page.locator('#dataSearch');
   await expect(search).toBeFocused();
   await expect(page.locator('#data-tab-core')).toHaveAttribute('aria-selected','true');
-  const [inputBox,navBox]=await Promise.all([search.boundingBox(),page.locator('#sectionNav').boundingBox()]);
-  expect(inputBox.y).toBeGreaterThanOrEqual(navBox.y+navBox.height);
+  const [inputBox,topBox]=await Promise.all([search.boundingBox(),page.locator('#docsTopbar').boundingBox()]);
+  expect(inputBox.y).toBeGreaterThanOrEqual(topBox?topBox.y+topBox.height:0);
+  await expect(page.locator('#pageIndex')).toBeVisible();
+  await expect(page.locator('#secLevel')).toBeHidden();
+  await sidebarLink(page,'[data-page-link="levels"]').click();
   await expect(page.locator('#hfCGTableBody .channel-select').first()).toHaveAccessibleName(/F=.*mF=.*F′=.*mF′=.*[πσ]/);
 });

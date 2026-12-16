@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {goRabiPage} from './docs-sidebar.js';
 
 test('Kroeze T2 benchmark passes through channel selection and all three calculator directions',async({page},testInfo)=>{
   const errors=[];
@@ -37,6 +38,6 @@ test('Kroeze T2 benchmark passes through channel selection and all three calcula
   await expect(page.locator('#rpCalcR')).toHaveValue('5.52367');
   await expect(page.locator('#inputError')).toBeHidden();
   expect(errors).toEqual([]);
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
   await page.screenshot({path:testInfo.outputPath('kroeze-table10-forward.png')});
 });

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {sidebarLink} from './docs-sidebar.js';
 
 test.beforeEach(async({page})=>{
   await page.goto('index.html');
@@ -23,7 +24,8 @@ test('the methods title opens and closes its contents independently of the bibli
   const methods = page.locator('#secReference > details');
   const summary = methods.locator(':scope > summary');
   const rules = methods.getByText('选择定则', {exact: true});
-  await page.locator('#sectionNav').getByRole('link', {name: '方法与约定'}).click();
+  await sidebarLink(page, '[data-page-link="development"]').click();
+  await sidebarLink(page, 'a[href="#secReference"]').click();
   await expect(summary).toBeInViewport();
   await expect(methods).toHaveJSProperty('open', false);
   await expect(rules).toBeHidden();
@@ -43,6 +45,7 @@ test('the bibliography starts collapsed, supports keyboard toggling and reveals 
   const disclosure = page.locator('#bibliographyDisclosure');
   const summary = disclosure.locator(':scope > summary');
   const paper = page.locator('#diagram-source-ref-04');
+  await sidebarLink(page, '[data-page-link="development"]').click();
   await page.locator('#secReference > details > summary').click();
   await page.locator('#secReference a[href="#secBibliography"]').click();
   await expect(summary).toBeInViewport();
@@ -54,6 +57,7 @@ test('the bibliography starts collapsed, supports keyboard toggling and reveals 
   await expect(paper).toBeHidden();
   await expect(summary).toBeFocused();
 
+  await sidebarLink(page, '[data-page-link="development"]').click();
   await page.locator('#secReference .state-conventions > summary').click();
   await page.getByRole('link', {name: '核自旋编码文献'}).click();
   await expect(page).toHaveURL(/#diagram-source-ref-04$/);
@@ -83,6 +87,7 @@ test('browser adopts T2 literature dipole while retaining clock and wavelength s
 });
 
 test('state table shows R017 levels and keeps suppressed predictions in historical context',async({page})=>{
+  await sidebarLink(page, '[data-page-link="index"]').click();
   await page.locator('#data-tab-states').click();
   await expect(page.locator('#data-tab-states .count')).toHaveText('144');
   const current=page.locator('table[data-table="states"]');

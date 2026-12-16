@@ -30,8 +30,13 @@ import { preventNumberInputWheelChanges } from './ui/number-input-wheel.js';
 import {buildEvidenceView} from './ui/evidence-model.js';
 import { initRecordLinks } from './ui/record-links.js';
 import { initOnboarding } from './ui/onboarding.js';
+import { initDocsNavigation } from './ui/docs-navigation.js';
+import { initDocsPages } from './ui/docs-pages.js';
 
 export function start() {
+  // Reveal the page that owns the initial fragment before modules measure layout.
+  const docs=initDocsNavigation();
+  const initialTargetMissing=location.hash.length>1&&!document.getElementById(location.hash.slice(1));
   const CORE_TRANSITIONS=catalog.CORE_TRANSITIONS.map(decorateTransition);
   const RYDBERG_QC_TRANSITIONS=catalog.RYDBERG_QC_TRANSITIONS.map(decorateTransition);
   const data={...catalog, CORE_TRANSITIONS, RYDBERG_QC_TRANSITIONS,
@@ -180,6 +185,8 @@ export function start() {
   const versionState=document.getElementById('versionState');
   versionState.textContent=WORKTREE_DIRTY?'含本地未提交改动':'工作区无未提交改动';
   versionState.dataset.dirty=String(WORKTREE_DIRTY);
+  initDocsPages(versions);
+  if(initialTargetMissing)docs.route({force:true});
   initRecordLinks({host:document.getElementById('recordLinks'),calculator,charts,versions});
   onboarding=initOnboarding({calculator});
   document.documentElement.dataset.appReady='true';

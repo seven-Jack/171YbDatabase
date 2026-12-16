@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {sidebarLink} from './docs-sidebar.js';
 
 const transitionIds = ['T1','T2','T3','T4','T5','T6','T7','NS-65-F32'];
 const lineFor = (page,id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
@@ -66,6 +67,7 @@ test('effective F, unsupported M2 and calculated Rydberg evidence remain distinc
   await expect(page.locator('#hfTransLines')).toContainText('M2 激发不适用当前单光子 E1 模型');
   await expect(page.locator('#rabiResult strong')).toHaveText('—');
 
+  await sidebarLink(page,'[data-page-link="index"]').click();
   await page.locator('[data-data-open="R2"]').click();
   await expect(page.locator('#sourcePanel [data-source-field="d_num"]')).toContainText('本工作计算');
   await expect(page.locator('#sourcePanel [data-source-field="wavelength_vac_nm"]')).toContainText('标度估算');
@@ -120,17 +122,55 @@ test('shared-level relations still synchronize the object, channels and selected
   await expect(lineFor(page,'NS-65-F12')).toHaveAttribute('aria-pressed','true');
 });
 
-test('one workflow navigation highlights the current section',async ({page})=>{
-  const navigation=page.locator('#sectionNav');
-  await expect(page.locator('nav a[href="#secCalc"]')).toHaveCount(1);
-  await expect(navigation.getByRole('link')).toHaveText(['能级图谱','通道','Rabi 计算','检索数据','方法与约定','来源']);
-  await expect(navigation.locator('a[href="#secLevel"]')).toHaveAttribute('aria-current','location');
+test('one sidebar highlights the current page and the current section on it',async ({page})=>{
+  const navigation=page.locator('#docsSidebar');
+  const pages=navigation.locator('[data-page-link]');
+  await expect(pages).toHaveText(['能级','寿命','极化率','相互作用','发展','索引']);
+  await expect(navigation.locator('[data-page-link="levels"]')).toHaveAttribute('aria-current','page');
+  await expect(navigation.locator('[data-page-link][aria-current]')).toHaveCount(1);
+  const sections=navigation.locator('[data-menu-page="levels"] a[data-section-link]');
+  await expect(sections).toHaveText(['能级与跃迁','mF 通道','Rabi-功率计算器']);
+  await expect(sections.nth(0)).toHaveAttribute('aria-current','location');
   await choose(page,'T2');
-  await expect(navigation.locator('a[href="#secCalc"]')).toHaveAttribute('aria-current','location');
-  await expect(navigation.locator('a[aria-current]')).toHaveCount(1);
-  await navigation.locator('a[href="#secRabi"]').click();
-  await expect(navigation.locator('a[href="#secRabi"]')).toHaveAttribute('aria-current','location');
-  await expect(navigation.locator('a[aria-current]')).toHaveCount(1);
+  await expect(sections.nth(1)).toHaveAttribute('aria-current','location');
+  await expect(navigation.locator('a[data-section-link][aria-current]')).toHaveCount(1);
+  await sidebarLink(page,'a[href="#secRabi"]').click();
+  await expect(sections.nth(2)).toHaveAttribute('aria-current','location');
+  await expect(navigation.locator('a[data-section-link][aria-current]')).toHaveCount(1);
+});
+
+test('each sidebar page shows alone with breadcrumbs, pager and working back navigation',async ({page})=>{
+  const titles={lifetime:['寿命','寿命与衰变分支'],polarizability:['极化率','极化率'],interaction:['相互作用','相互作用'],development:['发展','更新日记'],index:['索引','跃迁数据']};
+  for (const [id,[label,title]] of Object.entries(titles)) {
+    await sidebarLink(page,`[data-page-link="${id}"]`).click();
+    const current=page.locator(`.docs-page[data-page="${id}"]`);
+    await expect(current).toBeVisible();
+    await expect(current.locator('.section-title').first()).toHaveText(title);
+    await expect(page.locator('.docs-page:visible')).toHaveCount(1);
+    await expect(page.locator('#secLevel')).toBeHidden();
+    await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText(label);
+  }
+  await expect(page.locator('#docsPager a')).toHaveCount(1);
+  await expect(page.locator('#docsPager a[rel="prev"]')).toContainText('发展');
+  await page.locator('#docsPager a[rel="prev"]').click();
+  await expect(page.locator('#pageDevelopment')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#pageIndex')).toBeVisible();
+  await expect(page.locator('#lifetimeRows tr')).toHaveCount(8);
+  await expect(page.locator('#developmentUpdateList > li').first()).toContainText('2026-12-04');
+});
+
+test('a link to a hidden page reveals it on first load and selecting a transition returns to the levels page',async ({page})=>{
+  await page.goto('./#lifetime-yb171-6s5d-3d1');
+  await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
+  await expect(page.locator('#pageLifetime')).toBeVisible();
+  await expect(page.locator('#lifetime-yb171-6s5d-3d1 h2')).toBeInViewport();
+  await page.goto('./#secRabi');
+  await expect(page.locator('#secRabi')).toBeVisible();
+  await sidebarLink(page,'[data-page-link="interaction"]').click();
+  await expect(page.locator('#secRabi')).toBeHidden();
+  await page.goBack();
+  await expect(page.locator('#secRabi')).toBeVisible();
 });
 
 async function selectExplicitChannel(page){

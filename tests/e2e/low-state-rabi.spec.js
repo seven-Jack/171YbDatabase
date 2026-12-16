@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {goRabiPage} from './docs-sidebar.js';
 
 // Kroeze v2 PDF Tables8/10/12/13/14: P=1mW, D=1mm, hence w0=500um.
 // Resolve polarization from the printed sublevels instead of the conflicting q=0 label.
@@ -72,6 +73,6 @@ for(const item of cases)test(`${item.id}: low-state paper channel and forward/in
   await expect(page.locator('#inputError')).toBeHidden();
   await expect(page.locator('#rabiResult .result-validation')).toContainText('未独立实验验证');
   expect(errors).toEqual([]);
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
   await page.screenshot({path:testInfo.outputPath(`${item.id.toLowerCase()}-low-state-rabi.png`)});
 });
