@@ -76,10 +76,10 @@
 
 1. 本地 main 上的未提交改动带进新分支。新分支基于更新后的 `origin/main`（含 PR #28–#30），这些改动单独成一个提交。
 2. 极化率、相互作用首版为说明页，不给数值。
-3. 配色采用参考站 DIRAC（Read the Docs 主题）的浅色方案：侧边栏 #f3f6f6、搜索头 #2980b9、正文 #fcfcfc、链接 #2980b9。
+3. 配色与参考站 DIRAC（sphinx_rtd_theme）一致，数值取自其 theme.css：页面底色 #edf0f2，正文 #fcfcfc（宽屏右侧留 5% 灰），正文字色 #404040，链接 #2980b9；侧边栏 #343131、菜单字色 #d9d9d9、悬停 #4e4a4a，当前页 #fcfcfc / #e3e3e3、当前小节 #c9c9c9；搜索头 #2980b9，搜索框白底圆角、边框 #2472a4；分隔线 #e1e4e5；按钮 #f3f6f6 / 主按钮 #2980b9；提示框 #e7f2fa，标题条 #6ab0de。
 
 ## 7. 实现说明
 
-- 浅色主题：`scripts/generate-light-theme.py` 读取所有样式表，把含颜色的声明映射为浅色（OKLab 明度翻转，界面靛蓝改为 RTD 蓝），生成 `src/styles/docs-theme.css`，最后加载。这样不改动原样式表，也不用逐条手写覆盖。
+- 浅色主题：`scripts/generate-light-theme.py` 读取所有样式表，把含颜色的声明映射为浅色（OKLab 明度翻转），再把灰色归到 RTD 的中性色、蓝色归到 RTD 的蓝色系，生成 `src/styles/docs-theme.css`，最后加载。π/σ、强弱分类等物理语义色保留原色相。页框、侧边栏、按钮等直接写 RTD 原值，在 `src/styles/docs-layout.css`。
 - 原始能级图（`original-diagram.css`、`energy-diagram.js`）和 `quantum.css` 受文献审计哈希保护（`data/literature/clock-rabi-audit-2026-10-30/protected-hashes.json`），未修改。能级图保持原深色画布。
 - 路由：`src/ui/docs-navigation.js` 按 hash 所指元素所在的 `data-page` 决定显示哪一页，旧锚点无需映射表。

@@ -43,15 +43,31 @@ def flip(r,g,b):
         rgb=(4.0767416621*l-3.3077115913*m+0.2309699292*s,-1.2684380046*l+2.6097574011*m-0.3413193965*s,-0.0041960863*l-0.5617093906*m+1.5376321493*s)
         if all(-0.001<=c<=1.001 for c in rgb): return from_oklab(L2,a*k,bb*k)
     return from_oklab(L2,0,0)
+# Read the Docs theme colours (sphinx_rtd_theme theme.css, as used by the DIRAC manual).
+def _hex(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+RTD_NEUTRALS = [_hex(h) for h in ('#404040', '#808080', '#9b9b9b', '#c9c9c9', '#d6d6d6', '#e1e4e5',
+                                   '#e5ebeb', '#edf0f2', '#f3f6f6', '#fcfcfc', '#ffffff')]
+RTD_BLUES = [_hex(h) for h in ('#2472a4', '#2980b9', '#3091d1', '#55a5d9', '#6ab0de', '#e7f2fa')]
+def snap(r, g, b):
+    """Snap greys to the RTD neutrals and blue accents to the RTD blues (nearest OKLab lightness)."""
+    L, a, bb = to_oklab(r, g, b)
+    C = math.hypot(a, bb); h = math.degrees(math.atan2(bb, a)) % 360
+    # Desaturated tints (pale blue-grey UI text and panels) are neutral in the RTD palette.
+    if C < 0.06: family = RTD_NEUTRALS
+    elif 200 <= h <= 290: family = RTD_BLUES
+    else: return r, g, b  # physics colours (π/σ, strength, status) keep their own hue
+    return min(family, key=lambda c: abs(to_oklab(*c)[0] - L))
+def flip_snap(r, g, b): return snap(*flip(r, g, b))
+
 def hexrep(m):
     h=m.group(1)
     if len(h) in (3,4): h=''.join(c*2 for c in h)
     r,g,b=(int(h[i:i+2],16) for i in (0,2,4)); alpha=h[6:8]
-    r,g,b=flip(r,g,b); return '#%02x%02x%02x%s'%(r,g,b,alpha)
+    r,g,b=COLOUR_MAP(r,g,b); return '#%02x%02x%02x%s'%(r,g,b,alpha)
 def rgbarep(m):
     fn,args=m.group(1),[x.strip() for x in m.group(2).split(',')]
     if len(args)<3 or not all(re.fullmatch(r'[\d.]+',x) for x in args[:3]): return m.group(0)
-    r,g,b=flip(*(float(x) for x in args[:3]))
+    r,g,b=COLOUR_MAP(*(float(x) for x in args[:3]))
     return f"{fn}({r}, {g}, {b}{', '+args[3] if len(args)>3 else ''})"
 NAMED={'white':'#ffffff','black':'#000000'}
 def legacy_rgb(css):
@@ -61,6 +77,7 @@ def legacy_rgb(css):
         alpha = float(a[:-1]) / 100 if a.endswith('%') else float(a)
         return f'rgba({r}, {g}, {b}, {alpha:.3g})'
     return re.sub(r'rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:/\s*([\d.]+%?))?\s*\)', rep, css)
+COLOUR_MAP = lambda r, g, b: flip_snap(r, g, b)
 def transform(css):
     css=legacy_rgb(css)
     css=re.sub(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b',hexrep,css)
@@ -87,9 +104,19 @@ def is_light_rule(decls):
         if re.search(r':?\b(white)\b', v): lums.append(1)
     return bool(lums) and min(lums) > 0.8
 EXTRA = r"""
-/* Read the Docs page frame. */
-:root { color-scheme: light; }
-html, body { background: #fcfcfc; }
+/* Read the Docs tokens: body #404040 on #fcfcfc, links #2980b9, rules #e1e4e5. */
+:root {
+  color-scheme: light;
+  --page: #fcfcfc; --surface: #ffffff; --surface-muted: #f3f6f6; --surface-hover: #e5ebeb;
+  --bg-0: #fcfcfc; --bg-1: #ffffff; --bg-2: #f3f6f6; --bg-3: #e5ebeb;
+  --line: #e1e4e5; --border: #e1e4e5;
+  --text-0: #404040; --text-1: #404040; --text-2: #404040; --text-3: #808080;
+  --accent: #2980b9; --accent-strong: #2472a4; --accent-tint: #e7f2fa; --accent-border: #2980b9;
+  --focus: #2980b9; --focus-halo: rgba(41, 128, 185, .3); --selected: #e7f2fa;
+  --chart-background: #ffffff; --chart-callout-bg: #ffffff; --chart-callout-text: #2980b9; --chart-callout-border: #2980b9;
+}
+html { background: #edf0f2; }
+body { background: #edf0f2; color: #404040; }
 """
 
 def stylesheet_order():
@@ -175,6 +202,12 @@ def shadow(value):
     value = re.sub(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b', hexrep, value)
     return re.sub(r'(rgba?)\(([^)]*)\)', rgbarep, value)
 
+def snap_only(value):
+    global COLOUR_MAP
+    previous, COLOUR_MAP = COLOUR_MAP, lambda r, g, b: snap(round(r), round(g), round(b))
+    try: return transform(value)
+    finally: COLOUR_MAP = previous
+
 def emit(blocks, indent=''):
     lines = []
     for prelude, body in blocks:
@@ -189,7 +222,7 @@ def emit(blocks, indent=''):
         if not decls: continue
         if is_light_rule(decls):
             # Light originals were overridden by later dark rules; restate them unchanged.
-            text = '; '.join(f'{p}: {v}' for p, v in decls)
+            text = '; '.join(f'{p}: {snap_only(v)}' for p, v in decls)
             lines.append(f"{indent}{' '.join(prelude.split())} {{ {text}; }}")
             continue
         text = '; '.join(f'{p}: {shadow(v) if SHADOW.match(p.lower()) else transform(v)}' for p, v in decls)

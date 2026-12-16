@@ -15,7 +15,7 @@
 - **发展**：完整更新日记、方法与约定。
 - **索引**：跃迁数据检索表与参考文献。侧边栏搜索框会带着关键词跳到这里。
 
-原有的页内链接（如 `#secRabi`、`#secData`、记录链接）仍然有效，会先切到所在页再定位。页面配色为浅色，参考 Read the Docs 主题。浅色覆盖样式 `src/styles/docs-theme.css` 由 `npm run theme:write` 从其余样式表生成，`npm run check` 会核对它是否过期。受哈希保护的原始能级图保持原配色。
+原有的页内链接（如 `#secRabi`、`#secData`、记录链接）仍然有效，会先切到所在页再定位。页面配色与 DIRAC 手册所用的 Read the Docs 主题一致：深灰侧边栏 #343131、蓝色搜索头 #2980b9、正文 #fcfcfc、页面底色 #edf0f2。浅色覆盖样式 `src/styles/docs-theme.css` 由 `npm run theme:write` 从其余样式表生成，`npm run check` 会核对它是否过期。受哈希保护的原始能级图保持原配色。
 
 ## 当前发布与引用
 

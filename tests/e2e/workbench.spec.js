@@ -160,6 +160,26 @@ test('each sidebar page shows alone with breadcrumbs, pager and working back nav
   await expect(page.locator('#developmentUpdateList > li').first()).toContainText('2026-12-04');
 });
 
+test('page frame uses the Read the Docs colours of the DIRAC manual',async ({page})=>{
+  const rgb=hex=>`rgb(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')})`;
+  await expect(page.locator('body')).toHaveCSS('background-color',rgb('#edf0f2'));
+  await expect(page.locator('body')).toHaveCSS('color',rgb('#404040'));
+  await expect(page.locator('.docs-breadcrumbs')).toHaveCSS('border-bottom-color',rgb('#e1e4e5'));
+  await expect(page.locator('.docs-breadcrumbs a').first()).toHaveCSS('color',rgb('#2980b9'));
+  const sidebar=page.locator('#docsSidebar');
+  await expect(sidebar).toHaveCSS('background-color',rgb('#343131'));
+  await expect(sidebar.locator('.docs-sidebar-head')).toHaveCSS('background-color',rgb('#2980b9'));
+  await expect(page.locator('#docsSearch')).toHaveCSS('border-top-color',rgb('#2472a4'));
+  await expect(page.locator('#docsSearch')).toHaveCSS('border-radius','50px');
+  await expect(sidebar.locator('[data-menu-page="lifetime"] > a')).toHaveCSS('color',rgb('#d9d9d9'));
+  await expect(sidebar.locator('[data-menu-page="levels"]')).toHaveCSS('background-color',rgb('#e3e3e3'));
+  await expect(sidebar.locator('[data-menu-page="levels"] > a')).toHaveCSS('background-color',rgb('#fcfcfc'));
+  await expect(sidebar.locator('[data-menu-page="levels"] a[aria-current="location"]')).toHaveCSS('background-color',rgb('#c9c9c9'));
+  const content=page.viewportSize().width>=1100?page.locator('#docsContent .container'):page.locator('#docsContent');
+  await expect(content).toHaveCSS('background-color',rgb('#fcfcfc'));
+  if(await page.locator('#docsMenuToggle').isVisible())await expect(page.locator('#docsTopbar')).toHaveCSS('background-color',rgb('#2980b9'));
+});
+
 test('a link to a hidden page reveals it on first load and selecting a transition returns to the levels page',async ({page})=>{
   await page.goto('./#lifetime-yb171-6s5d-3d1');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
