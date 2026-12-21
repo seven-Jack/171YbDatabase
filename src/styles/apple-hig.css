@@ -1,27 +1,34 @@
-/* Final Apple HIG-inspired presentation layer, loaded after docs-theme.css and docs-layout.css.
-   Navigation and controls use restrained translucent materials; scientific content stays opaque. */
+/* DIRAC release-26 colours on the current Apple HIG-inspired layout.
+   Reference: https://www.diracprogram.org/doc/release-26/_static/css/theme.css
+   The --apple-* tokens are shared with existing components and Wiki figures. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --docs-sidebar-width: 286px;
-  --apple-bg: #f2f2f7;
+  --apple-bg: #edf0f2;
   --apple-surface: #ffffff;
-  --apple-surface-2: #f7f7fa;
-  --apple-fill: rgba(120, 120, 128, .12);
-  --apple-fill-hover: rgba(120, 120, 128, .18);
-  --apple-label: #1d1d1f;
-  --apple-label-2: #515154;
-  --apple-label-3: #707075;
-  --apple-separator: rgba(60, 60, 67, .22);
-  --apple-separator-strong: rgba(60, 60, 67, .34);
-  --apple-blue: #006edb;
-  --apple-blue-hover: #005fbe;
-  --apple-blue-tint: #e8f2ff;
+  --apple-surface-2: #f3f6f6;
+  --apple-fill: #edf0f2;
+  --apple-fill-hover: #e1e4e5;
+  --apple-label: #404040;
+  --apple-label-2: #505050;
+  --apple-label-3: #626262;
+  --apple-separator: #e1e4e5;
+  --apple-separator-strong: #9b9b9b;
+  --apple-blue: #2472a4;
+  --apple-blue-hover: #1c5a83;
+  --apple-blue-tint: #e7f2fa;
   --apple-green: #218246;
   --apple-orange: #a54f00;
   --apple-red: #c52323;
   --apple-purple: #7151a8;
-  --apple-sidebar: rgba(246, 246, 248, .88);
-  --apple-toolbar: rgba(250, 250, 252, .78);
+  --apple-sidebar: #343131;
+  --manual-paper: #fcfcfc;
+  --manual-blue: #2980b9;
+  --manual-sidebar-text: #d9d9d9;
+  --manual-sidebar-hover: #4e4a4a;
+  --manual-nav-group: #e3e3e3;
+  --manual-nav-current: #c9c9c9;
+  --apple-toolbar: #fcfcfc;
   --apple-overlay: rgba(0, 0, 0, .28);
   --apple-shadow-1: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .05);
   --apple-shadow-2: 0 18px 50px rgba(0, 0, 0, .12);
@@ -42,7 +49,7 @@
   --accent: var(--apple-blue);
   --accent-strong: var(--apple-blue);
   --accent-tint: var(--apple-blue-tint);
-  --accent-border: rgba(0, 110, 219, .42);
+  --accent-border: rgba(41, 128, 185, .50);
   --focus: var(--apple-blue);
   --ui-muted: var(--apple-label-2);
   --ui-control-surface: var(--apple-surface);
@@ -76,8 +83,8 @@ button, input, select, textarea, summary, a { -webkit-tap-highlight-color: trans
   padding: 18px 12px 16px;
   box-sizing: border-box;
   background: var(--apple-sidebar);
-  color: var(--apple-label-2);
-  border-right: 1px solid var(--apple-separator);
+  color: var(--manual-sidebar-text);
+  border-right: 1px solid var(--manual-sidebar-hover);
   box-shadow: none;
   -webkit-backdrop-filter: saturate(180%) blur(28px);
   backdrop-filter: saturate(180%) blur(28px);
@@ -85,9 +92,10 @@ button, input, select, textarea, summary, a { -webkit-tap-highlight-color: trans
 }
 .docs-sidebar-head {
   margin: 0 0 17px;
-  padding: 7px 7px 0;
-  background: transparent;
-  color: inherit;
+  padding: 7px 7px 9px;
+  background: var(--apple-blue);
+  color: var(--manual-paper);
+  border-radius: var(--apple-radius-sm);
   text-align: left;
 }
 .docs-brand {
@@ -96,13 +104,13 @@ button, input, select, textarea, summary, a { -webkit-tap-highlight-color: trans
   min-height: 36px;
   margin: 0 0 2px;
   padding: 0;
-  color: var(--apple-label);
+  color: var(--manual-paper);
   font-size: 19px;
   font-weight: 650;
   letter-spacing: -.025em;
 }
-.docs-brand:hover { color: var(--apple-label); background: transparent; }
-.docs-version { margin: 0 0 16px; color: var(--apple-label-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.docs-brand:hover { color: var(--manual-paper); background: transparent; }
+.docs-version { margin: 0 0 16px; color: var(--manual-paper); font-size: 12px; font-variant-numeric: tabular-nums; }
 .docs-search { position: relative; }
 .docs-search::before {
   content: '';
@@ -135,14 +143,14 @@ button, input, select, textarea, summary, a { -webkit-tap-highlight-color: trans
   padding: 7px 11px 7px 32px;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: var(--apple-fill);
+  background: var(--manual-paper);
   color: var(--apple-label);
   box-shadow: none;
   font-size: 13px;
 }
 .docs-search input::placeholder { color: var(--apple-label-3); }
 .docs-search input:focus { border-color: var(--apple-separator-strong); background: var(--apple-surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--apple-blue) 17%, transparent); }
-.docs-search input:focus-visible { outline: none; }
+.docs-search input:focus-visible { outline: 2px solid var(--manual-paper); outline-offset: 2px; }
 .docs-menu { display: grid; align-content: start; gap: 2px; padding: 0 2px; }
 .docs-menu > li { border-radius: 9px; overflow: hidden; }
 .docs-menu a {
@@ -150,18 +158,18 @@ button, input, select, textarea, summary, a { -webkit-tap-highlight-color: trans
   box-sizing: border-box;
   padding: 9px 12px;
   border-radius: 9px;
-  color: var(--apple-label);
+  color: var(--manual-sidebar-text);
   font-size: 14px;
   line-height: 20px;
 }
-.docs-menu a:hover { background: var(--apple-fill); color: var(--apple-label); }
-.docs-menu a:active { background: var(--apple-fill-hover); color: var(--apple-label); }
-.docs-menu > li.current { background: transparent; }
+.docs-menu a:hover { background: var(--manual-sidebar-hover); color: var(--manual-sidebar-text); }
+.docs-menu a:active { background: var(--apple-blue); color: #fff; }
+.docs-menu > li.current { background: var(--manual-nav-group); }
 .docs-menu > li.current > a,
 .docs-menu > li.current > a:hover {
   padding: 9px 12px;
-  background: var(--apple-blue);
-  color: #fff;
+  background: var(--manual-paper);
+  color: var(--apple-label);
   font-weight: 600;
 }
 .docs-menu > li.current > ul { display: grid; gap: 2px; margin: 4px 0 7px; }
@@ -169,26 +177,26 @@ button, input, select, textarea, summary, a { -webkit-tap-highlight-color: trans
   min-height: 34px;
   padding: 7px 12px 7px 24px;
   border: 0;
-  color: var(--apple-label-2);
+  color: var(--apple-label);
   font-size: 13px;
 }
-.docs-menu > li > ul a:hover { background: var(--apple-fill); color: var(--apple-label); }
+.docs-menu > li > ul a:hover { background: var(--apple-fill-hover); color: var(--apple-label); }
 .docs-menu > li > ul a[aria-current="location"] {
-  background: var(--apple-blue-tint);
-  color: var(--apple-blue);
+  background: var(--manual-nav-current);
+  color: var(--apple-label);
   border: 0;
   font-weight: 600;
 }
-.docs-menu a:focus-visible { outline-color: var(--apple-blue); outline-offset: -2px; }
-.docs-sidebar-foot { padding: 16px 12px 4px; color: var(--apple-label-3); font-size: 11px; }
+.docs-menu a:focus-visible { outline-color: var(--manual-blue); outline-offset: -2px; }
+.docs-sidebar-foot { padding: 16px 12px 4px; color: var(--manual-sidebar-text); font-size: 11px; }
 
 /* Workspace and navigation toolbar. */
 .docs-content-wrap { margin-left: var(--docs-sidebar-width); min-height: 100vh; background: var(--apple-bg); }
 @media (min-width: 1100px) {
   .docs-content-wrap { background: var(--apple-bg); }
-  .docs-content-wrap .container { margin: 0 auto; background: transparent; }
+  .docs-content-wrap .container { margin: 0 auto; }
 }
-.docs-content-wrap .container { width: min(100%, 1320px); max-width: none; padding: 0 52px 56px; box-sizing: border-box; }
+.docs-content-wrap .container { width: min(100%, 1320px); max-width: none; padding: 0 52px 56px; box-sizing: border-box; background: var(--manual-paper); }
 .docs-breadcrumbs {
   position: sticky;
   top: 0;
@@ -462,7 +470,7 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
   --text-3: var(--apple-label-3);
   --accent: var(--apple-blue);
   --accent-2: var(--apple-purple);
-  color-scheme: light dark;
+  color-scheme: light;
 }
 .trans-lines-wrap:has(svg) { border-radius: 12px; background: var(--apple-surface-2); }
 .channel-color-key, .hf-trans-rule, .hf-trans-hint { color: var(--apple-label-2); }
@@ -697,47 +705,6 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
 .science-scope { background: color-mix(in srgb, var(--apple-orange) 8%, var(--apple-surface)); border-color: color-mix(in srgb, var(--apple-orange) 24%, var(--apple-separator)); }
 .footer { border-color: var(--apple-separator); }
 
-/* Automatic dark appearance. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --apple-bg: #000000;
-    --apple-surface: #1c1c1e;
-    --apple-surface-2: #242426;
-    --apple-fill: rgba(120, 120, 128, .24);
-    --apple-fill-hover: rgba(120, 120, 128, .34);
-    --apple-label: #f5f5f7;
-    --apple-label-2: #c7c7cc;
-    --apple-label-3: #a1a1a6;
-    --apple-separator: rgba(84, 84, 88, .65);
-    --apple-separator-strong: rgba(99, 99, 102, .85);
-    --apple-blue: #409cff;
-    --apple-blue-hover: #67adff;
-    --apple-blue-tint: #102b47;
-    --apple-green: #4bd174;
-    --apple-orange: #ff9f4a;
-    --apple-red: #ff6961;
-    --apple-purple: #bf8dff;
-    --apple-sidebar: rgba(30, 30, 32, .86);
-    --apple-toolbar: rgba(22, 22, 24, .78);
-    --apple-overlay: rgba(0, 0, 0, .56);
-    --apple-shadow-1: 0 1px 2px rgba(0,0,0,.22), 0 12px 32px rgba(0,0,0,.2);
-    --apple-shadow-2: 0 22px 70px rgba(0,0,0,.5);
-    --accent-border: rgba(64, 156, 255, .52);
-  }
-  .docs-menu > li.current > a, .docs-menu > li.current > a:hover { color: #fff; }
-  .docs-menu > li > ul a[aria-current="location"] { background: #183653; }
-  .docs-search input:focus { background: #29292b; }
-  #top .hero-actions a:first-child { color: #fff; }
-  #guideInvite { background: linear-gradient(120deg, #102b47, #1c1c1e); }
-  .trans-lines-wrap:has(svg), .hfs-panel, .tooltip { color-scheme: dark; }
-  .hf-pol-seg button.active { box-shadow: 0 1px 4px rgba(0,0,0,.5); }
-  .chart-tooltip { background: rgba(44,44,46,.98); }
-  .badge-strong { background: #173c26; }
-  .badge-weak { background: #402b12; }
-  .badge-forbidden { background: #431d1d; }
-  .rabi-formula-panel::backdrop { background: rgba(0,0,0,.58); }
-}
-
 /* Compact layout: iOS-like toolbar and drawer, without pretending to be a native app. */
 @media (max-width: 1023px) {
   :root { --selection-nav-height: 54px; }
@@ -746,7 +713,7 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
     transform: translateX(-100%);
     transition: transform .2s ease;
     padding-top: calc(14px + env(safe-area-inset-top));
-    background: color-mix(in srgb, var(--apple-sidebar) 96%, transparent);
+    background: var(--apple-sidebar);
     box-shadow: 18px 0 55px rgba(0,0,0,.2);
   }
   html[data-docs-drawer="open"] .docs-sidebar { transform: none; }
@@ -761,16 +728,16 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
     min-height: calc(54px + env(safe-area-inset-top));
     padding: env(safe-area-inset-top) 10px 0;
     border-bottom: 1px solid var(--apple-separator);
-    background: var(--apple-toolbar);
-    color: var(--apple-label);
+    background: var(--apple-blue);
+    color: var(--manual-paper);
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
   }
-  .docs-topbar-brand { color: var(--apple-label); font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
-  .docs-menu-toggle { width: 44px; height: 44px; border-radius: 10px; color: var(--apple-blue); }
-  .docs-menu-toggle:hover { background: var(--apple-fill); }
+  .docs-topbar-brand, .docs-topbar-brand:hover { color: var(--manual-paper); font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+  .docs-menu-toggle { width: 44px; height: 44px; border-radius: 10px; color: var(--manual-paper); }
+  .docs-menu-toggle:hover { background: var(--apple-blue-hover); }
   .docs-menu-toggle span, .docs-menu-toggle span::before, .docs-menu-toggle span::after { width: 20px; height: 1.5px; border-radius: 2px; }
-  .docs-menu-toggle:focus-visible { outline-color: var(--apple-blue); outline-offset: -3px; }
+  .docs-menu-toggle:focus-visible { outline-color: var(--manual-paper); outline-offset: -3px; }
   .docs-content-wrap { margin-left: 0; }
   .docs-content-wrap .container { width: 100%; padding: 0 20px 40px; }
   .docs-breadcrumbs {
@@ -851,22 +818,20 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
   :root {
     --apple-separator: rgba(60, 60, 67, .58);
     --apple-separator-strong: rgba(60, 60, 67, .82);
-    --apple-label-2: #333336;
-    --apple-label-3: #4b4b50;
+    --apple-label-2: #333;
+    --apple-label-3: #4b4b4b;
   }
-  .docs-sidebar, .docs-topbar, .docs-breadcrumbs, .selection-context { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--apple-surface); }
+  .docs-sidebar, .docs-topbar, .docs-breadcrumbs, .selection-context { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .docs-breadcrumbs, .selection-context { background: var(--apple-surface); }
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline-width: 4px; }
-  @media (prefers-color-scheme: dark) {
-    :root { --apple-label-2: #e5e5ea; --apple-label-3: #d1d1d6; --apple-separator: rgba(174,174,178,.72); --apple-separator-strong: rgba(209,209,214,.9); }
-  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .docs-sidebar, .docs-topbar, .docs-breadcrumbs, .selection-context, .site-updates-history {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: var(--apple-surface);
   }
+  .docs-breadcrumbs, .selection-context, .site-updates-history { background: var(--apple-surface); }
   .docs-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .rabi-formula-panel::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

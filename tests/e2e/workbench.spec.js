@@ -125,7 +125,7 @@ test('shared-level relations still synchronize the object, channels and selected
 test('one sidebar highlights the current page and the current section on it',async ({page})=>{
   const navigation=page.locator('#docsSidebar');
   const pages=navigation.locator('[data-page-link]');
-  await expect(pages).toHaveText(['图谱与计算','物性数据','数据检索','方法与来源']);
+  await expect(pages).toHaveText(['图谱与计算','物性数据','原子物理 Wiki','数据检索','方法与来源']);
   await expect(navigation.locator('[data-page-link="levels"]')).toHaveAttribute('aria-current','page');
   await expect(navigation.locator('[data-page-link][aria-current]')).toHaveCount(1);
   const sections=navigation.locator('[data-menu-page="levels"] a[data-section-link]');
@@ -142,6 +142,7 @@ test('one sidebar highlights the current page and the current section on it',asy
 test('each sidebar page shows alone with breadcrumbs, pager and working back navigation',async ({page})=>{
   const titles={
     properties:['物性数据','物性数据'],
+    wiki:['原子物理 Wiki','原子寿命与分支比'],
     data:['数据检索','数据检索'],
     reference:['方法与来源','方法与来源'],
   };
@@ -211,25 +212,29 @@ test('property tables remain contained and scrollable on narrow screens',async (
   expect(await page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth)).toBe(true);
 });
 
-test('page frame uses the Apple HIG semantic design system',async ({page})=>{
+test('page frame uses the DIRAC palette while preserving the current layout',async ({page})=>{
   await page.emulateMedia({colorScheme:'light'});
   const rgb=hex=>`rgb(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')})`;
-  await expect(page.locator('body')).toHaveCSS('background-color',rgb('#f2f2f7'));
-  await expect(page.locator('body')).toHaveCSS('color',rgb('#1d1d1f'));
-  await expect(page.locator('.docs-breadcrumbs')).toHaveCSS('border-bottom-color','rgba(60, 60, 67, 0.22)');
-  await expect(page.locator('.docs-breadcrumbs a').first()).toHaveCSS('color',rgb('#006edb'));
+  await expect(page.locator('body')).toHaveCSS('background-color',rgb('#edf0f2'));
+  await expect(page.locator('body')).toHaveCSS('color',rgb('#404040'));
+  await expect(page.locator('.docs-breadcrumbs')).toHaveCSS('border-bottom-color',rgb('#e1e4e5'));
+  await expect(page.locator('.docs-breadcrumbs a').first()).toHaveCSS('color',rgb('#2472a4'));
   const sidebar=page.locator('#docsSidebar');
   const mobile=await page.locator('#docsMenuToggle').isVisible();
   await expect(sidebar).toHaveCSS('width',mobile?'320px':'286px');
-  await expect(sidebar).toHaveCSS('border-right-color','rgba(60, 60, 67, 0.22)');
-  await expect(sidebar.locator('.docs-sidebar-head')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(sidebar).toHaveCSS('background-color',rgb('#343131'));
+  await expect(page.locator('#docsContent .container')).toHaveCSS('background-color',rgb('#fcfcfc'));
+  await expect(sidebar.locator('.docs-sidebar-head')).toHaveCSS('background-color',rgb('#2472a4'));
   await expect(page.locator('#docsSearch')).toHaveCSS('border-radius','10px');
-  await expect(sidebar.locator('[data-menu-page="properties"] > a')).toHaveCSS('color',rgb('#1d1d1f'));
-  await expect(sidebar.locator('[data-menu-page="levels"]')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-  await expect(sidebar.locator('[data-menu-page="levels"] > a')).toHaveCSS('background-color',rgb('#006edb'));
-  await expect(sidebar.locator('[data-menu-page="levels"] a[aria-current="location"]')).toHaveCSS('color',rgb('#006edb'));
+  await expect(sidebar.locator('[data-menu-page="properties"] > a')).toHaveCSS('color',rgb('#d9d9d9'));
+  await expect(sidebar.locator('[data-menu-page="levels"]')).toHaveCSS('background-color',rgb('#e3e3e3'));
+  await expect(sidebar.locator('[data-menu-page="levels"] > a')).toHaveCSS('background-color',rgb('#fcfcfc'));
+  await expect(sidebar.locator('[data-menu-page="levels"] a[aria-current="location"]')).toHaveCSS('background-color',rgb('#c9c9c9'));
   await expect(page.locator('.original-diagram-wrap')).toHaveCSS('color-scheme','dark');
-  if(await page.locator('#docsMenuToggle').isVisible()){
+  await page.emulateMedia({colorScheme:'dark'});
+  await expect(page.locator('body')).toHaveCSS('background-color',rgb('#edf0f2'));
+  if(mobile){
+    await expect(page.locator('#docsTopbar')).toHaveCSS('background-color',rgb('#2472a4'));
     await expect(page.locator('#docsTopbar')).toHaveCSS('min-height','54px');
     await expect(page.locator('#docsContent')).toHaveCSS('margin-left','0px');
   }

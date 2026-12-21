@@ -4,6 +4,7 @@
 export const DOCS_PAGES = Object.freeze([
   Object.freeze({id:'levels', title:'图谱与计算', href:'#secLevel'}),
   Object.freeze({id:'properties', title:'物性数据', href:'#pageProperties'}),
+  Object.freeze({id:'wiki', title:'原子物理 Wiki', href:'#pageWiki'}),
   Object.freeze({id:'data', title:'数据检索', href:'#secData'}),
   Object.freeze({id:'reference', title:'方法与来源', href:'#pageReference'}),
 ]);

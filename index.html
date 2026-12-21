@@ -41,7 +41,8 @@
   <link rel="stylesheet" href="src/styles/research-desk.css?v=header-guide-20261207.1">
   <link rel="stylesheet" href="src/styles/docs-theme.css?v=docs-sidebar-20261216.1">
   <link rel="stylesheet" href="src/styles/docs-layout.css?v=docs-sidebar-20261216.1">
-  <link rel="stylesheet" href="src/styles/apple-hig.css?v=apple-hig-20261219.1">
+  <link rel="stylesheet" href="src/styles/apple-hig.css?v=dirac-palette-20261221.1">
+  <link rel="stylesheet" href="src/wiki/wiki.css">
 </head>
 <body>
 <a href="#secLevel" class="skip-to-atlas">跳到能级图谱</a>
@@ -66,6 +67,14 @@
         <li><a href="#pageLifetime" data-section-link>寿命与衰变</a></li>
         <li><a href="#pagePolarizability" data-section-link>极化率</a></li>
         <li><a href="#pageInteraction" data-section-link>相互作用</a></li>
+      </ul>
+    </li>
+    <li data-menu-page="wiki"><a href="#pageWiki" data-page-link="wiki">原子物理 Wiki</a>
+      <ul>
+        <li><a href="#wikiLifetime" data-section-link>原子寿命与分支比</a></li>
+        <li><a href="#wikiTheory" data-section-link>理论推导</a></li>
+        <li><a href="#wikiCompute" data-section-link>RydCalc 实现</a></li>
+        <li><a href="#wikiExperiment" data-section-link>实验测量</a></li>
       </ul>
     </li>
     <li data-menu-page="data"><a href="#secData" data-page-link="data" data-open-search>数据检索</a>
@@ -635,7 +644,7 @@
   </header>
   <section class="section docs-article" id="pageLifetime" aria-labelledby="lifetimeTitle">
     <h2 class="section-title" id="lifetimeTitle">寿命与衰变分支</h2>
-    <p class="docs-lead">低能态的辐射寿命 τ 与自发衰变首跳分支 β。数值与能级图悬浮卡片同源，展开每一行可查看适用条件和原始来源。</p>
+    <p class="docs-lead">低能态的辐射寿命 τ 与自发衰变首跳分支 β。数值与能级图悬浮卡片同源，展开每一行可查看适用条件和原始来源。 <a href="#wikiLifetime">在 Wiki 查看寿命与分支比推导</a></p>
     <div class="docs-table-wrap"><table class="docs-table" id="lifetimeTable">
       <thead><tr><th scope="col">能级</th><th scope="col">组态</th><th scope="col">寿命 τ</th><th scope="col">衰变分支 β</th><th scope="col">证据</th></tr></thead>
       <tbody id="lifetimeRows"></tbody>
@@ -673,6 +682,10 @@
     <p>逐态 MQDT C<sub>6</sub> 和阻塞半径仍为空；在 C<sub>6</sub>、Rabi 频率定义、失谐及阻塞阈值全部核查前不生成派生值。</p>
   </section>
   </div><!-- properties -->
+
+  <div class="docs-page" data-page="wiki" id="pageWiki" hidden>
+    <article id="wikiLifetime" class="wiki-article" aria-labelledby="wikiLifetimeTitle"></article>
+  </div>
 
   <div class="docs-page" data-page="data" id="pageIndex" hidden>
       <section class="section" id="secData"><div class="section-head"><h1 class="section-title">数据检索</h1>
