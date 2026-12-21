@@ -38,7 +38,7 @@ test('navigation search restores the core tab and keeps keyboard focus below the
   await goIndexPage(page);
   await page.locator('#data-tab-states').click();
   await sidebarLink(page,'[data-page-link="levels"]').click();
-  await sidebarLink(page,'[data-page-link="index"]').press('Enter');
+  await sidebarLink(page,'[data-page-link="data"]').press('Enter');
   const search=page.locator('#dataSearch');
   await expect(search).toBeFocused();
   await expect(page.locator('#data-tab-core')).toHaveAttribute('aria-selected','true');

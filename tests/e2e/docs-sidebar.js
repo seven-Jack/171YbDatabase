@@ -22,4 +22,4 @@ export function sidebarLink(page, selector) {
   };
 }
 export const goRabiPage = page => sidebarLink(page, 'a[href="#secRabi"]').click();
-export const goIndexPage = page => sidebarLink(page, 'a[data-page-link="index"]').click();
+export const goIndexPage = page => sidebarLink(page, 'a[data-page-link="data"]').click();

@@ -22,10 +22,14 @@ export function initWorkflowNavigation(calculator) {
   const updateLocation = () => {
     frame = null;
     const anchorInset = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const threshold = anchorInset + 24;
     // Only sections on the visible page take part; hidden pages report zero-size boxes.
     const visible = sections.filter(section => section.getClientRects().length);
-    const active = visible.filter(section => section.getBoundingClientRect().top <= threshold).at(-1) || visible[0];
+    // Match the browser's anchor snap line. Each section adds scroll-margin-top to the
+    // document scroll padding so its heading clears the stacked sticky toolbars.
+    const active = visible.filter(section => {
+      const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      return section.getBoundingClientRect().top <= anchorInset + margin + 2;
+    }).at(-1) || visible[0];
     for (const link of links) {
       if (active && link.getAttribute('href') === `#${active.id}`) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

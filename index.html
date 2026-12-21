@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="src/styles/research-desk.css?v=header-guide-20261207.1">
   <link rel="stylesheet" href="src/styles/docs-theme.css?v=docs-sidebar-20261216.1">
   <link rel="stylesheet" href="src/styles/docs-layout.css?v=docs-sidebar-20261216.1">
+  <link rel="stylesheet" href="src/styles/apple-hig.css?v=apple-hig-20261219.1">
 </head>
 <body>
 <a href="#secLevel" class="skip-to-atlas">跳到能级图谱</a>
@@ -53,26 +54,30 @@
     </form>
   </div>
   <ul class="docs-menu" id="docsMenu">
-    <li data-menu-page="levels"><a href="#secLevel" data-page-link="levels">能级</a>
+    <li data-menu-page="levels"><a href="#secLevel" data-page-link="levels">图谱与计算</a>
       <ul>
         <li><a href="#secLevel" data-section-link>能级与跃迁</a></li>
-        <li><a href="#secCalc" data-section-link>m<sub>F</sub> 通道</a></li>
-        <li><a href="#secRabi" data-section-link>Rabi-功率计算器</a></li>
+        <li><a href="#secCalc" data-section-link>偏振与 m<sub>F</sub> 通道</a></li>
+        <li><a href="#secRabi" data-section-link>Rabi 计算</a></li>
       </ul>
     </li>
-    <li data-menu-page="lifetime"><a href="#pageLifetime" data-page-link="lifetime">寿命</a></li>
-    <li data-menu-page="polarizability"><a href="#pagePolarizability" data-page-link="polarizability">极化率</a></li>
-    <li data-menu-page="interaction"><a href="#pageInteraction" data-page-link="interaction">相互作用</a></li>
-    <li data-menu-page="development"><a href="#pageDevelopment" data-page-link="development">发展</a>
+    <li data-menu-page="properties"><a href="#pageProperties" data-page-link="properties">物性数据</a>
       <ul>
-        <li><a href="#updateDiary" data-section-link>更新日记</a></li>
-        <li><a href="#secReference" data-section-link>方法与约定</a></li>
+        <li><a href="#pageLifetime" data-section-link>寿命与衰变</a></li>
+        <li><a href="#pagePolarizability" data-section-link>极化率</a></li>
+        <li><a href="#pageInteraction" data-section-link>相互作用</a></li>
       </ul>
     </li>
-    <li data-menu-page="index"><a href="#secData" data-page-link="index" data-open-search>索引</a>
+    <li data-menu-page="data"><a href="#secData" data-page-link="data" data-open-search>数据检索</a>
       <ul>
-        <li><a href="#secData" data-section-link data-open-search>跃迁数据</a></li>
-        <li><a href="#secBibliography" data-section-link>参考文献</a></li>
+        <li><a href="#secData" data-section-link data-open-search>搜索、筛选与比较</a></li>
+      </ul>
+    </li>
+    <li data-menu-page="reference"><a href="#pageReference" data-page-link="reference">方法与来源</a>
+      <ul>
+        <li><a href="#secReference" data-section-link>计算约定</a></li>
+        <li><a href="#secBibliography" data-section-link>来源与参考文献</a></li>
+        <li><a href="#updateDiary" data-section-link>更新记录</a></li>
       </ul>
     </li>
   </ul>
@@ -86,7 +91,7 @@
 </header>
 <div class="container">
   <div class="docs-breadcrumbs" role="navigation" aria-label="页面位置">
-    <ol><li><a href="#secLevel">首页</a></li><li id="docsBreadcrumbCurrent" aria-current="page">能级</li></ol>
+    <ol><li><a href="#secLevel">首页</a></li><li id="docsBreadcrumbCurrent" aria-current="page">图谱与计算</li></ol>
     <a class="docs-source-link" href="https://github.com/seven-Jack/171YbDatabase" target="_blank" rel="noopener noreferrer">在 GitHub 查看源码</a>
   </div>
 
@@ -623,9 +628,13 @@
 
   </div><!-- levels -->
 
-  <div class="docs-page" data-page="lifetime" id="pageLifetime" hidden>
-  <section class="section docs-article" aria-labelledby="lifetimeTitle">
-    <h1 class="section-title" id="lifetimeTitle">寿命与衰变分支</h1>
+  <div class="docs-page" data-page="properties" hidden>
+  <header class="docs-article docs-page-heading" id="pageProperties">
+    <h1 class="section-title">物性数据</h1>
+    <p class="docs-lead">集中查看寿命与衰变、极化率和相互作用数据；尚未完成核查的量保持为空，不用估算值补位。</p>
+  </header>
+  <section class="section docs-article" id="pageLifetime" aria-labelledby="lifetimeTitle">
+    <h2 class="section-title" id="lifetimeTitle">寿命与衰变分支</h2>
     <p class="docs-lead">低能态的辐射寿命 τ 与自发衰变首跳分支 β。数值与能级图悬浮卡片同源，展开每一行可查看适用条件和原始来源。</p>
     <div class="docs-table-wrap"><table class="docs-table" id="lifetimeTable">
       <thead><tr><th scope="col">能级</th><th scope="col">组态</th><th scope="col">寿命 τ</th><th scope="col">衰变分支 β</th><th scope="col">证据</th></tr></thead>
@@ -634,112 +643,39 @@
     <div id="lifetimeDetails" class="docs-detail-list"></div>
     <p class="docs-note" id="lifetimeRydbergNote"></p>
   </section>
-  </div>
 
-  <div class="docs-page" data-page="polarizability" id="pagePolarizability" hidden>
-  <section class="section docs-article" aria-labelledby="polarizabilityTitle">
-    <h1 class="section-title" id="polarizabilityTitle">极化率</h1>
-    <div class="docs-admonition" role="note"><p class="docs-admonition-title">数据待录入</p><p>本站尚未录入经核查的 ¹⁷¹Yb 极化率数据，此页暂不给出数值。</p></div>
-    <p>计划收录的量：</p>
-    <ul>
-      <li>¹S₀、³P₀、³P₁ 等低能态的标量与张量动态极化率 α(ω)；</li>
-      <li>¹S₀ ↔ ³P₀ 钟跃迁的魔幻波长；</li>
-      <li>里德堡 nS 态的静态极化率（Stark 位移）。</li>
-    </ul>
-    <p>待核查来源：Kroeze et al., <a href="https://arxiv.org/abs/2509.04416v2" target="_blank" rel="noopener noreferrer">arXiv:2509.04416</a> 第 5 节（极化率张量与多跃迁求和）；Kuroda 2025 <a href="https://arxiv.org/html/2507.11487v1#S4" target="_blank" rel="noopener noreferrer">arXiv:2507.11487</a> 中 ¹⁷¹Yb D 态极化率实测（以 ¹D₂ 关联态为主）。</p>
+  <section class="section docs-article" id="pagePolarizability" aria-labelledby="polarizabilityTitle">
+    <h2 class="section-title" id="polarizabilityTitle">极化率与魔幻工作点</h2>
+    <div class="docs-admonition" role="note"><p class="docs-admonition-title">参考数据，不是逐态预测</p><p>低态静态极化率保留原理论模型和电子 J 级边界；魔幻波长保留同位素、F、m<sub>F</sub>、偏振与汇编证据。¹S₀ 模型极化率不会误归给另一跃迁态。</p></div>
+    <h3>低态静态极化率 α(0)</h3>
+    <p>α₀ 为标量分量，α₂ 为电子张量分量，单位均为原子单位（a.u.）。表中数值来自 Porsev 等的 CI+MBPT 理论，不代表 ¹⁷¹Yb 逐超精细态直接测量。</p>
+    <div class="docs-table-wrap"><table class="docs-table" id="staticPolarizabilityTable">
+      <thead><tr><th scope="col">电子态</th><th scope="col">标量 α₀</th><th scope="col">张量 α₂</th><th scope="col">证据</th></tr></thead>
+      <tbody id="staticPolarizabilityRows"></tbody>
+    </table></div>
+    <h3>¹⁷¹Yb 魔幻工作点</h3>
+    <p>波长为真空波长。每条记录必须结合所列超精细态和偏振条件使用。</p>
+    <div class="docs-table-wrap"><table class="docs-table" id="magicWavelengthTable">
+      <thead><tr><th scope="col">跃迁</th><th scope="col">类别</th><th scope="col">真空波长</th><th scope="col">适用态</th><th scope="col">偏振角</th></tr></thead>
+      <tbody id="magicWavelengthRows"></tbody>
+    </table></div>
+    <div id="polarizabilityDetails" class="docs-detail-list"></div>
+    <h3>仍待核查</h3>
+    <ul id="polarizabilityMissing"></ul>
   </section>
-  </div>
 
-  <div class="docs-page" data-page="interaction" id="pageInteraction" hidden>
-  <section class="section docs-article" aria-labelledby="interactionTitle">
-    <h1 class="section-title" id="interactionTitle">相互作用</h1>
-    <div class="docs-admonition" role="note"><p class="docs-admonition-title">暂不提供计算值</p><p>本站尚无经核查的逐态 C<sub>6</sub> 与阻塞半径，此页暂不给出数值。</p></div>
-    <h2>现有记录的状态</h2>
+  <section class="section docs-article" id="pageInteraction" aria-labelledby="interactionTitle">
+    <h2 class="section-title" id="interactionTitle">里德堡相互作用</h2>
+    <div class="docs-admonition" role="note"><p class="docs-admonition-title">仅展示特定工作点</p><p>现有 C<sub>6</sub> 文献事实只适用于指定 ¹⁷¹Yb 原子对、磁场和几何条件，不作为通用 n 标度模型。</p></div>
+    <h3>文献中的条件化 C<sub>6</sub> 锚点</h3>
     <dl class="docs-facts" id="interactionFacts"></dl>
-    <p>计划收录：指定 ¹⁷¹Yb 里德堡态（含 F、m<sub>F</sub> 与外场条件）的 C<sub>6</sub>、阻塞半径，以及由 MQDT 模型给出的逐态结果。</p>
+    <div id="interactionDetails"></div>
+    <p>逐态 MQDT C<sub>6</sub> 和阻塞半径仍为空；在 C<sub>6</sub>、Rabi 频率定义、失谐及阻塞阈值全部核查前不生成派生值。</p>
   </section>
-  </div>
+  </div><!-- properties -->
 
-  <div class="docs-page" data-page="development" id="pageDevelopment" hidden>
-  <section class="section docs-article" id="updateDiary" aria-labelledby="updateDiaryTitle">
-    <h1 class="section-title" id="updateDiaryTitle">更新日记</h1>
-    <p class="docs-lead">网页功能与数据的公开更新，最新在前。完整变更见 <a href="https://github.com/seven-Jack/171YbDatabase/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG</a>。</p>
-    <ol class="docs-update-list" id="developmentUpdateList"></ol>
-  </section>
-<!-- Reference Info -->
-  <section class="section" id="secReference" aria-labelledby="conventionsTitle">
-    <details>
-      <summary class="reference-index-bar">
-        <h2 class="section-title" id="conventionsTitle">方法与约定</h2>
-      </summary>
-      <details class="state-conventions">
-        <summary>态名称、编码与耦合强度</summary>
-        <p>¹S₀ 表示基态，³P₀ 表示钟态或亚稳态。核自旋编码使用 ¹S₀ 的两个 m<sub>F</sub> 分量，³P₀ 可用于暂存（shelving）。在光学编码方案中，基态和钟态才可分别指定为逻辑 |0⟩、|1⟩。<a href="#diagram-source-ref-04">核自旋编码文献</a></p>
-        <p>E1、M2 等标记说明跃迁机制。具体耦合由实际磁子态的矩阵元、原子处偏振分量功率和光束尺寸共同决定。R017 的 nS 目录适用于 B = E = 0；40 G 条件需另有有限场态与矩阵元。</p>
-      </details>
-      <div class="info-grid">
-        <article class="info-card selection-card">
-          <div class="reference-card-head"><div><span class="reference-eyebrow">SELECTION RULES</span><h3>选择定则</h3></div><span class="reference-chip">E1 / M1 / M2 / E2</span></div>
-          <ul class="selection-rules">
-            <li>
-              <strong>E1 (电偶极)</strong>
-              <span class="rule-code">严格条件（J 与宇称为好量子数时）：宇称改变；ΔJ=0,±1，禁止 J=0↔0。</span>
-              <span class="rule-code">LS 耦合近似：ΔS=0；ΔL=0,±1，禁止 L=0↔0。</span>
-              <span class="rule-code">忽略组态混合的单电子近似：Δl=±1。对本页受限的 6snl 家族，L=l，相关分支可用 ΔL=±1；不能推广为一般 LS 规则。</span>
-              <span class="rule-code">¹⁷¹Yb 超精细混合的钟跃迁按总 F 与有效矩阵元处理，见上方专门计算。<a href="https://physics.nist.gov/Pubs/AtSpec/node17.html" target="_blank" rel="noopener noreferrer">NIST 选择定则</a></span>
-            </li>
-            <li>
-              <strong>M1 (磁偶极)</strong>
-              <span class="rule-code">ΔS=0, ΔL=0, ΔJ=0,±1 (禁0↔0), 宇称不变</span>
-            </li>
-            <li>
-              <strong>M2 (磁四极)</strong>
-              <span class="rule-code">秩 2 角动量三角条件；宇称变（如 J=0→2）</span>
-            </li>
-            <li>
-              <strong>E2 (电四极)</strong>
-              <span class="rule-code">秩 2 角动量三角条件；宇称不变</span>
-            </li>
-            <li class="convention-note">
-              Yb 的 4f¹⁴ 闭壳层使 LS 耦合近似较好但非完美：³P 与 ¹P 间的自旋-轨道混合使"自旋禁戒"的 intercombination 线仍可被 E1 激发，振子强度下降 ~2 个量级。
-            </li>
-          </ul>
-        </article>
-
-        <article class="info-card hyperfine-card">
-          <div class="reference-card-head"><div><span class="reference-eyebrow">HYPERFINE CONSTANTS</span><h3>超精细结构</h3></div><span class="reference-chip">¹⁷¹Yb · I = 1/2</span></div>
-          <ul class="hyperfine-constants">
-            <li class="ground-state-note"><strong>¹S₀</strong>：J=0 → A_hfs = 0，仅 F=1/2，无超精细分裂</li>
-            <li class="constant-row"><strong>A(³P₁)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="³P₁"></span> <span class="constant-unit">MHz</span></span></li>
-            <li class="constant-row"><strong>A(³P₂)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="³P₂"></span> <span class="constant-unit">MHz</span></span></li>
-            <li class="constant-row"><strong>A(³S₁)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="³S₁"></span> <span class="constant-unit">MHz</span></span></li>
-            <li class="constant-row"><strong>A(³D₁)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="³D₁"></span> <span class="constant-unit">MHz</span></span></li>
-            <li class="constant-row"><strong>A(¹P₁)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="¹P₁"></span> <span class="constant-unit">MHz</span></span></li>
-            <li class="constant-row ionic-constant"><strong>离子实 A(6s ²S₁/₂)</strong> <span class="constant-equals">=</span> <span class="constant-value">12.643 <span class="constant-unit">GHz</span></span></li>
-            <li class="convention-note">
-              ¹⁷¹Yb (I=1/2) 里德堡态收敛于两个电离阈，对应 Yb⁺ 的 F_core = 0 和 F_core = 1。
-            </li>
-          </ul>
-        </article>
-
-        <article class="info-card ryd">
-          <div class="reference-card-head"><div><span class="reference-eyebrow">RYDBERG NOTES</span><h3>里德堡要点</h3></div><span class="reference-card-caption">实验 · 结构 · 模型</span></div>
-          <ul class="keypoints">
-            <li><h4>激发路径</h4><p><strong>¹⁷⁴Yb 实验示例</strong>：从 ³P₂ 亚稳态经 <strong>325 nm 单光子</strong>激发至 D 系列（含 6s78d ³D₃ 示范）。<a href="https://arxiv.org/html/2204.07995v1#S5" target="_blank" rel="noopener noreferrer">Okuno 2022 §V</a>；不据此指定 ¹⁷¹Yb 的主要激发路径。</p></li>
-            <li><h4>俘获与寿命</h4><p><strong>¹⁷⁴Yb 6s75s ³S₁</strong> 的俘获与寿命已有实验研究（<a href="https://arxiv.org/html/1912.08754" target="_blank" rel="noopener noreferrer">Wilson 原文</a>）；此处 C₆ 测量出处待核查，不据此指定阻塞半径。</p></li>
-            <li><h4>宇称与混合</h4><p>¹⁷¹Yb 的奇宇称 <strong>6snp / 6snf 可发生 p–f 混合</strong>；6snd 在零场为偶宇称，不能称其具有内禀 p–f 混合。奇宇称中间态可影响 D 态 Stark 位移与相互作用计算。<a href="https://arxiv.org/html/2507.11487v1#S4" target="_blank" rel="noopener noreferrer">Kuroda 2025 v1 §IV、VII–VIII</a> 中 ¹⁷¹Yb 的 D 态极化率实测以 ¹D₂ 关联态为主，不据此验证本表 ³D₂ 的 δ₀ 数值。</p></li>
-            <li><h4>高 n 建模</h4><p>高 n 态需使用 <strong>MQDT 多通道</strong> 模型描述，简单单通道量子亏损公式有偏差</p></li>
-            <li><h4>尺度与寿命</h4><p>本页 <strong>n=50–80</strong> 标度表的氢样尺度估计为 <strong>0.179–0.490 µm</strong>（hydrogenic size-scale estimate），65S 为约 0.310 µm；不是具体 MQDT 态的径向期望。寿命温度与包含过程仍待核查。</p></li>
-            <li><h4>两比特门</h4><p>CZ 两比特门保真度可达 <strong>0.994(1)</strong> (Peper 2024)</p></li>
-          </ul>
-        </article>
-      </div>
-      <a class="reference-jump" href="#secBibliography">查阅参考文献 <span aria-hidden="true">↓</span></a>
-    </details>
-  </section>
-  </div>
-  <div class="docs-page" data-page="index" id="pageIndex" hidden>
-      <section class="section" id="secData"><div class="section-head"><h2 class="section-title">跃迁数据</h2>
+  <div class="docs-page" data-page="data" id="pageIndex" hidden>
+      <section class="section" id="secData"><div class="section-head"><h1 class="section-title">数据检索</h1>
       <div class="section-sub data-section-caption">按数据类别浏览，点击表头排序。主要字段优先展示，完整参数与来源可展开查看。</div>
     </div>
 
@@ -894,7 +830,84 @@
       </div>
     </div>
   </section>
+  </div><!-- data -->
 
+  <div class="docs-page" data-page="reference" id="pageDevelopment" hidden>
+  <header class="docs-article docs-page-heading" id="pageReference">
+    <h1 class="section-title">方法与来源</h1>
+    <p class="docs-lead">说明计算约定、证据边界、数据出处和版本更新，便于复核每个数值的适用范围。</p>
+  </header>
+  <!-- Reference Info -->
+  <section class="section" id="secReference" aria-labelledby="conventionsTitle">
+    <details>
+      <summary class="reference-index-bar">
+        <h2 class="section-title" id="conventionsTitle">方法与约定</h2>
+      </summary>
+      <details class="state-conventions">
+        <summary>态名称、编码与耦合强度</summary>
+        <p>¹S₀ 表示基态，³P₀ 表示钟态或亚稳态。核自旋编码使用 ¹S₀ 的两个 m<sub>F</sub> 分量，³P₀ 可用于暂存（shelving）。在光学编码方案中，基态和钟态才可分别指定为逻辑 |0⟩、|1⟩。<a href="#diagram-source-ref-04">核自旋编码文献</a></p>
+        <p>E1、M2 等标记说明跃迁机制。具体耦合由实际磁子态的矩阵元、原子处偏振分量功率和光束尺寸共同决定。R017 的 nS 目录适用于 B = E = 0；40 G 条件需另有有限场态与矩阵元。</p>
+      </details>
+      <div class="info-grid">
+        <article class="info-card selection-card">
+          <div class="reference-card-head"><div><span class="reference-eyebrow">SELECTION RULES</span><h3>选择定则</h3></div><span class="reference-chip">E1 / M1 / M2 / E2</span></div>
+          <ul class="selection-rules">
+            <li>
+              <strong>E1 (电偶极)</strong>
+              <span class="rule-code">严格条件（J 与宇称为好量子数时）：宇称改变；ΔJ=0,±1，禁止 J=0↔0。</span>
+              <span class="rule-code">LS 耦合近似：ΔS=0；ΔL=0,±1，禁止 L=0↔0。</span>
+              <span class="rule-code">忽略组态混合的单电子近似：Δl=±1。对本页受限的 6snl 家族，L=l，相关分支可用 ΔL=±1；不能推广为一般 LS 规则。</span>
+              <span class="rule-code">¹⁷¹Yb 超精细混合的钟跃迁按总 F 与有效矩阵元处理，见上方专门计算。<a href="https://physics.nist.gov/Pubs/AtSpec/node17.html" target="_blank" rel="noopener noreferrer">NIST 选择定则</a></span>
+            </li>
+            <li>
+              <strong>M1 (磁偶极)</strong>
+              <span class="rule-code">ΔS=0, ΔL=0, ΔJ=0,±1 (禁0↔0), 宇称不变</span>
+            </li>
+            <li>
+              <strong>M2 (磁四极)</strong>
+              <span class="rule-code">秩 2 角动量三角条件；宇称变（如 J=0→2）</span>
+            </li>
+            <li>
+              <strong>E2 (电四极)</strong>
+              <span class="rule-code">秩 2 角动量三角条件；宇称不变</span>
+            </li>
+            <li class="convention-note">
+              Yb 的 4f¹⁴ 闭壳层使 LS 耦合近似较好但非完美：³P 与 ¹P 间的自旋-轨道混合使"自旋禁戒"的 intercombination 线仍可被 E1 激发，振子强度下降 ~2 个量级。
+            </li>
+          </ul>
+        </article>
+
+        <article class="info-card hyperfine-card">
+          <div class="reference-card-head"><div><span class="reference-eyebrow">HYPERFINE CONSTANTS</span><h3>超精细结构</h3></div><span class="reference-chip">¹⁷¹Yb · I = 1/2</span></div>
+          <ul class="hyperfine-constants">
+            <li class="ground-state-note"><strong>¹S₀</strong>：J=0 → A_hfs = 0，仅 F=1/2，无超精细分裂</li>
+            <li class="constant-row"><strong>A(³P₁)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="³P₁"></span> <span class="constant-unit">MHz</span></span></li>
+            <li class="constant-row"><strong>A(³P₂)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="³P₂"></span> <span class="constant-unit">MHz</span></span></li>
+            <li class="constant-row"><strong>A(³S₁)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="³S₁"></span> <span class="constant-unit">MHz</span></span></li>
+            <li class="constant-row"><strong>A(³D₁)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="³D₁"></span> <span class="constant-unit">MHz</span></span></li>
+            <li class="constant-row"><strong>A(¹P₁)</strong> <span class="constant-equals">=</span> <span class="constant-value"><span data-hfs-a="¹P₁"></span> <span class="constant-unit">MHz</span></span></li>
+            <li class="constant-row ionic-constant"><strong>离子实 A(6s ²S₁/₂)</strong> <span class="constant-equals">=</span> <span class="constant-value">12.643 <span class="constant-unit">GHz</span></span></li>
+            <li class="convention-note">
+              ¹⁷¹Yb (I=1/2) 里德堡态收敛于两个电离阈，对应 Yb⁺ 的 F_core = 0 和 F_core = 1。
+            </li>
+          </ul>
+        </article>
+
+        <article class="info-card ryd">
+          <div class="reference-card-head"><div><span class="reference-eyebrow">RYDBERG NOTES</span><h3>里德堡要点</h3></div><span class="reference-card-caption">实验 · 结构 · 模型</span></div>
+          <ul class="keypoints">
+            <li><h4>激发路径</h4><p><strong>¹⁷⁴Yb 实验示例</strong>：从 ³P₂ 亚稳态经 <strong>325 nm 单光子</strong>激发至 D 系列（含 6s78d ³D₃ 示范）。<a href="https://arxiv.org/html/2204.07995v1#S5" target="_blank" rel="noopener noreferrer">Okuno 2022 §V</a>；不据此指定 ¹⁷¹Yb 的主要激发路径。</p></li>
+            <li><h4>俘获与寿命</h4><p><strong>¹⁷⁴Yb 6s75s ³S₁</strong> 的俘获与寿命已有实验研究（<a href="https://arxiv.org/html/1912.08754" target="_blank" rel="noopener noreferrer">Wilson 原文</a>）；此处 C₆ 测量出处待核查，不据此指定阻塞半径。</p></li>
+            <li><h4>宇称与混合</h4><p>¹⁷¹Yb 的奇宇称 <strong>6snp / 6snf 可发生 p–f 混合</strong>；6snd 在零场为偶宇称，不能称其具有内禀 p–f 混合。奇宇称中间态可影响 D 态 Stark 位移与相互作用计算。<a href="https://arxiv.org/html/2507.11487v1#S4" target="_blank" rel="noopener noreferrer">Kuroda 2025 v1 §IV、VII–VIII</a> 中 ¹⁷¹Yb 的 D 态极化率实测以 ¹D₂ 关联态为主，不据此验证本表 ³D₂ 的 δ₀ 数值。</p></li>
+            <li><h4>高 n 建模</h4><p>高 n 态需使用 <strong>MQDT 多通道</strong> 模型描述，简单单通道量子亏损公式有偏差</p></li>
+            <li><h4>尺度与寿命</h4><p>本页 <strong>n=50–80</strong> 标度表的氢样尺度估计为 <strong>0.179–0.490 µm</strong>（hydrogenic size-scale estimate），65S 为约 0.310 µm；不是具体 MQDT 态的径向期望。寿命温度与包含过程仍待核查。</p></li>
+            <li><h4>两比特门</h4><p>CZ 两比特门保真度可达 <strong>0.994(1)</strong> (Peper 2024)</p></li>
+          </ul>
+        </article>
+      </div>
+      <a class="reference-jump" href="#secBibliography">查阅参考文献 <span aria-hidden="true">↓</span></a>
+    </details>
+  </section>
 
   <!-- References -->
   <section class="section" id="secBibliography" aria-labelledby="bibliographyTitle">
@@ -906,7 +919,12 @@
     </details>
   </section>
 
-  </div><!-- index -->
+  <section class="section docs-article" id="updateDiary" aria-labelledby="updateDiaryTitle">
+    <h2 class="section-title" id="updateDiaryTitle">更新记录</h2>
+    <p class="docs-lead">网页功能与数据的公开更新，最新在前。完整变更见 <a href="https://github.com/seven-Jack/171YbDatabase/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG</a>。</p>
+    <ol class="docs-update-list" id="developmentUpdateList"></ol>
+  </section>
+  </div><!-- reference -->
 
   </div><!-- appWorkspace -->
 

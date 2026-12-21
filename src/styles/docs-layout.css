@@ -1,5 +1,5 @@
-/* Documentation shell modelled on the Read the Docs theme used by the DIRAC manual:
-   fixed 300px sidebar, blue search header, light content column, breadcrumbs and pager. */
+/* Structural documentation shell: sidebar, content column, breadcrumbs and pager.
+   Read the Docs values remain as a compatibility baseline; apple-hig.css owns final presentation. */
 :root {
   /* Exact sphinx_rtd_theme values, as in the DIRAC release-26 manual. */
   --docs-sidebar-width: 300px;
@@ -117,11 +117,15 @@ html { scroll-padding-top: calc(var(--selection-context-height) + 16px); }
 .docs-badge[data-status="pending"] { border-color: #f0b37e; background: #ffedcc; }
 .docs-detail-list { display: grid; gap: 14px; }
 .docs-detail { padding: 2px 0 6px; border-top: 1px solid var(--docs-border); }
-.docs-detail h2 { font-size: 17px; }
+.docs-detail h2, .docs-detail h3 { margin: 18px 0 8px; font-size: 17px; }
 .docs-facts { display: grid; gap: 10px; margin: 0 0 18px; }
 .docs-facts > div { display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--docs-border); }
 .docs-facts dt { font-weight: 700; }
 .docs-facts dd { margin: 0; }
+.docs-facts dd small, .docs-value-note, .docs-source-note { display: block; margin-top: 4px; color: #808080; font-size: 12px; line-height: 1.5; }
+.docs-value-note { white-space: nowrap; }
+.docs-table td .docs-source-link, .docs-table td .diagram-source-marks { margin-left: 5px; }
+.docs-admonition-warning { background: #fff3cd; }
 .docs-update-list { margin: 0; padding-left: 1.3em; }
 .docs-update-list li { margin-bottom: 12px; }
 .docs-update-list time { display: inline-block; min-width: 92px; color: #808080; font-variant-numeric: tabular-nums; }

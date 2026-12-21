@@ -24,7 +24,7 @@ function documentFor(markup) {
 }
 
 test('every sidebar page has one target in the shipped page and a unique order', () => {
-  assert.deepEqual(DOCS_PAGES.map(page => page.id), ['levels', 'lifetime', 'polarizability', 'interaction', 'development', 'index']);
+  assert.deepEqual(DOCS_PAGES.map(page => page.id), ['levels', 'properties', 'data', 'reference']);
   for (const page of DOCS_PAGES) {
     assert.match(html, new RegExp(`data-page-link="${page.id}"`), page.id);
     assert.match(html, new RegExp(`id="${page.href.slice(1)}"`), page.href);
@@ -35,9 +35,9 @@ test('existing anchors resolve to the page that now holds them', () => {
   const doc = documentFor(html);
   for (const [hash, page] of [
     ['#secLevel', 'levels'], ['#secCalc', 'levels'], ['#polarizationDiagram', 'levels'], ['#rabiResult', 'levels'],
-    ['#pageLifetime', 'lifetime'], ['#pagePolarizability', 'polarizability'], ['#pageInteraction', 'interaction'],
-    ['#updateDiary', 'development'], ['#secReference', 'development'],
-    ['#secData', 'index'], ['#secBibliography', 'index'],
+    ['#pageProperties', 'properties'], ['#pageLifetime', 'properties'], ['#pagePolarizability', 'properties'], ['#pageInteraction', 'properties'],
+    ['#secData', 'data'], ['#pageIndex', 'data'],
+    ['#pageReference', 'reference'], ['#pageDevelopment', 'reference'], ['#updateDiary', 'reference'], ['#secReference', 'reference'], ['#secBibliography', 'reference'],
   ]) assert.equal(pageForHash(hash, doc), page, hash);
 });
 
@@ -52,8 +52,15 @@ test('empty, top and record fragments open the home page; unknown fragments reso
 
 test('the pager follows the sidebar order', () => {
   assert.deepEqual(neighbours('levels'), {previous: null, next: DOCS_PAGES[1]});
-  assert.deepEqual(neighbours('interaction'), {previous: DOCS_PAGES[2], next: DOCS_PAGES[4]});
-  assert.deepEqual(neighbours('index'), {previous: DOCS_PAGES[4], next: null});
+  assert.deepEqual(neighbours('data'), {previous: DOCS_PAGES[1], next: DOCS_PAGES[3]});
+  assert.deepEqual(neighbours('reference'), {previous: DOCS_PAGES[2], next: null});
+});
+
+test('the documentation styles keep their compatibility, structure and presentation order', () => {
+  const styles=['docs-theme.css','docs-layout.css','apple-hig.css'];
+  const positions=styles.map(name=>html.indexOf(`src/styles/${name}`));
+  assert.ok(positions.every(position=>position>=0));
+  assert.deepEqual([...positions].sort((a,b)=>a-b),positions);
 });
 
 test('the light theme override is current with the stylesheets it was generated from', async () => {

@@ -11,7 +11,6 @@ test('homepage shows the latest update and expands a scrollable history in order
   await expect(trigger).toHaveText(`${diaryLabel}⌄`);
   await expect(trigger).toHaveAccessibleName(diaryLabel);
   await expect(trigger.locator('.site-updates-latest')).toHaveCSS('white-space', 'nowrap');
-  await expect(trigger).toHaveCSS('color', 'rgba(64, 64, 64, 0.64)');
   const subtitle = await page.locator('#top .subtitle').boundingBox();
   expect((await trigger.boundingBox()).y).toBeGreaterThanOrEqual(subtitle.y + subtitle.height - 1);
 
@@ -22,8 +21,6 @@ test('homepage shows the latest update and expands a scrollable history in order
   await trigger.press('Enter');
   await expect(history).toBeVisible();
   await expect(history).toHaveCSS('position', 'absolute');
-  await expect(history).toHaveCSS('background-color', 'rgba(243, 246, 246, 0.82)');
-  await expect(history).toHaveCSS('color', 'rgba(64, 64, 64, 0.64)');
   expect((await below.boundingBox()).y).toBeCloseTo(belowTop, 0);
   expect(await history.evaluate(region => {
     const x = region.getBoundingClientRect().left + 16;

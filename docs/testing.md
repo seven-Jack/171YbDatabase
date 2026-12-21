@@ -10,11 +10,12 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run check` 顺序执行数据校验、源码/模块预检、Node 测试、干净构建和产物检查。浏览器测试对已构建的 `dist/` 运行，并通过 `/171YbDatabase/` 前缀模拟 Pages。`npm run test:all` 包含两类检查。
+`npm run check` 顺序执行文献归档检查、主题生成陈旧检查、canonical 数据及 evidence/decay/properties 生成检查、源码/模块预检、Node 测试、干净构建和产物检查。浏览器测试对已构建的 `dist/` 运行，并通过 `/171YbDatabase/` 前缀模拟 Pages。`npm run test:all` 包含两类检查。
 
 ## 各类证据
 
-- 数据测试：结构、单位、引用、核心迁移记录、65S 关系和 CSV 同源。结论限于记录与内部一致性。
+- 数据测试：结构、单位、引用、核心迁移记录、65S 关系和 CSV 同源；物性参考数据另检查确定性生成、证据分类、适用条件及未知值不被补零。结论限于记录与内部一致性。
+- 主题测试：检查生成的浅色兼容层未过期、三层样式顺序固定，并在浏览器中复核明暗模式、键盘焦点、窄屏抽屉和科学语义颜色。
 - 计算测试：正式 production 函数与独立 CG/6j fixtures、Rabi 缩放、单位等价和有效域。fixture 的工具、版本和约定应随数据记录。
 - 状态测试：换跃迁后失效通道处理、参数、错误与配置兼容性。
 - 构建测试：删除源资源后不残留、清单 hash、缺失 import、Pages 子路径和显式提交范围。

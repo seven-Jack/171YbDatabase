@@ -158,12 +158,15 @@ test('direct diagram navigation updates the workbench without restyling the orig
       opacity: getComputedStyle(line).opacity,
     })),
   })));
+  const diagram = page.locator('.original-diagram-wrap');
+  const canvasBefore = await diagram.evaluate(element => getComputedStyle(element).backgroundImage);
+  expect(canvasBefore).toContain('radial-gradient');
   const before = await snapshot();
   await selectTransition(page, 'NS-65-F32');
   await expect(page.getByTestId('current-context').locator('strong')).toContainText('NS-65-F32 ·');
   await page.locator('#polarizationDiagram').hover();
   await expect.poll(snapshot).toEqual(before);
-  await expect(page.locator('.original-diagram-wrap')).toHaveCSS('background-color', 'rgb(15, 21, 36)');
+  await expect.poll(() => diagram.evaluate(element => getComputedStyle(element).backgroundImage)).toBe(canvasBefore);
 });
 
 test('invalid beam input has an error, and valid input recovers', async ({ page }) => {

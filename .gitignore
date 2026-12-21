@@ -32,13 +32,15 @@ temp/
 # Cache files
 .npm_cache
 
-# Agent files
+# Local agent and assistant configuration
 .agent/
+/.claude/
 
 # Exported source archive and app metadata are local records, not the live site
 source_package/
 .spark/
-skills/
+/skills/
+
 routes.json
 thumbnail.png
 

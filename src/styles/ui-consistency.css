@@ -196,6 +196,11 @@ body :is(.site-updates-chevron, .selection-context-chevron)::before { content: "
   #secData .tab-btn { padding: 8px 10px; }
   #transitionPicker.explorer-catalog { gap: 12px; }
   #transitionPicker .explorer-card > .explorer-compare { min-height: 40px; }
+  #atlasFilters .original-filter-group .original-f-btn { min-width: 44px; min-height: 44px; }
+  .rydberg-selection :is(input,select),
+  .rydberg-search input,
+  .rydberg-table button,
+  .rydberg-details summary { min-height: 44px; box-sizing: border-box; }
   #rabiFormulaDialog .rabi-formula-close { width: 40px; height: 40px; flex-shrink: 0; }
   #rabiFormulaDialog .rabi-formula-header,#rabiFormulaDialog .rabi-formula-content { padding: 18px; }
 }

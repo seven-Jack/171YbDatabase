@@ -2,12 +2,10 @@
 // in-page anchor still resolves by revealing the page that contains it.
 
 export const DOCS_PAGES = Object.freeze([
-  Object.freeze({id:'levels', title:'能级', href:'#secLevel'}),
-  Object.freeze({id:'lifetime', title:'寿命', href:'#pageLifetime'}),
-  Object.freeze({id:'polarizability', title:'极化率', href:'#pagePolarizability'}),
-  Object.freeze({id:'interaction', title:'相互作用', href:'#pageInteraction'}),
-  Object.freeze({id:'development', title:'发展', href:'#pageDevelopment'}),
-  Object.freeze({id:'index', title:'索引', href:'#secData'}),
+  Object.freeze({id:'levels', title:'图谱与计算', href:'#secLevel'}),
+  Object.freeze({id:'properties', title:'物性数据', href:'#pageProperties'}),
+  Object.freeze({id:'data', title:'数据检索', href:'#secData'}),
+  Object.freeze({id:'reference', title:'方法与来源', href:'#pageReference'}),
 ]);
 
 const pageIds = new Set(DOCS_PAGES.map(page => page.id));
@@ -34,7 +32,7 @@ export function neighbours(pageId) {
   return {previous: index > 0 ? DOCS_PAGES[index - 1] : null, next: index >= 0 && index < DOCS_PAGES.length - 1 ? DOCS_PAGES[index + 1] : null};
 }
 
-export function initDocsNavigation({documentRef = document, view = window, mobileQuery = '(max-width: 899px)'} = {}) {
+export function initDocsNavigation({documentRef = document, view = window, mobileQuery = '(max-width: 1023px)'} = {}) {
   const root = documentRef.documentElement;
   const sidebar = documentRef.getElementById('docsSidebar');
   const toggle = documentRef.getElementById('docsMenuToggle');
