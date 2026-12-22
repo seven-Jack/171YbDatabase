@@ -173,7 +173,7 @@ export const rydbergJumpSequence = `
     </g>
   </svg>
   </div>
-  <figcaption><b>图 10.</b> 紫色为直接跃迁，绿色为三步级联。灰色能级用于对照主图，能级间距仅作示意。<sup><a href="#wikiRef11">[11]</a></sup></figcaption>
+  <figcaption><b>图 10.</b> 紫色为 75S → ³P₀ 的直接跃迁；绿色为经 6s7s ³S₁ 的一条代表性三步级联（6s75s ³S₁ → 6s7p ³P₁ → 6s7s ³S₁ → ³P₀），其中 6s7p ³P₁ 为示意例。箭头只表示顺序，不标数值；来源未给出这条绿色路径的独立分支。灰色能级用于对照主图，能级间距仅作示意。<sup><a href="#wikiRef11">[11]</a></sup></figcaption>
 </figure>`;
 
 export const firstJump = `

@@ -367,7 +367,7 @@ ${rydbergJumpSequence}
 </details>
 <details>
 <summary>首跳分支比与级联后的末态比例有什么区别？</summary>
-<p id="wikiRydbergCascade">同一个 75S 模型中，每 1,000 次离开约有 25 次直接到达 ³P₀，另约 26 次经中间态到达。直接分支约占 2.5%，包含在图 9 的低能级分支中。把两条路径都算上，最终到达 ³P₀ 的比例约为 5.1%。<sup><a href="#wikiRef11">[11]</a></sup></p>
+<p id="wikiRydbergCascade">同一个 75S 模型中，Wu 等的模型估计最终到达 ³P₀ 的比例约为 5.1%：其中约 2.5 个百分点来自直接跃迁，约 2.6 个百分点来自经 S/D 等所有中间级的级联合计。这是模型估计，不是测量值；绿色三跳只是其中一条代表性级联，不能把约 2.6 个百分点全部归给绿色路线。<sup><a href="#wikiRef11">[11]</a></sup></p>
 <p>如果最后只读出 ³P₀ 的布居，直接到达和经级联到达都会贡献信号。区分这两条路径需要额外的信息，例如分辨发射光子的时间和频率，或在不同等待时间选择性读出中间态。</p>
 </details>
 <details>
@@ -436,7 +436,7 @@ if G &gt; 0:
 <li id="wikiRef8">美国国家标准与技术研究院（NIST），<i>Atomic Spectroscopy</i>，第 18 节 Atomic Lifetimes。<a href="https://physics.nist.gov/Pubs/AtSpec/node18.html#eq27">辐射寿命，式 (27)</a> · <a href="https://physics.nist.gov/Pubs/AtSpec/node18.html#eq28">分支比，式 (28)</a></li>
 <li id="wikiRef9">Beterov 等，碱金属里德堡态自然辐射和黑体诱导的离开率，式 (2)–(6)。本文引用速率关系。<a href="https://arxiv.org/abs/0810.0339v4">Phys. Rev. A 79, 052504 (2009)</a></li>
 <li id="wikiRef10">Beterov 等，<i>Ionization of Rydberg atoms by blackbody radiation</i>，直接电离与布居转移后的电离。<a href="https://arxiv.org/abs/0807.2535">New J. Phys. 11, 013052 (2009)</a></li>
-<li id="wikiRef11">Wu 等，<i>Erasure conversion for fault-tolerant quantum computing in alkaline earth Rydberg atom arrays</i>，Yb 75S 的近似衰变模型。<a href="https://arxiv.org/pdf/2201.03540v1#page=9">预印本补充材料 S2、图 S5，第 9–10 页</a> · <a href="https://doi.org/10.1038/s41467-022-32094-6">Nature Communications (2022)</a></li>
+<li id="wikiRef11">Wu 等，<i>Erasure conversion for fault-tolerant quantum computing in alkaline earth Rydberg atom arrays</i>，Yb 75S 的近似衰变模型。出版版补充材料：Supplementary Note 2 pp. 1–3；Supplementary Fig. 1 p. 2。<a href="https://doi.org/10.1038/s41467-022-32094-6">DOI 10.1038/s41467-022-32094-6</a>（Nature Communications 13, 4657 (2022)）</li>
 <li id="wikiRef12">Ma 等，<i>High-fidelity gates and mid-circuit erasure conversion in an atomic qubit</i>，图 4b，59S 衰变后的末态布居与再泵浦。<a href="https://doi.org/10.1038/s41586-023-06438-1">Nature (2023)</a> · <a href="https://arxiv.org/abs/2305.05493v1">预印本</a></li>
 </ol>
 </section>
