@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {goIndexPage} from './docs-sidebar.js';
 
 async function downloadJSON(page,button){
   const pending=page.waitForEvent('download');
@@ -10,7 +11,7 @@ async function downloadJSON(page,button){
 
 test('Rydberg table defaults to all 144 R017 branches and keeps legacy estimates under historical comparison',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('yb171.onboarding.556.v1','skipped'));
-  await page.goto('./');
+  await page.goto('./#secData');
   const tab=page.getByRole('tab',{name:/里德堡跃迁/});
   await tab.click();
   await expect(tab).toHaveText('里德堡跃迁 144');
@@ -42,7 +43,7 @@ test('Rydberg table defaults to all 144 R017 branches and keeps legacy estimates
 test('65S search distinguishes adopted and archived records, exports scopes and loads the requested branch',async({page})=>{
   test.slow(); // Three downloads, two calculator loads and catalogue selection in one session.
   await page.addInitScript(()=>localStorage.setItem('yb171.onboarding.556.v1','skipped'));
-  await page.goto('./');
+  await page.goto('./#secData');
   const rows=page.locator('#core-data-table > tbody > tr[data-row-id]');
   const search=page.locator('#dataSearch');
   await search.fill('301.888533 nm');
@@ -71,13 +72,16 @@ test('65S search distinguishes adopted and archived records, exports scopes and 
   await expect(page.locator('#rydbergFp')).toHaveValue('0.5');
   await expect(page.locator('#rydbergDiagramSelection .transition-line')).toHaveAttribute('data-id','NS-65-F12');
   await expect(page.locator('#sourcePanel')).toContainText('delivery_20261111T085031Z');
+  await goIndexPage(page); // opening a row moves to the channel view on the levels page
   await rows.last().locator('[data-data-open]').click();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition','R2');
   await expect(page.locator('#sourcePanel .source-record-heading')).toContainText('local_20261110T025200Z');
   await expect(page.locator('#diagram-source-ref-17')).toContainText('历史对照');
   // Changing the live branch changes which R2 matrix element the comparison actually used.
+  await goIndexPage(page); // opening a row moves to the channel view on the levels page
   await rows.nth(1).locator('[data-data-open]').click();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition','NS-65-F32');
+  await goIndexPage(page);
   const branchExport=await downloadJSON(page,page.locator('#dataExportComparison'));
   const historical=branchExport.records.find(record=>record.id==='R2');
   expect(branchExport.comparison.rows.find(record=>record.id==='R2').channel.Fp).toBe(1.5);

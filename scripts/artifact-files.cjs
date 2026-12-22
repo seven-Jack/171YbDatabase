@@ -3,10 +3,24 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const publishEntries = ['index.html', 'src', 'data', 'assets'];
-const buildInputs = [
-  'package.json', 'build.cjs', 'scripts/build.cjs', 'scripts/artifact-files.cjs',
+// Files outside the published tree that can change generated data, validation,
+// metadata or artifact acceptance. Keep this list explicit and covered by tests.
+const BUILD_INPUTS = Object.freeze([
+  'package.json',
+  'build.cjs',
+  'scripts/artifact-files.cjs',
+  'scripts/build.cjs',
+  'scripts/check-artifacts.cjs',
+  'scripts/decay-data.cjs',
+  'scripts/evidence-data.cjs',
+  'scripts/export-data.cjs',
+  'scripts/generate-light-theme.py',
+  'scripts/properties-data.cjs',
+  'scripts/validate-data.cjs',
   'scripts/write-version.cjs',
-];
+  'schemas/quantity.schema.json',
+  'schemas/transition.schema.json',
+]);
 const relativePath = (root, file) => path.relative(root, file).split(path.sep).join('/');
 
 function filesBelow(directory, include = () => true) {
@@ -39,7 +53,7 @@ function sourceFingerprint(root, { publicationRoot = root, sourceFiles = publica
   // The browser jobs fetch dist and do not generate the source copy of version.js.
   const files = new Map(sourceFiles.map(file => [relativePath(publicationRoot, file), file]));
   files.delete('src/version.js');
-  for (const name of buildInputs) {
+  for (const name of BUILD_INPUTS) {
     const file = path.join(root, name);
     if (fs.existsSync(file)) files.set(name, file);
   }
@@ -51,4 +65,4 @@ function sourceFingerprint(root, { publicationRoot = root, sourceFiles = publica
   return hash.digest('hex');
 }
 
-module.exports = { filesBelow, publicationFiles, relativePath, sourceFingerprint };
+module.exports = { BUILD_INPUTS, filesBelow, publicationFiles, relativePath, sourceFingerprint };

@@ -6,6 +6,7 @@ import os from 'node:os';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { build } = require('../../scripts/build.cjs');
+const { BUILD_INPUTS, sourceFingerprint } = require('../../scripts/artifact-files.cjs');
 const { checkArtifacts } = require('../../scripts/check-artifacts.cjs');
 const { exportEvidence } = require('../../scripts/evidence-data.cjs');
 const { exportData } = require('../../scripts/export-data.cjs');
@@ -34,6 +35,34 @@ function catalogFixture(t) {
   exportData({ root });
   return root;
 }
+
+test('source fingerprint covers every non-published build and validation input', t => {
+  const project = path.resolve(new URL('../..', import.meta.url).pathname);
+  assert.deepEqual(BUILD_INPUTS, [
+    'package.json',
+    'build.cjs',
+    'scripts/artifact-files.cjs',
+    'scripts/build.cjs',
+    'scripts/check-artifacts.cjs',
+    'scripts/decay-data.cjs',
+    'scripts/evidence-data.cjs',
+    'scripts/export-data.cjs',
+    'scripts/generate-light-theme.py',
+    'scripts/properties-data.cjs',
+    'scripts/validate-data.cjs',
+    'scripts/write-version.cjs',
+    'schemas/quantity.schema.json',
+    'schemas/transition.schema.json',
+  ]);
+  for (const name of BUILD_INPUTS) assert.equal(fs.statSync(path.join(project, name)).isFile(), true, name);
+
+  const root = fixture(t);
+  fs.mkdirSync(path.join(root, 'scripts'));
+  fs.writeFileSync(path.join(root, 'scripts/properties-data.cjs'), 'module.exports = 1;\n');
+  const before = sourceFingerprint(root);
+  fs.appendFileSync(path.join(root, 'scripts/properties-data.cjs'), '// changed generator\n');
+  assert.notEqual(sourceFingerprint(root), before);
+});
 
 test('clean build removes resources deleted since the previous build', t => {
   const root = fixture(t);

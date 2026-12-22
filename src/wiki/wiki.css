@@ -1,0 +1,184 @@
+/* Shared reading layout. Typography and semantic colours come from apple-hig.css. */
+html[data-docs-page="wiki"] #selectionContext { display: none; }
+html[data-docs-page="wiki"] { scroll-padding-top: 68px; }
+.wiki-article {
+  max-width: 900px;
+  container-type: inline-size;
+  color: var(--apple-label);
+  font: 400 16px/1.75 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+.wiki-article :is(figure, p, h2, h3, pre) { margin: 0; }
+.wiki-article .docs-page-heading { max-width: none; border: 0; margin: 0; padding: 38px 0 24px; }
+.wiki-article .docs-lead { max-width: none; font-size: 17px; }
+.wiki-links { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 14px; margin-top: 14px; }
+.wiki-links a { display: inline-flex; align-items: center; min-height: 30px; text-decoration: none; }
+.wiki-links a:hover { text-decoration: underline; }
+.wiki-related { border-top: 1px solid var(--apple-separator); margin-top: 36px; padding-top: 15px; }
+.wiki-article :is(section, h3, h4, figure, .eq, .wiki-references li, details p[id]) { scroll-margin-top: 10px; }
+.wiki-contents { padding: 18px 0 25px; border-block: 1px solid var(--apple-separator); }
+.wiki-contents h2 { font-size: 19px; margin-bottom: 12px; }
+.wiki-contents > ol { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 32px; }
+.wiki-contents ol { margin: 0; padding-left: 1.4em; font-size: 15px; }
+.wiki-contents > ol > li > a { font-weight: 650; }
+.wiki-contents > ol > li > ol { margin-top: 2px; padding-left: 0; list-style: none; }
+.wiki-extra, .wiki-extra ol { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; }
+.wiki-extra { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--apple-separator); font-size: 15px; }
+.wiki-extra > a { font-weight: 600; }
+.wiki-extra ol { list-style: none; padding: 0; }
+.wiki-chapter { margin-top: 38px; }
+.wiki-chapter + .wiki-chapter { border-top: 1px solid var(--apple-separator); padding-top: 24px; }
+.wiki-module + .wiki-module { margin-top: 30px; }
+.wiki-article h4 { margin: 18px 0 8px; font-size: 17px; }
+.wiki-meaning { margin: 14px 0 0; }
+.wiki-meaning dt { margin-top: 10px; font-weight: 650; }
+.wiki-meaning dd { margin: 2px 0 0; color: var(--apple-label-2); }
+.wiki-article .wiki-figure { max-width: 430px; margin: 16px auto 20px; }
+.wiki-figure figcaption { margin-top: 6px; }
+.wiki-article .wiki-table { width: 100%; margin: 14px 0; border-collapse: collapse; table-layout: fixed; white-space: normal; text-align: left; color: var(--apple-label); }
+.wiki-table :is(th, td) { border: 1px solid var(--apple-separator); padding: 9px 12px; vertical-align: top; white-space: normal; overflow-wrap: anywhere; }
+.wiki-table thead th { background: var(--apple-surface-2); }
+.wiki-table caption { text-align: left; padding: 0 0 6px; color: var(--apple-label-2); font-size: 14px; }
+.wiki-article .wiki-waiting-diagram { max-width: 510px; }
+.wiki-article .wiki-branch-table { max-width: 430px; margin-inline: auto; }
+.wiki-table td:first-child { width: 25%; }
+.wiki-table code { overflow-wrap: anywhere; }
+.wiki-references { padding-left: 1.6em; font-size: 14px; }
+.wiki-references li + li { margin-top: 7px; }
+.wiki-article h2 { font-size: 27px; font-weight: 700; letter-spacing: -.025em; margin-bottom: 16px; line-height: 1.3; }
+.wiki-article h2 sup { font-size: .62em; vertical-align: super; }
+.wiki-article h3 { font-size: 19px; font-weight: 600; margin: 0 0 10px; color: var(--apple-label); line-height: 1.4; }
+.wiki-article p { color: var(--apple-label-2); line-height: 1.75; font-size: inherit; }
+.wiki-article p + p { margin-top: 12px; }
+.wiki-article :is(figcaption, .note, small) { font-size: 14px; color: var(--apple-label-2); line-height: 1.65; }
+.wiki-article strong { color: var(--apple-label); }
+.wiki-article .insight { padding: 14px 18px; color: var(--apple-label); background: var(--apple-blue-tint); border-radius: var(--apple-radius-sm); font-size: 15px; }
+.wiki-article .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.wiki-article svg { display: block; width: 100%; height: auto; }
+.wiki-article svg text { fill: var(--apple-label); font: 500 16px var(--font-ui); }
+.wiki-article svg .mathlabel { font: italic 21px Georgia, serif; }
+.wiki-article svg .label { font: 600 21px var(--font-ui); }
+.wiki-article svg .g { fill: var(--apple-blue); }
+.wiki-article svg .o { fill: var(--apple-orange); }
+.wiki-article svg .quiet { font: 15px var(--font-ui); fill: var(--apple-label-2); }
+.wiki-article svg .series { font-size: 19px; font-weight: 600; fill: currentColor; }
+.wiki-article svg .grid { stroke: var(--apple-separator); fill: none; }
+.wiki-article svg .curve { stroke: var(--apple-blue); stroke-width: 3; fill: none; }
+.wiki-article svg .fluorescence { stroke: var(--apple-orange); }
+.wiki-article svg .guide { stroke: var(--apple-label-2); stroke-dasharray: 4 4; fill: none; }
+.wiki-article .wiki-cascade { gap: 16px; }
+.wiki-article .wiki-clock { max-width: 450px; margin: 16px auto 12px; }
+.wiki-wait { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; font-size: 14px; }
+.wiki-wait input { flex: 1; min-width: 50px; accent-color: var(--apple-blue); }
+.wiki-wait output { min-width: 9.5em; text-align: end; }
+#wikiD1Example .plots { padding-top: 0; }
+#wikiD1Example figcaption, .wiki-article p + .insight { margin-top: 12px; }
+.wiki-article .eq { overflow-x: auto; font-size: 20px; padding: 14px 0; margin-block: 6px; }
+.wiki-article math { font-family: "STIX Two Math", "STIXGeneral", "Cambria Math", math; color: var(--apple-label); }
+.wiki-article math[display="block"] { width: max-content; margin: auto; }
+.wiki-article .wiki-numbered { display: flex; align-items: center; gap: 10px; }
+.wiki-eqno { font-size: 13px; text-decoration: none; }
+.wiki-eqno:hover { text-decoration: underline; }
+.wiki-article details { margin-top: 16px; }
+.wiki-article summary { cursor: pointer; color: var(--apple-blue); padding: 6px 0; font-size: 15px; }
+.wiki-article details[open] summary { margin-bottom: 10px; }
+.wiki-article :is(code, pre) { background: transparent; color: var(--apple-label); font: 14px/1.7 ui-monospace, Menlo, monospace; padding: 0; }
+.wiki-article pre { margin: 14px 0; background: var(--apple-surface); border-radius: var(--apple-radius-md); padding: 16px; overflow: auto; }
+.wiki-article pre span { color: var(--apple-label-2); }
+
+/* A Wiki page may contain multiple self-contained topic articles. */
+.wiki-article-topic { margin-top: 54px; padding-top: 34px; border-top: 2px solid var(--apple-separator); }
+.wiki-kicker { margin-bottom: 5px !important; color: var(--apple-blue) !important; font-size: 13px !important; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.wiki-topic-nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0 20px; border-block: 1px solid var(--apple-separator); }
+.wiki-topic-nav a { display: inline-flex; align-items: center; min-height: 32px; padding: 2px 10px; border-radius: 999px; background: var(--apple-fill); color: var(--apple-label); font-size: 14px; text-decoration: none; }
+.wiki-topic-nav a:hover { background: var(--apple-fill-hover); color: var(--apple-blue); }
+.wiki-quantity-table th:first-child { width: 27%; }
+.wiki-steps, .wiki-checklist { margin: 12px 0 0; padding-left: 1.5em; color: var(--apple-label-2); }
+.wiki-steps li + li, .wiki-checklist li + li { margin-top: 8px; }
+.wiki-table-scroll { max-width: 100%; overflow-x: auto; margin: 14px 0; }
+.wiki-table-scroll .wiki-table { min-width: 760px; margin: 0; }
+.wiki-gyro-results th:first-child { width: auto; }
+.wiki-gyro-results :is(th, td) { white-space: nowrap; }
+
+/* Interactive figure: a segmented control changes both diagrams together. */
+.wiki-article .wiki-example { margin-top: 20px; }
+.wiki-example figcaption { margin: 0 0 10px; }
+.wiki-demo { border-radius: var(--apple-radius-lg); background: var(--apple-surface); box-shadow: var(--apple-shadow-1); padding: 24px; }
+.wiki-demo .switch, .wiki-demo .ruler { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wiki-demo .switch { flex-wrap: wrap; }
+.wiki-demo .segments { display: flex; background: var(--apple-fill); border-radius: 10px; padding: 3px; gap: 3px; }
+.wiki-demo button {
+  border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--apple-label-2);
+  padding: 6px 14px; font: 500 14px/1.5 var(--font-ui); cursor: pointer; min-height: 34px; box-shadow: none;
+}
+.wiki-demo button:hover { background: var(--apple-fill-hover); color: var(--apple-label); }
+.wiki-demo button[aria-pressed="true"] { color: var(--apple-label); background: var(--apple-surface); border-color: var(--apple-fill); box-shadow: 0 1px 3px rgb(0 0 0 / 14%); font-weight: 600; }
+.wiki-demo .plots { padding: 26px 0 20px; gap: 0; }
+.wiki-demo .plots figure:first-child { border-right: 1px solid var(--apple-separator); padding-right: 5%; }
+.wiki-demo .plots figure + figure { padding-left: 5%; }
+.wiki-demo .ruler { margin-bottom: 10px; }
+.wiki-demo .ruler b { font-size: 18px; font-weight: 600; }
+.wiki-demo output { font-weight: 500; color: var(--apple-blue); }
+.wiki-demo .insight { text-align: center; }
+.wiki-article .wiki-rydberg-demo { margin: 16px 0; }
+.wiki-rydberg-demo .plots { align-items: stretch; padding-top: 0; }
+.wiki-rydberg-demo .wiki-rydberg-title { margin-bottom: 8px; font-size: 16px; line-height: 1.65; color: var(--apple-label-2); }
+.wiki-rydberg-title b { color: var(--apple-label); }
+.wiki-rydberg-caption { margin-top: 14px; }
+.wiki-article #wikiRydbergJumpSequence { max-width: 530px; }
+.wiki-article .wiki-rydberg-atlas {
+  --wiki-cascade-color: #087656;
+  padding: 8px;
+  background: #fbfcfd;
+  border: 1px solid #d4dbe2;
+  border-radius: var(--apple-radius-md);
+}
+.wiki-rydberg-levels { color: #667481; }
+.wiki-rydberg-levels .on-path { color: #244d73; }
+.wiki-article .wiki-rydberg-columns text { fill: #576674; font-size: 17px; }
+.wiki-article .wiki-rydberg-levels text {
+  fill: currentColor; font: italic 600 19px "Noto Serif SC", Georgia, serif;
+}
+.wiki-article .wiki-rydberg-jump-labels text { fill: currentColor; font-size: 19px; font-weight: 600; }
+#wikiRydberg details { margin-top: 6px; }
+#wikiRydberg p + details { margin-top: 14px; }
+@container (max-width: 699px) {
+  .wiki-article .docs-page-heading { padding: 24px 0 18px; }
+  .wiki-article .docs-lead { font-size: 16px; }
+  .wiki-article .wiki-links { gap: 2px 16px; margin-top: 10px; }
+  .wiki-article h2 { font-size: 23px; }
+  .wiki-contents > ol { grid-template-columns: 1fr; gap: 10px; }
+  .wiki-chapter { margin-top: 28px; }
+  .wiki-chapter + .wiki-chapter { padding-top: 18px; }
+  .wiki-demo { padding: 14px; border-radius: var(--apple-radius-md); }
+  .wiki-demo .segments { width: 100%; }
+  .wiki-demo button { flex: 1 1 0; min-width: 0; padding: 6px 3px; font-size: 13px; min-height: 38px; }
+  .wiki-demo small { font-size: 13px; }
+  .wiki-article .wiki-cascade, .wiki-demo .plots { grid-template-columns: minmax(0, 1fr); padding: 14px 0; }
+  .wiki-extra { gap: 8px 14px; }
+  .wiki-extra ol { order: 1; width: 100%; gap: 5px 13px; }
+  .wiki-wait { gap: 6px; font-size: 13px; }
+  .wiki-article .wiki-rates { font-size: clamp(12px, 3.7cqi, 15px); }
+  .wiki-article .wiki-rates :is(th, td) { padding: 7px 3px; text-align: center; }
+  .wiki-rates th:first-child { width: 14%; }
+  .wiki-demo .plots figure:first-child { border-right: none; border-bottom: 1px solid var(--apple-separator); padding: 0 0 8px; }
+  .wiki-demo .plots figure + figure { padding: 12px 0 0; }
+  .wiki-demo .plots svg { max-width: 450px; margin: auto; }
+  .wiki-rydberg-demo svg text, .wiki-rydberg-demo svg .quiet { font-size: 18px; }
+  .wiki-rydberg-demo svg .label { font-size: 23px; }
+  .wiki-rydberg-demo .wiki-rydberg-title { font-size: 15px; }
+  .wiki-demo .ruler { margin-bottom: 4px; }
+  .wiki-demo .ruler b { font-size: 16px; }
+  .wiki-demo .insight { text-align: left; font-size: 14px; padding: 10px 12px; }
+  .wiki-article .eq { font-size: clamp(16px, 5cqi, 20px); }
+  .wiki-article .eq.long, .wiki-article .wiki-numbered { font-size: clamp(14px, 4.1cqi, 20px); }
+  .wiki-table :is(th, td) { padding: 7px 8px; }
+  .wiki-article pre { padding: 12px; }
+  .wiki-article pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .wiki-article :is(code, pre) { font-size: 13px; }
+}
+@media print {
+  .wiki-demo .switch, .wiki-links { display: none; }
+  .wiki-article :is(figure, .wiki-demo, .eq, pre) { break-inside: avoid; }
+}

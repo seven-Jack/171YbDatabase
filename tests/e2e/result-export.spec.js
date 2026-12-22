@@ -1,9 +1,10 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {rabiHz} from '../../src/physics/rabi.js';
+import {goRabiPage, goIndexPage} from './docs-sidebar.js';
 
 const problems=new WeakMap();
-const goRabi=page=>page.locator('#sectionNav a[href="#secRabi"]').click();
+const goRabi=page=>goRabiPage(page);
 async function menu(page,id){const details=page.locator('#'+id);if(await details.getAttribute('open')===null)await details.locator(':scope > summary').click();return details;}
 async function download(page,id){const pending=page.waitForEvent('download');await page.locator('#'+id).click();const value=await pending;return{filename:value.suggestedFilename(),bytes:await readFile(await value.path())};}
 async function record(page){await menu(page,'calculationRecordExport');return JSON.parse((await download(page,'recordExportJSON')).bytes.toString('utf8'));}
@@ -70,7 +71,7 @@ test('556 nm shows and exports each offset uncertainty while 770 nm retains its 
   expect(csv.wavelength_uncertainty_note).toBe(wave.uncertaintyNote);
   expect(csv.zero_field_offset_from_centroid_MHz).toBe('unknown');
   expect(csv.zero_field_offset_uncertainty_MHz).toBe('unknown');
-  await page.locator('#sectionNav a[href="#secData"]').click();
+  await goIndexPage(page);
   const row=page.locator('#core-data-table [data-row-id="T7"] [data-column="wavelength_vac_nm"]');
   await expect(row).toContainText('770.16026840');
   await expect(row).toContainText('真空重心波长 · 频率推导，原表有冲突');

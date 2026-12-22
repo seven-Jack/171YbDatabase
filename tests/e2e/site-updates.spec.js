@@ -1,4 +1,5 @@
 import {expect, test} from '@playwright/test';
+import {goIndexPage} from './docs-sidebar.js';
 
 test('homepage shows the latest update and expands a scrollable history in order', async ({page}) => {
   await page.addInitScript(() => localStorage.setItem('yb171.onboarding.556.v1', 'skipped'));
@@ -10,23 +11,20 @@ test('homepage shows the latest update and expands a scrollable history in order
   await expect(trigger).toHaveText(`${diaryLabel}⌄`);
   await expect(trigger).toHaveAccessibleName(diaryLabel);
   await expect(trigger.locator('.site-updates-latest')).toHaveCSS('white-space', 'nowrap');
-  await expect(trigger).toHaveCSS('color', 'rgba(207, 222, 246, 0.64)');
   const subtitle = await page.locator('#top .subtitle').boundingBox();
   expect((await trigger.boundingBox()).y).toBeGreaterThanOrEqual(subtitle.y + subtitle.height - 1);
 
   const history = page.getByRole('region', {name: '网页更新记录', includeHidden: true});
   await expect(history).toBeHidden();
-  const nav = page.locator('#sectionNav');
-  const navTop = (await nav.boundingBox()).y;
+  const below = page.locator('#top .hero-actions');
+  const belowTop = (await below.boundingBox()).y;
   await trigger.press('Enter');
   await expect(history).toBeVisible();
   await expect(history).toHaveCSS('position', 'absolute');
-  await expect(history).toHaveCSS('background-color', 'rgba(16, 26, 40, 0.82)');
-  await expect(history).toHaveCSS('color', 'rgba(207, 222, 246, 0.64)');
-  expect((await nav.boundingBox()).y).toBeCloseTo(navTop, 0);
+  expect((await below.boundingBox()).y).toBeCloseTo(belowTop, 0);
   expect(await history.evaluate(region => {
     const x = region.getBoundingClientRect().left + 16;
-    const y = document.getElementById('sectionNav').getBoundingClientRect().top + 10;
+    const y = document.querySelector('#top .hero-actions').getBoundingClientRect().top + 10;
     return region.contains(document.elementFromPoint(x, y));
   })).toBe(true);
   const recent = page.locator('#recentUpdateList > li');
@@ -49,8 +47,10 @@ test('homepage shows the latest update and expands a scrollable history in order
   await expect(history).toBeVisible();
   await page.locator('#top h1').click();
   await expect(history).toBeHidden();
+  await goIndexPage(page);
   await page.locator('#data-tab-rydberg').click();
   await expect(page.locator('[data-public-update="r017-all-transitions"]')).toHaveText(latest);
   await page.getByRole('link', {name: '查看更新记录'}).click();
-  await expect(history).toBeVisible();
+  await expect(page.locator('#updateDiary')).toBeVisible();
+  await expect(page.locator('#developmentUpdateList > li')).toHaveCount(16);
 });

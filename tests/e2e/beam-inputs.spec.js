@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import {goRabiPage} from './docs-sidebar.js';
 
 // Physical comparisons use mW, Hz and µm regardless of the selected display unit.
 const unitScales = {
@@ -40,7 +41,7 @@ async function selectTransition(page, id) {
     y: labelBox.y + labelBox.height / 2 - groupBox.y,
   } });
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', id);
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
 }
 
 async function exportConfig(page) {
@@ -85,7 +86,7 @@ test.beforeEach(async ({ page }) => {
   });
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
   await expect(page.locator('#calcSolveFor')).toHaveValue('rabi');
 });
 

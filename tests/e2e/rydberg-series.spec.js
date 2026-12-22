@@ -179,6 +179,9 @@ test('typing a complete n or ν lands on the polarization diagram for the chosen
   const pi = page.locator('#hfTransPolSeg [data-pol="pi"]');
   const context = page.locator('#selectionContext');
   const target = RYDBERG_SERIES_TRANSITIONS.find(branch => branch.n === 85 && branch.Fp === 0.5);
+  const formBounds = await page.locator('#rydbergSelection').boundingBox();
+  const atlasBounds = await page.locator('#levelDiagram').boundingBox();
+  expect(formBounds.y + formBounds.height).toBeLessThanOrEqual(atlasBounds.y);
   async function expectDiagramInView() {
     await expect(page).toHaveURL(/#polarizationDiagram$/);
     await expect(heading).toBeFocused();

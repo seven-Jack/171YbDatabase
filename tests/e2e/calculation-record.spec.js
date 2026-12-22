@@ -1,6 +1,7 @@
 import {test, expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {EVIDENCE_VERSION} from '../../src/data/evidence.js';
+import {goRabiPage} from './docs-sidebar.js';
 
 const problems = new WeakMap();
 const unit = field => `.rp-calc-unit[data-field="${field}"]`;
@@ -8,7 +9,7 @@ const unit = field => `.rp-calc-unit[data-field="${field}"]`;
 async function choose(page, id, channel) {
   await page.locator(`#levelDiagram .transition-line[data-id="${id}"]`).press('Enter');
   if (channel) await page.locator(`#hfCGTableBody [data-channel-key="${channel}"]`).click();
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
 }
 
 async function menu(page) {
@@ -52,7 +53,7 @@ test.beforeEach(async ({page}) => {
   });
   await page.goto('index.html');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
 });
 
 test.afterEach(async ({page}) => {

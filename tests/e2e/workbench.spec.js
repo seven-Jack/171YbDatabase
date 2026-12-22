@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {sidebarLink} from './docs-sidebar.js';
 
 const transitionIds = ['T1','T2','T3','T4','T5','T6','T7','NS-65-F32'];
 const lineFor = (page,id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
@@ -66,6 +67,7 @@ test('effective F, unsupported M2 and calculated Rydberg evidence remain distinc
   await expect(page.locator('#hfTransLines')).toContainText('M2 激发不适用当前单光子 E1 模型');
   await expect(page.locator('#rabiResult strong')).toHaveText('—');
 
+  await sidebarLink(page,'[data-page-link="data"]').click();
   await page.locator('[data-data-open="R2"]').click();
   await expect(page.locator('#sourcePanel [data-source-field="d_num"]')).toContainText('本工作计算');
   await expect(page.locator('#sourcePanel [data-source-field="wavelength_vac_nm"]')).toContainText('标度估算');
@@ -120,17 +122,135 @@ test('shared-level relations still synchronize the object, channels and selected
   await expect(lineFor(page,'NS-65-F12')).toHaveAttribute('aria-pressed','true');
 });
 
-test('one workflow navigation highlights the current section',async ({page})=>{
-  const navigation=page.locator('#sectionNav');
-  await expect(page.locator('nav a[href="#secCalc"]')).toHaveCount(1);
-  await expect(navigation.getByRole('link')).toHaveText(['能级图谱','通道','Rabi 计算','检索数据','方法与约定','来源']);
-  await expect(navigation.locator('a[href="#secLevel"]')).toHaveAttribute('aria-current','location');
+test('one sidebar highlights the current page and the current section on it',async ({page})=>{
+  const navigation=page.locator('#docsSidebar');
+  const pages=navigation.locator('[data-page-link]');
+  await expect(pages).toHaveText(['图谱与计算','物性数据','原子物理 Wiki','数据检索','方法与来源']);
+  await expect(navigation.locator('[data-page-link="levels"]')).toHaveAttribute('aria-current','page');
+  await expect(navigation.locator('[data-page-link][aria-current]')).toHaveCount(1);
+  const sections=navigation.locator('[data-menu-page="levels"] a[data-section-link]');
+  await expect(sections).toHaveText(['能级与跃迁','偏振与 mF 通道','Rabi 计算']);
+  await expect(sections.nth(0)).toHaveAttribute('aria-current','location');
   await choose(page,'T2');
-  await expect(navigation.locator('a[href="#secCalc"]')).toHaveAttribute('aria-current','location');
-  await expect(navigation.locator('a[aria-current]')).toHaveCount(1);
-  await navigation.locator('a[href="#secRabi"]').click();
-  await expect(navigation.locator('a[href="#secRabi"]')).toHaveAttribute('aria-current','location');
-  await expect(navigation.locator('a[aria-current]')).toHaveCount(1);
+  await expect(sections.nth(1)).toHaveAttribute('aria-current','location');
+  await expect(navigation.locator('a[data-section-link][aria-current]')).toHaveCount(1);
+  await sidebarLink(page,'a[href="#secRabi"]').click();
+  await expect(sections.nth(2)).toHaveAttribute('aria-current','location');
+  await expect(navigation.locator('a[data-section-link][aria-current]')).toHaveCount(1);
+});
+
+test('each sidebar page shows alone with breadcrumbs, pager and working back navigation',async ({page})=>{
+  const titles={
+    properties:['物性数据','物性数据'],
+    wiki:['原子物理 Wiki','原子寿命与分支比'],
+    data:['数据检索','数据检索'],
+    reference:['方法与来源','方法与来源'],
+  };
+  for (const [id,[label,title]] of Object.entries(titles)) {
+    await sidebarLink(page,`[data-page-link="${id}"]`).click();
+    const current=page.locator(`.docs-page[data-page="${id}"]`);
+    await expect(current).toBeVisible();
+    await expect(current.locator('.section-title').first()).toHaveText(title);
+    await expect(page.locator('.docs-page:visible')).toHaveCount(1);
+    await expect(page.locator('#secLevel')).toBeHidden();
+    await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText(label);
+  }
+  await expect(page.locator('#docsPager a')).toHaveCount(1);
+  await expect(page.locator('#docsPager a[rel="prev"]')).toContainText('数据检索');
+  await page.locator('#docsPager a[rel="prev"]').click();
+  await expect(page.locator('#pageIndex')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#pageDevelopment')).toBeVisible();
+  await expect(page.locator('#lifetimeRows tr')).toHaveCount(8);
+  await expect(page.locator('#developmentUpdateList > li').first()).toContainText('2026-12-04');
+});
+
+test('physical properties keep values, evidence and applicability boundaries together',async ({page})=>{
+  await sidebarLink(page,'[data-page-link="properties"]').click();
+
+  const lifetime=page.locator('#lifetimeRows');
+  await expect(lifetime.locator('tr')).toHaveCount(8);
+  await expect(lifetime.locator('tr[data-level-id="yb171-6s6p-1p1"]')).toContainText('5.464 ± 0.011 ns');
+  await expect(lifetime.locator('tr[data-level-id="yb171-6s6p-3p0"]')).toContainText('21 ± 1.8 s');
+  await expect(lifetime.locator('tr[data-level-id="yb171-6s6p-3p2"]')).toContainText('8.9 s');
+  await expect(lifetime.locator('tr[data-level-id="yb171-6s6p-3p2"]')).toContainText('理论');
+  await expect(lifetime.locator('tr[data-level-id="yb171-6s65s-3s1-triplet-connected"]')).toContainText('—');
+  await expect(lifetime.locator('tr[data-level-id="yb171-6s65s-3s1-triplet-connected"]')).toContainText('待核查');
+  await expect(page.locator('#lifetime-yb171-6s6p-3p2')).toContainText('非 F 分辨');
+  await expect(page.locator('#lifetime-yb171-6s65s-3s1-triplet-connected')).toContainText('历史标度估算已过滤');
+
+  await expect(page.locator('#staticPolarizabilityRows tr')).toHaveCount(7);
+  await expect(page.locator('#staticPolarizabilityRows tr[data-property-id="static-6s6p-3p1"]')).toContainText('278 ± 15 a.u.');
+  await expect(page.locator('#staticPolarizabilityRows tr[data-property-id="static-6s6p-3p1"]')).toContainText('24.3 ± 1.5 a.u.');
+  await expect(page.locator('#staticPolarizabilityRows tr[data-property-id="static-6s2-1s0"]')).toContainText('J = 0，张量项不适用');
+  await expect(page.locator('#property-static-6s7s-3s1')).toContainText('不得将此值外推到 65S');
+
+  await expect(page.locator('#magicWavelengthRows tr')).toHaveCount(4);
+  await expect(page.locator('#magicWavelengthRows tr[data-property-id="triple-magic-759"]')).toContainText('759.3560633 ± 0.0000031 nm');
+  await expect(page.locator('#magicWavelengthRows tr[data-property-id="triple-magic-759"]')).toContainText('F=3/2, mF=−1/2');
+  await expect(page.locator('#property-triple-magic-759')).toContainText('188 a.u. 是 ¹S₀ 模型值');
+  await expect(page.locator('#property-operational-magic-1036')).toContainText('残余宽带激光成分敏感');
+
+  await expect(page.locator('#interactionFacts')).toContainText('ν=54.28');
+  await expect(page.locator('#interactionFacts')).toContainText('≈ 34 GHz·µm⁶');
+  await expect(page.locator('#interactionFacts')).toContainText('B = 4.88 ± 0.06 G');
+  await expect(page.locator('#interactionFacts')).toContainText('θ = π/2');
+  await expect(page.locator('#interactionDetails')).toContainText('n¹¹ 外推或阻塞半径');
+  await expect(page.locator('#interactionDetails')).toContainText('n = 57 曲线属于对比用 Rb');
+});
+
+test('property tables remain contained and scrollable on narrow screens',async ({page})=>{
+  await sidebarLink(page,'[data-page-link="properties"]').click();
+  for(const id of ['lifetimeTable','staticPolarizabilityTable','magicWavelengthTable']){
+    const region=page.locator(`#${id}`).locator('..');
+    expect(await region.evaluate(element=>{
+      if(element.scrollWidth<=element.clientWidth)return true;
+      element.scrollLeft=element.scrollWidth;
+      return element.scrollLeft>0;
+    }),`${id} should fit or scroll within its wrapper`).toBe(true);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth)).toBe(true);
+});
+
+test('page frame uses the DIRAC palette while preserving the current layout',async ({page})=>{
+  await page.emulateMedia({colorScheme:'light'});
+  const rgb=hex=>`rgb(${[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')})`;
+  await expect(page.locator('body')).toHaveCSS('background-color',rgb('#edf0f2'));
+  await expect(page.locator('body')).toHaveCSS('color',rgb('#404040'));
+  await expect(page.locator('.docs-breadcrumbs')).toHaveCSS('border-bottom-color',rgb('#e1e4e5'));
+  await expect(page.locator('.docs-breadcrumbs a').first()).toHaveCSS('color',rgb('#2472a4'));
+  const sidebar=page.locator('#docsSidebar');
+  const mobile=await page.locator('#docsMenuToggle').isVisible();
+  await expect(sidebar).toHaveCSS('width',mobile?'320px':'286px');
+  await expect(sidebar).toHaveCSS('background-color',rgb('#343131'));
+  await expect(page.locator('#docsContent .container')).toHaveCSS('background-color',rgb('#fcfcfc'));
+  await expect(sidebar.locator('.docs-sidebar-head')).toHaveCSS('background-color',rgb('#2472a4'));
+  await expect(page.locator('#docsSearch')).toHaveCSS('border-radius','10px');
+  await expect(sidebar.locator('[data-menu-page="properties"] > a')).toHaveCSS('color',rgb('#d9d9d9'));
+  await expect(sidebar.locator('[data-menu-page="levels"]')).toHaveCSS('background-color',rgb('#e3e3e3'));
+  await expect(sidebar.locator('[data-menu-page="levels"] > a')).toHaveCSS('background-color',rgb('#fcfcfc'));
+  await expect(sidebar.locator('[data-menu-page="levels"] a[aria-current="location"]')).toHaveCSS('background-color',rgb('#c9c9c9'));
+  await expect(page.locator('.original-diagram-wrap')).toHaveCSS('color-scheme','dark');
+  await page.emulateMedia({colorScheme:'dark'});
+  await expect(page.locator('body')).toHaveCSS('background-color',rgb('#edf0f2'));
+  if(mobile){
+    await expect(page.locator('#docsTopbar')).toHaveCSS('background-color',rgb('#2472a4'));
+    await expect(page.locator('#docsTopbar')).toHaveCSS('min-height','54px');
+    await expect(page.locator('#docsContent')).toHaveCSS('margin-left','0px');
+  }
+});
+
+test('a link to a hidden page reveals it on first load and selecting a transition returns to the levels page',async ({page})=>{
+  await page.goto('./#lifetime-yb171-6s5d-3d1');
+  await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
+  await expect(page.locator('#pageLifetime')).toBeVisible();
+  await expect(page.locator('#lifetime-yb171-6s5d-3d1 h3')).toBeInViewport();
+  await page.goto('./#secRabi');
+  await expect(page.locator('#secRabi')).toBeVisible();
+  await sidebarLink(page,'[data-page-link="properties"]').click();
+  await expect(page.locator('#secRabi')).toBeHidden();
+  await page.goBack();
+  await expect(page.locator('#secRabi')).toBeVisible();
 });
 
 async function selectExplicitChannel(page){

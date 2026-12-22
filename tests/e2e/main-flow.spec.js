@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {goRabiPage} from './docs-sidebar.js';
 
 const expectedTransitions = ['NS-65-F32', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const lineFor = (page, id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
@@ -157,12 +158,15 @@ test('direct diagram navigation updates the workbench without restyling the orig
       opacity: getComputedStyle(line).opacity,
     })),
   })));
+  const diagram = page.locator('.original-diagram-wrap');
+  const canvasBefore = await diagram.evaluate(element => getComputedStyle(element).backgroundImage);
+  expect(canvasBefore).toContain('radial-gradient');
   const before = await snapshot();
   await selectTransition(page, 'NS-65-F32');
   await expect(page.getByTestId('current-context').locator('strong')).toContainText('NS-65-F32 ·');
   await page.locator('#polarizationDiagram').hover();
   await expect.poll(snapshot).toEqual(before);
-  await expect(page.locator('.original-diagram-wrap')).toHaveCSS('background-color', 'rgb(15, 21, 36)');
+  await expect.poll(() => diagram.evaluate(element => getComputedStyle(element).backgroundImage)).toBe(canvasBefore);
 });
 
 test('invalid beam input has an error, and valid input recovers', async ({ page }) => {
@@ -320,7 +324,7 @@ test('choosing a clock-line mF component focuses its Rabi result and updates the
 });
 
 test('chart controls live on the axes without duplicate transition strips or separate axis modules',async ({page})=>{
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
   await expect(page.locator('#rpCurveLegendTop,#rpHeatLegendTop,.rabi-viz-grid .axis-ctl,.rabi-viz-grid .rp-top-row')).toHaveCount(0);
   for(const [wrap,maximum,unit,axis] of [
     ['rpCurveWrap','rpCurveXMax','rpCurveXUnit','x'],

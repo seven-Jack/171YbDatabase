@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {goRabiPage} from './docs-sidebar.js';
 
 test('the auxiliary clock operating point displays the current prediction without claiming experimental agreement',async({page},testInfo)=>{
   const errors=[];
@@ -19,6 +20,6 @@ test('the auxiliary clock operating point displays the current prediction withou
   await expect(page.locator('#rabiResult .result-validation')).toContainText('未独立验证');
   await expect(page.locator('#inputError')).toBeHidden();
   expect(errors).toEqual([]);
-  await page.locator('#sectionNav a[href="#secRabi"]').click();
+  await goRabiPage(page);
   await page.screenshot({path:testInfo.outputPath('pizzocaro-auxiliary-operating-point.png')});
 });

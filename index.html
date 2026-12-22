@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-ui-revision="research-workbench-20261119.1">
+<html lang="zh-CN" data-ui-revision="docs-sidebar-20261216.1">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,12 +39,75 @@
   <link rel="stylesheet" href="src/styles/onboarding.css?v=guided-atlas-20261207.1">
   <link rel="stylesheet" href="src/styles/chart-presentation.css">
   <link rel="stylesheet" href="src/styles/research-desk.css?v=header-guide-20261207.1">
+  <link rel="stylesheet" href="src/styles/docs-theme.css?v=docs-sidebar-20261216.1">
+  <link rel="stylesheet" href="src/styles/docs-layout.css?v=docs-sidebar-20261216.1">
+  <link rel="stylesheet" href="src/styles/apple-hig.css?v=dirac-palette-20261221.1">
+  <link rel="stylesheet" href="src/wiki/wiki.css">
 </head>
 <body>
 <a href="#secLevel" class="skip-to-atlas">跳到能级图谱</a>
+<nav id="docsSidebar" class="docs-sidebar" aria-label="站点导航">
+  <div class="docs-sidebar-head">
+    <a class="docs-brand" href="#secLevel" data-page-home><sup>171</sup>Yb 跃迁数据图谱</a>
+    <p class="docs-version" id="docsVersion"></p>
+    <form class="docs-search" id="docsSearchForm" role="search" aria-label="检索跃迁数据">
+      <input type="search" id="docsSearch" placeholder="检索跃迁数据" aria-label="检索跃迁数据" autocomplete="off" spellcheck="false">
+    </form>
+  </div>
+  <ul class="docs-menu" id="docsMenu">
+    <li data-menu-page="levels"><a href="#secLevel" data-page-link="levels">图谱与计算</a>
+      <ul>
+        <li><a href="#secLevel" data-section-link>能级与跃迁</a></li>
+        <li><a href="#secCalc" data-section-link>偏振与 m<sub>F</sub> 通道</a></li>
+        <li><a href="#secRabi" data-section-link>Rabi 计算</a></li>
+      </ul>
+    </li>
+    <li data-menu-page="properties"><a href="#pageProperties" data-page-link="properties">物性数据</a>
+      <ul>
+        <li><a href="#pageLifetime" data-section-link>寿命与衰变</a></li>
+        <li><a href="#pagePolarizability" data-section-link>极化率</a></li>
+        <li><a href="#pageInteraction" data-section-link>相互作用</a></li>
+      </ul>
+    </li>
+    <li data-menu-page="wiki"><a href="#pageWiki" data-page-link="wiki">原子物理 Wiki</a>
+      <ul>
+        <li><a href="#wikiLifetime" data-section-link>原子寿命与分支比</a></li>
+        <li><a href="#wikiGyromagnetic" data-section-link>旋磁比与 Zeeman 劈裂</a></li>
+        <li><a href="#wikiDerive" data-section-link>物理图像</a></li>
+        <li><a href="#wikiTheory" data-section-link>概率与速率方程</a></li>
+        <li><a href="#wikiQuantum" data-section-link>量子力学基础</a></li>
+        <li><a href="#wikiApplication" data-section-link>¹⁷¹Yb 计算与实验</a></li>
+        <li><a href="#wikiFurther" data-section-link>拓展阅读</a></li>
+      </ul>
+    </li>
+    <li data-menu-page="data"><a href="#secData" data-page-link="data" data-open-search>数据检索</a>
+      <ul>
+        <li><a href="#secData" data-section-link data-open-search>搜索、筛选与比较</a></li>
+      </ul>
+    </li>
+    <li data-menu-page="reference"><a href="#pageReference" data-page-link="reference">方法与来源</a>
+      <ul>
+        <li><a href="#secReference" data-section-link>计算约定</a></li>
+        <li><a href="#secBibliography" data-section-link>来源与参考文献</a></li>
+        <li><a href="#updateDiary" data-section-link>更新记录</a></li>
+      </ul>
+    </li>
+  </ul>
+  <p class="docs-sidebar-foot">© 太一量生 · 研发-理论部</p>
+</nav>
+<div class="docs-overlay" id="docsOverlay" hidden></div>
+<div class="docs-content-wrap" id="docsContent">
+<header class="docs-topbar" id="docsTopbar">
+  <button type="button" class="docs-menu-toggle" id="docsMenuToggle" aria-controls="docsSidebar" aria-expanded="false" aria-label="打开站点导航"><span aria-hidden="true"></span></button>
+  <a class="docs-topbar-brand" href="#secLevel"><sup>171</sup>Yb 跃迁数据图谱</a>
+</header>
 <div class="container">
+  <div class="docs-breadcrumbs" role="navigation" aria-label="页面位置">
+    <ol><li><a href="#secLevel">首页</a></li><li id="docsBreadcrumbCurrent" aria-current="page">图谱与计算</li></ol>
+    <a class="docs-source-link" href="https://github.com/seven-Jack/171YbDatabase" target="_blank" rel="noopener noreferrer">在 GitHub 查看源码</a>
+  </div>
 
-  <header class="page-header" id="top">
+  <header class="page-header" id="top" data-page="levels">
     <div class="hero-art" aria-hidden="true"><img src="assets/quantum-field.svg" alt="" width="800" height="480"></div>
     <div class="header-left">
       <p class="site-attribution">太一量生 · 研发-理论部</p>
@@ -71,14 +134,6 @@
     </div>
   </header>
 
-  <nav id="sectionNav" class="section-nav" aria-label="图谱导航">
-    <a href="#secLevel">能级图谱</a>
-    <a href="#secCalc">通道</a>
-    <a href="#secRabi">Rabi 计算</a>
-    <a class="nav-secondary nav-data" href="#secData" data-open-search>检索数据</a>
-    <a class="nav-secondary" href="#secReference">方法与约定</a>
-    <a class="nav-secondary" href="#secBibliography">来源</a>
-  </nav>
 
   <aside id="selectionContext" class="selection-context" aria-label="当前计算对象" hidden>
     <button type="button" class="selection-context-trigger" data-selection-trigger aria-expanded="false" aria-controls="selectionContextPanel">
@@ -105,6 +160,7 @@
 
 
 
+  <div class="docs-page" data-page="levels">
   <!-- Energy Level Diagram -->
   <section class="section" id="secLevel" tabindex="-1">
     <div class="section-head">
@@ -112,7 +168,6 @@
         <h2 class="section-title">能级与跃迁</h2>
         <p class="diagram-click-guide">点选跃迁线，进入偏振分量图。</p>
       </div>
-      <a class="branch-jump" href="#rydbergSelection">调整里德堡分支 ↓</a>
     </div>
     <div id="guideInvite" hidden>
       <div class="guide-intro">
@@ -124,6 +179,18 @@
         <button type="button" data-guide-skip>跳过</button>
       </div>
     </div>
+    <form id="rydbergSelection" class="rydberg-selection" aria-label="里德堡跃迁选择">
+      <strong>里德堡分支 · ³P₀ → nS</strong>
+      <div class="rydberg-quantum-numbers">
+        <label>主量子数 n <input id="rydbergN" type="number" min="29" max="100" step="1" value="65" aria-describedby="rydbergEntryHint rydbergInputMessage" required></label>
+        <label>有效主量子数 ν <input id="rydbergNu" type="number" inputmode="decimal" step="any" list="rydbergNuChoices" aria-describedby="rydbergEntryHint rydbergInputMessage" required></label>
+        <datalist id="rydbergNuChoices"></datalist>
+      </div>
+      <label>末态 F′ <select id="rydbergFp"><option value="0.5">1/2</option><option value="1.5" selected>3/2</option></select></label>
+      <span class="rydberg-conditions">¹⁷¹Yb · B = E = 0</span>
+      <span class="rydberg-conditions" id="rydbergEntryHint">输入 n 或 ν，匹配后自动跳到偏振分量图。</span>
+      <span id="rydbergInputMessage" role="status"></span>
+    </form>
     <div class="original-diagram-main">
     <div class="original-diagram-wrap" data-diagram-version="published-original">
       <div class="atlas-controls">
@@ -209,21 +276,10 @@
     </div>
     </div>
     <section class="rydberg-details" aria-labelledby="rydbergDetailsTitle">
-    <form id="rydbergSelection" class="rydberg-selection" aria-label="里德堡跃迁选择">
-      <strong>里德堡分支 · ³P₀ → nS</strong>
-      <div class="rydberg-quantum-numbers">
-        <label>主量子数 n <input id="rydbergN" type="number" min="29" max="100" step="1" value="65" aria-describedby="rydbergEntryHint rydbergInputMessage" required></label>
-        <label>有效主量子数 ν <input id="rydbergNu" type="number" inputmode="decimal" step="any" list="rydbergNuChoices" aria-describedby="rydbergEntryHint rydbergInputMessage" required></label>
-        <datalist id="rydbergNuChoices"></datalist>
-      </div>
-      <label>末态 F′ <select id="rydbergFp"><option value="0.5">1/2</option><option value="1.5" selected>3/2</option></select></label>
-      <span class="rydberg-conditions">¹⁷¹Yb · B = E = 0</span>
-      <span class="rydberg-conditions" id="rydbergEntryHint">输入 n 或 ν，匹配后自动跳到偏振分量图。</span>
-      <span id="rydbergInputMessage" role="status"></span>
-    </form>
       <div class="rydberg-details-heading">
         <h3 id="rydbergDetailsTitle">65S 零场分支</h3>
         <span>R017 模型 · ν 相对 F<sub>c</sub>=1 · 物理不确定度未评估</span>
+        <a class="branch-jump" href="#rydbergSelection">返回分支输入 ↑</a>
       </div>
       <p id="rydbergLegacyContext" class="rydberg-conditions" hidden>当前 Rabi 使用旧 R2 参数。选择下方分支可切换到 R017 系列。</p>
       <p id="rydbergActiveBranch" class="rydberg-conditions"></p>
@@ -582,7 +638,61 @@
     </div>
   </section>
 
-      <section class="section" id="secData"><div class="section-head"><h2 class="section-title">跃迁数据</h2>
+  </div><!-- levels -->
+
+  <div class="docs-page" data-page="properties" hidden>
+  <header class="docs-article docs-page-heading" id="pageProperties">
+    <h1 class="section-title">物性数据</h1>
+    <p class="docs-lead">集中查看寿命与衰变、极化率和相互作用数据；尚未完成核查的量保持为空，不用估算值补位。</p>
+  </header>
+  <section class="section docs-article" id="pageLifetime" aria-labelledby="lifetimeTitle">
+    <h2 class="section-title" id="lifetimeTitle">寿命与衰变分支</h2>
+    <p class="docs-lead">低能态的辐射寿命 τ 与自发衰变首跳分支 β。数值与能级图悬浮卡片同源，展开每一行可查看适用条件和原始来源。 <a href="#wikiLifetime">在 Wiki 查看寿命与分支比推导</a></p>
+    <div class="docs-table-wrap"><table class="docs-table" id="lifetimeTable">
+      <thead><tr><th scope="col">能级</th><th scope="col">组态</th><th scope="col">寿命 τ</th><th scope="col">衰变分支 β</th><th scope="col">证据</th></tr></thead>
+      <tbody id="lifetimeRows"></tbody>
+    </table></div>
+    <div id="lifetimeDetails" class="docs-detail-list"></div>
+    <p class="docs-note" id="lifetimeRydbergNote"></p>
+  </section>
+
+  <section class="section docs-article" id="pagePolarizability" aria-labelledby="polarizabilityTitle">
+    <h2 class="section-title" id="polarizabilityTitle">极化率与魔幻工作点</h2>
+    <div class="docs-admonition" role="note"><p class="docs-admonition-title">参考数据，不是逐态预测</p><p>低态静态极化率保留原理论模型和电子 J 级边界；魔幻波长保留同位素、F、m<sub>F</sub>、偏振与汇编证据。¹S₀ 模型极化率不会误归给另一跃迁态。</p></div>
+    <h3>低态静态极化率 α(0)</h3>
+    <p>α₀ 为标量分量，α₂ 为电子张量分量，单位均为原子单位（a.u.）。表中数值来自 Porsev 等的 CI+MBPT 理论，不代表 ¹⁷¹Yb 逐超精细态直接测量。</p>
+    <div class="docs-table-wrap"><table class="docs-table" id="staticPolarizabilityTable">
+      <thead><tr><th scope="col">电子态</th><th scope="col">标量 α₀</th><th scope="col">张量 α₂</th><th scope="col">证据</th></tr></thead>
+      <tbody id="staticPolarizabilityRows"></tbody>
+    </table></div>
+    <h3>¹⁷¹Yb 魔幻工作点</h3>
+    <p>波长为真空波长。每条记录必须结合所列超精细态和偏振条件使用。</p>
+    <div class="docs-table-wrap"><table class="docs-table" id="magicWavelengthTable">
+      <thead><tr><th scope="col">跃迁</th><th scope="col">类别</th><th scope="col">真空波长</th><th scope="col">适用态</th><th scope="col">偏振角</th></tr></thead>
+      <tbody id="magicWavelengthRows"></tbody>
+    </table></div>
+    <div id="polarizabilityDetails" class="docs-detail-list"></div>
+    <h3>仍待核查</h3>
+    <ul id="polarizabilityMissing"></ul>
+  </section>
+
+  <section class="section docs-article" id="pageInteraction" aria-labelledby="interactionTitle">
+    <h2 class="section-title" id="interactionTitle">里德堡相互作用</h2>
+    <div class="docs-admonition" role="note"><p class="docs-admonition-title">仅展示特定工作点</p><p>现有 C<sub>6</sub> 文献事实只适用于指定 ¹⁷¹Yb 原子对、磁场和几何条件，不作为通用 n 标度模型。</p></div>
+    <h3>文献中的条件化 C<sub>6</sub> 锚点</h3>
+    <dl class="docs-facts" id="interactionFacts"></dl>
+    <div id="interactionDetails"></div>
+    <p>逐态 MQDT C<sub>6</sub> 和阻塞半径仍为空；在 C<sub>6</sub>、Rabi 频率定义、失谐及阻塞阈值全部核查前不生成派生值。</p>
+  </section>
+  </div><!-- properties -->
+
+  <div class="docs-page" data-page="wiki" id="pageWiki" hidden>
+    <article id="wikiLifetime" class="wiki-article" aria-labelledby="wikiLifetimeTitle"></article>
+    <article id="wikiGyromagnetic" class="wiki-article wiki-article-topic" aria-labelledby="wikiGyromagneticTitle"></article>
+  </div>
+
+  <div class="docs-page" data-page="data" id="pageIndex" hidden>
+      <section class="section" id="secData"><div class="section-head"><h1 class="section-title">数据检索</h1>
       <div class="section-sub data-section-caption">按数据类别浏览，点击表头排序。主要字段优先展示，完整参数与来源可展开查看。</div>
     </div>
 
@@ -737,8 +847,14 @@
       </div>
     </div>
   </section>
+  </div><!-- data -->
 
-<!-- Reference Info -->
+  <div class="docs-page" data-page="reference" id="pageDevelopment" hidden>
+  <header class="docs-article docs-page-heading" id="pageReference">
+    <h1 class="section-title">方法与来源</h1>
+    <p class="docs-lead">说明计算约定、证据边界、数据出处和版本更新，便于复核每个数值的适用范围。</p>
+  </header>
+  <!-- Reference Info -->
   <section class="section" id="secReference" aria-labelledby="conventionsTitle">
     <details>
       <summary class="reference-index-bar">
@@ -820,7 +936,16 @@
     </details>
   </section>
 
+  <section class="section docs-article" id="updateDiary" aria-labelledby="updateDiaryTitle">
+    <h2 class="section-title" id="updateDiaryTitle">更新记录</h2>
+    <p class="docs-lead">网页功能与数据的公开更新，最新在前。完整变更见 <a href="https://github.com/seven-Jack/171YbDatabase/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG</a>。</p>
+    <ol class="docs-update-list" id="developmentUpdateList"></ol>
+  </section>
+  </div><!-- reference -->
+
   </div><!-- appWorkspace -->
+
+  <nav class="docs-pager" id="docsPager" aria-label="上一页与下一页"></nav>
 
   <!-- Footer -->
   <footer class="page-footer" id="pageFooter" aria-label="图谱来源、版本与更新">
@@ -847,10 +972,11 @@
       <p class="review-preview-note"><strong>核查边界</strong>：578 nm 的绝对实验标定仍未闭合；图表读数为当前模型计算。代码、数据与公式版本分别记录于上方。</p>
     </section>
 
-    <div class="footer-bottom"><span>© 太一量生 · 研发-理论部</span><a href="#siteUpdates" data-open-site-updates>查看更新记录 <span aria-hidden="true">↑</span></a><a href="#sectionNav">返回分区导航 <span aria-hidden="true">↑</span></a></div>
+    <div class="footer-bottom"><span>© 太一量生 · 研发-理论部</span><a href="#updateDiary">查看更新记录 <span aria-hidden="true">↗</span></a><a href="#docsSidebar">返回站点导航 <span aria-hidden="true">↑</span></a></div>
   </footer>
 
 </div>
+</div><!-- docsContent -->
 
 <aside id="guideCard" hidden tabindex="-1" aria-labelledby="guideTitle">
   <div class="guide-card-head">

@@ -51,7 +51,7 @@ export function buildSelectionContext(state={}) {
 }
 
 const activeContexts=new WeakMap();
-export function initSelectionContext({calculator,host=globalThis.document?.getElementById('selectionContext'),navigation=globalThis.document?.getElementById('sectionNav')}={}) {
+export function initSelectionContext({calculator,host=globalThis.document?.getElementById('selectionContext'),navigation=globalThis.document?.getElementById('docsTopbar')}={}) {
   if (!host||!calculator?.onChange) return Object.freeze({destroy(){}});
   if (activeContexts.has(host)) return activeContexts.get(host);
   const doc=host.ownerDocument,view=doc.defaultView;
