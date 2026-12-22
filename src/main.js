@@ -32,11 +32,13 @@ import { initRecordLinks } from './ui/record-links.js';
 import { initOnboarding } from './ui/onboarding.js';
 import { initDocsNavigation } from './ui/docs-navigation.js';
 import { initLifetimeArticle } from './wiki/lifetime.js';
+import { initGyromagneticArticle } from './wiki/gyromagnetic.js';
 import { initDocsPages } from './ui/docs-pages.js';
 
 export function start() {
   // Reveal the page that owns the initial fragment before modules measure layout.
   initLifetimeArticle(document.getElementById('wikiLifetime'));
+  initGyromagneticArticle(document.getElementById('wikiGyromagnetic'));
   const docs=initDocsNavigation();
   const initialTargetMissing=location.hash.length>1&&!document.getElementById(location.hash.slice(1));
   const CORE_TRANSITIONS=catalog.CORE_TRANSITIONS.map(decorateTransition);
