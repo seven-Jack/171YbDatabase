@@ -91,7 +91,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'src/styles/docs-theme.css'
 COLOR_PROPS = re.compile(r'^(--[\w-]+|color|background(-color|-image)?|background|border(-(top|right|bottom|left|block|inline)(-start|-end)?)?(-color)?|outline(-color)?|box-shadow|text-shadow|fill|stroke|caret-color|accent-color|text-decoration(-color)?|column-rule(-color)?|scrollbar-color|filter|-webkit-text-fill-color|stop-color)$')
 HAS_COLOUR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\(|\b(white|black)\b')
-SKIP_SELECTOR = re.compile(r'original-|#levelDiagram|data-chart-theme="paper"|data-canvas-theme="silver"|tone-silver|tone-deep|skip-to-atlas')
+SKIP_SELECTOR = re.compile(r'original-|#levelDiagram|atlas-merged-layout|atlas-mf-panel|data-chart-theme="paper"|data-canvas-theme="silver"|tone-silver|tone-deep|skip-to-atlas')
 
 def is_light_rule(decls):
     """A rule whose backgrounds are all light was written for a light context; keep it as is."""

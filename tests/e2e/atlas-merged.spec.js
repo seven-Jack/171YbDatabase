@@ -75,6 +75,32 @@ test('hovering a transition line shows no floating card and keeps its accessible
   await expect(page.locator('#tooltip')).not.toHaveClass(/show/);
 });
 
+test('hovering an energy level shows no card or native title but focus and click still open it', async ({ page }) => {
+  const level = page.locator('#levelDiagram .core-level-group[data-term="¹S₀"]').first();
+  const levelLabel = level.locator('.core-level-label');
+  await level.scrollIntoViewIfNeeded();
+  await levelLabel.hover();
+  await page.waitForTimeout(500);
+  await expect(page.locator('#hfsPanel')).not.toHaveClass(/active/);
+  await expect(level).not.toHaveAttribute('title');
+  await expect(level.locator('title')).toHaveCount(0);
+  await expect(level).toHaveAttribute('aria-label', /¹S₀，能级与超精细结构/);
+  await expect(level).toHaveAttribute('aria-controls', 'hfsPanel');
+
+  // A mouse click still focuses the level and opens its panel.
+  await levelLabel.click();
+  await expect(page.locator('#hfsPanel')).toHaveClass(/active/);
+  await expect(level).toBeFocused();
+
+  // Keyboard focus moves the same panel between levels; Escape closes it.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#hfsPanel')).not.toHaveClass(/active/);
+  const otherLevel = page.locator('#levelDiagram .core-level-group[data-term="³P₀"]').first();
+  await otherLevel.focus();
+  await expect(page.locator('#hfsPanel')).toHaveClass(/active/);
+  await expect(otherLevel).toBeFocused();
+});
+
 test('both merged diagrams expand with the page instead of scrolling inside', async ({ page }) => {
   await pick(page, 'T2');
   const layout = await page.evaluate(() => {
@@ -145,28 +171,34 @@ test('both merged diagrams expand with the page instead of scrolling inside', as
     };
   });
 
-  const wide = layout.page.innerWidth >= 1400;
+  const wide = await page.evaluate(() => {
+    const cols = getComputedStyle(document.querySelector('.atlas-merged-grid')).gridTemplateColumns;
+    return cols.trim().split(/\s+/).length >= 2;
+  });
   for (const region of [layout.mainMetric, layout.mfPanelMetric, layout.selectionMetric, layout.viewport, layout.mfWrap]) {
     expect(region.overflowX).toBe('visible');
     expect(region.overflowY).toBe('visible');
     expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth + 1);
     expect(region.scrollHeight).toBeLessThanOrEqual(region.clientHeight + 1);
   }
-  // The main and mF diagrams always share one row: no overlap, aligned tops.
-  expect(layout.mfPanel.left).toBeGreaterThanOrEqual(layout.mainBox.right + 8);
-  expect(Math.abs(layout.mainBox.top - layout.mfPanel.top)).toBeLessThanOrEqual(1);
+  // The main diagram always stays above the mF component diagram in one column,
+  // with the same width and no overlap.
+  expect(layout.mfPanel.top).toBeGreaterThanOrEqual(layout.mainBox.bottom + 16);
+  expect(Math.abs(layout.mfPanel.left - layout.mainBox.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.mfPanel.width - layout.mainBox.width)).toBeLessThanOrEqual(1);
   if (wide) {
-    // The wide reading rail keeps mF top-right and the data panel beneath it.
+    // Wide layouts read main + mF on the left and data top-aligned on the right.
     expect(layout.selectionBox.left).toBeGreaterThanOrEqual(layout.mainBox.right + 8);
-    expect(layout.selectionBox.top).toBeGreaterThanOrEqual(layout.mfPanel.bottom - 1);
+    expect(Math.abs(layout.selectionBox.top - layout.mainBox.top)).toBeLessThanOrEqual(1);
+    expect(layout.selectionBox.width).toBeGreaterThanOrEqual(340);
   } else {
-    // Narrow screens put the data panel under both diagrams, spanning the frame.
-    expect(layout.selectionBox.top).toBeGreaterThanOrEqual(Math.max(layout.mainBox.bottom, layout.mfPanel.bottom) - 1);
+    // The frame stacks main → mF → data at the same column width.
+    expect(layout.selectionBox.top).toBeGreaterThanOrEqual(layout.mfPanel.bottom + 16);
     expect(Math.abs(layout.selectionBox.left - layout.mainBox.left)).toBeLessThanOrEqual(1);
-    expect(layout.selectionBox.width).toBeGreaterThanOrEqual(layout.mainBox.width + layout.mfPanel.width + 8);
+    expect(Math.abs(layout.selectionBox.width - layout.mainBox.width)).toBeLessThanOrEqual(1);
   }
-  // The main SVG keeps its 1000×760 viewBox ratio instead of a fixed pixel height.
-  expect(Math.abs(layout.mainSvg.width / layout.mainSvg.height - 1000 / 760)).toBeLessThan(0.02);
+  // The main SVG keeps its 820×760 viewBox ratio instead of a fixed pixel height.
+  expect(Math.abs(layout.mainSvg.width / layout.mainSvg.height - 820 / 760)).toBeLessThan(0.02);
   expect(layout.mainOutside).toEqual([]);
   expect(layout.mfOutside).toEqual([]);
   expect(layout.parityLabels.length).toBeGreaterThan(0);
@@ -185,18 +217,18 @@ test('both merged diagrams expand with the page instead of scrolling inside', as
   expect(parseFloat(layout.containerStyle.padding)).toBe(16);
   expect(layout.mfChrome.background).toBe('rgba(0, 0, 0, 0)');
   expect(layout.selectionChrome.background).toBe('rgba(0, 0, 0, 0)');
-  expect(layout.mfChrome.borderTop).toBe('0px');
+  expect(layout.mfChrome.borderTop).toBe('1px');
   expect(layout.mfChrome.borderRight).toBe('0px');
   expect(layout.mfChrome.borderBottom).toBe('0px');
-  expect(layout.mfChrome.paddingTop).toBe('0px');
+  expect(layout.mfChrome.paddingTop).toBe('14px');
   expect(layout.mfChrome.paddingRight).toBe('0px');
   expect(layout.mfChrome.paddingBottom).toBe('0px');
-  expect(layout.selectionChrome.borderTop).toBe('1px');
+  expect(layout.selectionChrome.borderTop).toBe(wide ? '0px' : '1px');
   expect(layout.selectionChrome.borderLeft).toBe(wide ? '1px' : '0px');
-  expect(layout.selectionChrome.paddingTop).toBe('16px');
+  expect(layout.selectionChrome.paddingTop).toBe(wide ? '0px' : '16px');
   // The source index closes the shared frame and spans both columns.
   expect(layout.sources.width).toBeGreaterThan(layout.mainSvg.width);
-  expect(Math.abs(layout.sources.width - (layout.container.width - 22))).toBeLessThanOrEqual(2);
+  expect(Math.abs(layout.sources.width - (layout.container.width - 34))).toBeLessThanOrEqual(2);
   expect(layout.sources.bottom).toBeLessThanOrEqual(layout.container.bottom + 1);
 });
 
@@ -282,16 +314,18 @@ test('the merged view drops the F-pair row but keeps its mF interactions and the
   await expect(page.locator('#hfDiagFUpper')).toBeVisible();
 });
 
-test('wide desktop keeps the main diagram left with mF top-right and data bottom-right', async ({ page }, testInfo) => {
+test('wide desktop keeps main above mF on the left and data top-aligned on the right', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'Checks the wide desktop two-column layout.');
   await pick(page, 'T2');
   const main = await page.locator('.atlas-merged-main').boundingBox();
   const mf = await page.locator('#atlasMfPanel').boundingBox();
   const details = await page.locator('#atlasSelectionPanel').boundingBox();
   expect(main && mf && details).toBeTruthy();
-  expect(mf.x).toBeGreaterThan(main.x + main.width - 1);
-  expect(details.x).toBeGreaterThan(main.x + main.width - 1);
-  expect(details.y).toBeGreaterThan(mf.y + mf.height - 1);
+  expect(mf.y).toBeGreaterThanOrEqual(main.y + main.height + 16);
+  expect(Math.abs(mf.x - main.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(mf.width - main.width)).toBeLessThanOrEqual(1);
+  expect(details.x).toBeGreaterThanOrEqual(main.x + main.width + 8);
+  expect(Math.abs(details.y - main.y)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   expect(await page.evaluate(() => {
     const svg = document.querySelector('#atlasMfDiagram svg').getBoundingClientRect();
@@ -300,25 +334,29 @@ test('wide desktop keeps the main diagram left with mF top-right and data bottom
   })).toBe(true);
 });
 
-test('every viewport keeps the two diagrams side by side and moves data below when narrow', async ({ page }) => {
+test('every viewport keeps main above mF and stacks data below when narrow', async ({ page }) => {
   await pick(page, 'T2');
   await expect(page.locator('#atlasMfPanel')).toBeVisible();
   const main = await page.locator('.atlas-merged-main').boundingBox();
   const mf = await page.locator('#atlasMfPanel').boundingBox();
   const details = await page.locator('#atlasSelectionPanel').boundingBox();
   expect(main && mf && details).toBeTruthy();
-  // Main left, mF right: both stay on one row with a clear gap and level tops.
-  expect(mf.x).toBeGreaterThanOrEqual(main.x + main.width + 8);
-  expect(Math.abs(mf.y - main.y)).toBeLessThanOrEqual(1);
-  const wide = await page.evaluate(() => innerWidth >= 1400);
+  // Main always stays above mF in the same column.
+  expect(mf.y).toBeGreaterThanOrEqual(main.y + main.height + 16);
+  expect(Math.abs(mf.x - main.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(mf.width - main.width)).toBeLessThanOrEqual(1);
+  const wide = await page.evaluate(() => {
+    const cols = getComputedStyle(document.querySelector('.atlas-merged-grid')).gridTemplateColumns;
+    return cols.trim().split(/\s+/).length >= 2;
+  });
   if (wide) {
     expect(details.x).toBeGreaterThanOrEqual(main.x + main.width + 8);
-    expect(details.y).toBeGreaterThanOrEqual(mf.y + mf.height - 1);
+    expect(Math.abs(details.y - main.y)).toBeLessThanOrEqual(1);
   } else {
-    // The data panel keeps the shared frame but spans the full row under both diagrams.
-    expect(details.y).toBeGreaterThanOrEqual(Math.max(main.y + main.height, mf.y + mf.height) - 1);
+    // The data panel keeps the shared frame and follows both diagrams in order.
+    expect(details.y).toBeGreaterThanOrEqual(mf.y + mf.height + 16);
     expect(Math.abs(details.x - main.x)).toBeLessThanOrEqual(1);
-    expect(details.width).toBeGreaterThanOrEqual(main.width + mf.width + 8);
+    expect(Math.abs(details.width - main.width)).toBeLessThanOrEqual(1);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   expect(await page.evaluate(() => {
@@ -328,7 +366,7 @@ test('every viewport keeps the two diagrams side by side and moves data below wh
   })).toBe(true);
 });
 
-test('360px and 320px keep both diagrams on one row without clipping or inner scrolling', async ({ page }, testInfo) => {
+test('360px and 320px keep main above mF above data without clipping or inner scrolling', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'Sets explicit extra-narrow viewports.');
   for (const width of [360, 320]) {
     await page.setViewportSize({ width, height: 780 });
@@ -356,16 +394,17 @@ test('360px and 320px keep both diagrams on one row without clipping or inner sc
       const mfWrap = rect('#atlasMfDiagram');
       const svg = rect('#levelDiagram');
       return {
-        gap: mf.left - main.right,
-        topDelta: Math.abs(mf.top - main.top),
         mainBottom: main.bottom,
+        mfTop: mf.top,
         mfBottom: mf.bottom,
         detailsTop: details.top,
-        detailsLeft: details.left,
         mainLeft: main.left,
-        detailsWidth: details.width,
+        mfLeft: mf.left,
+        detailsLeft: details.left,
         mainWidth: main.width,
         mfWidth: mf.width,
+        detailsWidth: details.width,
+        columns: getComputedStyle(document.querySelector('.atlas-merged-grid')).gridTemplateColumns,
         svgInside: svg.left >= viewport.left - 1 && svg.right <= viewport.right + 1 && svg.top >= viewport.top - 1 && svg.bottom <= viewport.bottom + 1,
         mainMetric: metric('.atlas-merged-main'),
         mfPanelMetric: metric('#atlasMfPanel'),
@@ -375,11 +414,13 @@ test('360px and 320px keep both diagrams on one row without clipping or inner sc
         innerWidth,
       };
     });
-    expect(geometry.gap).toBeGreaterThanOrEqual(8);
-    expect(geometry.topDelta).toBeLessThanOrEqual(1);
-    expect(geometry.detailsTop).toBeGreaterThanOrEqual(Math.max(geometry.mainBottom, geometry.mfBottom) - 1);
+    expect(geometry.columns.trim().split(/\s+/)).toHaveLength(1);
+    expect(geometry.mfTop).toBeGreaterThanOrEqual(geometry.mainBottom + 16);
+    expect(geometry.detailsTop).toBeGreaterThanOrEqual(geometry.mfBottom + 16);
+    expect(Math.abs(geometry.mfLeft - geometry.mainLeft)).toBeLessThanOrEqual(1);
     expect(Math.abs(geometry.detailsLeft - geometry.mainLeft)).toBeLessThanOrEqual(1);
-    expect(geometry.detailsWidth).toBeGreaterThanOrEqual(geometry.mainWidth + geometry.mfWidth + 8);
+    expect(Math.abs(geometry.mfWidth - geometry.mainWidth)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.detailsWidth - geometry.mainWidth)).toBeLessThanOrEqual(1);
     expect(geometry.svgInside).toBe(true);
     for (const region of [geometry.mainMetric, geometry.mfPanelMetric, geometry.viewportMetric, geometry.mfWrapMetric]) {
       expect(region.overflowX).toBe('visible');

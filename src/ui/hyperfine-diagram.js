@@ -133,6 +133,17 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     return (m > 0 ? '+' : '') + m;
   }
   function polLabel(q) { return q === 0 ? 'π' : q === 1 ? 'σ⁺' : 'σ⁻'; }
+  // Reuse the main Grotrian diagram's strength palette so a transition keeps
+  // one ink in both the energy-level and the mF component view.
+  const CORE_INK = { strong: '#047857', weak: '#8a5a00', forbidden: '#b91c1c', ungraded: '#6d28d9' };
+  function transitionInk(t) {
+    if (!t) return '#475569';
+    const classification = String(t.classification || '');
+    const key = t.n !== undefined ? 'ungraded'
+      : classification.startsWith('强') ? 'strong'
+      : classification.startsWith('弱') ? 'weak' : 'forbidden';
+    return CORE_INK[key];
+  }
 
 
 
@@ -243,9 +254,9 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       return;
     }
     const polInfo = {
-      pi: { label: 'π', color: state.transition.color, rule: 'ΔmF = 0' },
-      sigmap: { label: 'σ⁺', color: state.transition.color, rule: 'ΔmF = +1' },
-      sigmam: { label: 'σ⁻', color: state.transition.color, rule: 'ΔmF = −1' }
+      pi: { label: 'π', color: transitionInk(state.transition), rule: 'ΔmF = 0' },
+      sigmap: { label: 'σ⁺', color: transitionInk(state.transition), rule: 'ΔmF = +1' },
+      sigmam: { label: 'σ⁻', color: transitionInk(state.transition), rule: 'ΔmF = −1' }
     }[state.pol];
     // Polarization controls and rule are synchronized at the recalc boundary.
 
@@ -277,7 +288,6 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     const W = compact ? 360 : 560;
     const subSpacing = 22;
     const labelX = compact ? 58 : 108, lineX1 = compact ? 68 : 124, lineX2 = compact ? 292 : 430, mLabelX = compact ? 298 : 437;
-    const fLineX1 = compact ? 18 : 40, fLineX2 = compact ? 50 : 88;
     const upperLevels = [{ m: 0.5, y: 50 }, { m: -0.5, y: 50 + subSpacing }];
     const lowerLevels = [{ m: 0.5, y: 180 }, { m: -0.5, y: 180 + subSpacing }];
     const H = 180 + subSpacing + 20;
@@ -288,17 +298,10 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
     // F-labels and F-levels for upper F'=1/2
-    const upColor = '#a78bfa';
-    const lowColor = '#7aa2ff';
+    const upColor = '#6d28d9';
+    const lowColor = '#1d4ed8';
     function drawFGroup(Fval, centerY, levels, color, fLabel) {
       const g = document.createElementNS(NS, 'g');
-      const fLine = document.createElementNS(NS, 'line');
-      fLine.setAttribute('x1', fLineX1); fLine.setAttribute('x2', fLineX2);
-      fLine.setAttribute('y1', centerY); fLine.setAttribute('y2', centerY);
-      fLine.setAttribute('stroke', color);
-      fLine.setAttribute('stroke-width', '2.5');
-      fLine.setAttribute('stroke-linecap', 'round');
-      g.appendChild(fLine);
       const fLab = document.createElementNS(NS, 'text');
       fLab.setAttribute('x', labelX);
       fLab.setAttribute('y', centerY + 4);
@@ -311,7 +314,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       g.appendChild(fLab);
       levels.forEach(lv => {
         const conn = document.createElementNS(NS, 'line');
-        conn.setAttribute('x1', fLineX2); conn.setAttribute('x2', lineX1);
+        conn.setAttribute('x1', labelX + 4); conn.setAttribute('x2', lineX1);
         conn.setAttribute('y1', centerY); conn.setAttribute('y2', lv.y);
         conn.setAttribute('stroke', color);
         conn.setAttribute('stroke-width', '0.6');
@@ -442,10 +445,12 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       text.setAttribute('font-size', '9');
       text.setAttribute('font-weight', '600');
       text.setAttribute('font-family', 'Times New Roman, SimSun, Songti SC, serif');
-      text.setAttribute('style', 'paint-order: stroke; stroke: rgba(10,14,22,0.92); stroke-width: 2px; stroke-linejoin: round;');
+      text.setAttribute('style', 'paint-order: stroke; stroke: rgba(255,255,255,0.96); stroke-width: 3px; stroke-linejoin: round;');
       text.setAttribute('transform', `translate(${x},${midY}) rotate(-90)`);
       text.setAttribute('x', 0);
       text.setAttribute('y', 3);
+      text.setAttribute('class', 'hf-trans-cg');
+      text.setAttribute('data-key', key);
       text.setAttribute('text-anchor', 'middle');
       text.textContent = textStr;
       arrowG.appendChild(text);
@@ -455,7 +460,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
     // Selection highlight / dimming
     const selKey = state.selectedChannel ? channelKey(state.selectedChannel) : null;
-    arrowG.querySelectorAll('.hf-trans-arrow').forEach(el => {
+    arrowG.querySelectorAll('.hf-trans-arrow, .hf-trans-cg').forEach(el => {
       const k = el.getAttribute('data-key');
       if (selKey) {
         el.classList.toggle('selected', k === selKey);
@@ -468,7 +473,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     svg.appendChild(arrowG);
     svg.setAttribute('role','group');
     svg.setAttribute('aria-label', `${state.transition.lower} → ${state.transition.upper} ${polInfo.label} 偏振分量图，${view.actionLabel}`);
-    svg.querySelectorAll('text').forEach(text=>text.setAttribute('font-size',Math.max(13,Number(text.getAttribute('font-size'))||13)));
+    svg.querySelectorAll('text').forEach(text=>text.setAttribute('font-size',Math.max(compact ? 11.5 : 13,Number(text.getAttribute('font-size'))||11.5)));
     elTL.innerHTML = '';
     elTL.appendChild(svg);
   }
@@ -498,9 +503,9 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
     const q = state.pol === 'pi' ? 0 : state.pol === 'sigmap' ? 1 : -1;
     const polInfo = {
-      pi: { label: 'π', color: state.transition.color, rule: 'ΔmF = 0' },
-      sigmap: { label: 'σ⁺', color: state.transition.color, rule: 'ΔmF = +1' },
-      sigmam: { label: 'σ⁻', color: state.transition.color, rule: 'ΔmF = −1' }
+      pi: { label: 'π', color: transitionInk(state.transition), rule: 'ΔmF = 0' },
+      sigmap: { label: 'σ⁺', color: transitionInk(state.transition), rule: 'ΔmF = +1' },
+      sigmam: { label: 'σ⁻', color: transitionInk(state.transition), rule: 'ΔmF = −1' }
     }[state.pol];
 
     // Polarization controls and rule are synchronized at the recalc boundary.
@@ -539,7 +544,6 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     const subSpacing = 20;
     const manifoldGap = 26;
     const labelX = compact ? 58 : 108, lineX1 = compact ? 68 : 124, lineX2 = compact ? 292 : 430, mLabelX = compact ? 298 : 437;
-    const fLineX1 = compact ? 18 : 40, fLineX2 = compact ? 50 : 88;
 
     function sublevels(Fval, startY) {
       const n = Math.round(2 * Fval + 1);
@@ -588,13 +592,6 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     function drawGroup(item, fLabel, color) {
       const g = document.createElementNS(NS, 'g');
       const centerY = item.centerY;
-      const fLine = document.createElementNS(NS, 'line');
-      fLine.setAttribute('x1', fLineX1); fLine.setAttribute('x2', fLineX2);
-      fLine.setAttribute('y1', centerY); fLine.setAttribute('y2', centerY);
-      fLine.setAttribute('stroke', color);
-      fLine.setAttribute('stroke-width', '2.5');
-      fLine.setAttribute('stroke-linecap', 'round');
-      g.appendChild(fLine);
 
       const fLab = document.createElementNS(NS, 'text');
       fLab.setAttribute('x', labelX);
@@ -609,7 +606,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
       item.levels.forEach(lv => {
         const conn = document.createElementNS(NS, 'line');
-        conn.setAttribute('x1', fLineX2); conn.setAttribute('x2', lineX1);
+        conn.setAttribute('x1', labelX + 4); conn.setAttribute('x2', lineX1);
         conn.setAttribute('y1', centerY); conn.setAttribute('y2', lv.y);
         conn.setAttribute('stroke', color);
         conn.setAttribute('stroke-width', '0.6');
@@ -637,8 +634,8 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       return g;
     }
 
-    const upColor = '#a78bfa';
-    const lowColor = '#7aa2ff';
+    const upColor = '#6d28d9';
+    const lowColor = '#1d4ed8';
     upperLayout2.items.forEach(it => svg.appendChild(drawGroup(it, `F′=${fStr(it.F)}`, upColor)));
     lowerLayout2.items.forEach(it => svg.appendChild(drawGroup(it, `F=${fStr(it.F)}`, lowColor)));
 
@@ -734,10 +731,12 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       text.setAttribute('font-size', '9');
       text.setAttribute('font-weight', '600');
       text.setAttribute('font-family', 'Times New Roman, SimSun, Songti SC, serif');
-      text.setAttribute('style', 'paint-order: stroke; stroke: rgba(10,14,22,0.92); stroke-width: 2px; stroke-linejoin: round;');
+      text.setAttribute('style', 'paint-order: stroke; stroke: rgba(255,255,255,0.96); stroke-width: 3px; stroke-linejoin: round;');
       text.setAttribute('transform', `translate(${x},${midY}) rotate(-90)`);
       text.setAttribute('x', 0);
       text.setAttribute('y', 3);
+      text.setAttribute('class', 'hf-trans-cg');
+      text.setAttribute('data-key', key);
       text.setAttribute('text-anchor', 'middle');
       text.textContent = textStr;
       arrowG.appendChild(text);
@@ -747,7 +746,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
     // Apply selection highlight / dimming
     const selKey = state.selectedChannel ? channelKey(state.selectedChannel) : null;
-    arrowG.querySelectorAll('.hf-trans-arrow').forEach(el => {
+    arrowG.querySelectorAll('.hf-trans-arrow, .hf-trans-cg').forEach(el => {
       const k = el.getAttribute('data-key');
       if (selKey) {
         el.classList.toggle('selected', k === selKey);
@@ -760,7 +759,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     svg.appendChild(arrowG);
     svg.setAttribute('role','group');
     svg.setAttribute('aria-label', `${state.transition.lower} → ${state.transition.upper} ${polInfo.label} 偏振分量图，${view.actionLabel}`);
-    svg.querySelectorAll('text').forEach(text=>text.setAttribute('font-size',Math.max(13,Number(text.getAttribute('font-size'))||13)));
+    svg.querySelectorAll('text').forEach(text=>text.setAttribute('font-size',Math.max(compact ? 11.5 : 13,Number(text.getAttribute('font-size'))||11.5)));
     elTL.innerHTML = '';
     elTL.appendChild(svg);
   }

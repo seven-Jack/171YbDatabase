@@ -19,11 +19,11 @@ test('the complete SVG shows one shared Rydberg level alongside the low-lying le
   await expect(page.locator('#levelDiagram .diagram-decay-detail')).toHaveCount(0);
 });
 
-test('hovering an upper level opens compact source-marked branching including the weak singlet',async({page})=>{
+test('focusing an upper level opens compact source-marked branching including the weak singlet',async({page})=>{
   await state(page,'³S₁').scrollIntoViewIfNeeded();
   await settleScroll(page);
   if (page.viewportSize().width<500) await state(page,'³S₁').locator('text').first().tap();
-  else await state(page,'³S₁').hover();
+  else await state(page,'³S₁').focus();
   const card=panel(page).locator('.diagram-decay-detail');
   await expect(card).toBeVisible();
   await expect(card.locator('.diagram-decay-row')).toHaveCount(4);

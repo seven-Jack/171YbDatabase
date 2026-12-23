@@ -142,7 +142,7 @@ for (const [id, expectedTitle, rows] of [['T2', '³P₁', 10], ['T3', '³P₀', 
 }
 
 test('published original retains its three-column layout and categorical line colours', async ({ page }) => {
-  await expect(page.locator('#levelDiagram')).toHaveAttribute('viewBox', '0 0 1000 760');
+  await expect(page.locator('#levelDiagram')).toHaveAttribute('viewBox', '-8 0 820 760');
   await expect(page.locator('#levelDiagram')).toContainText('¹P 系列');
   await expect(page.locator('#levelDiagram')).toContainText('³P 系列');
   const colours = { T1:'#34d399', T2:'#facc15', T3:'#f87171', T4:'#f87171', T5:'#34d399', T6:'#34d399', T7:'#34d399', 'NS-65-F32':'#a78bfa' };
@@ -177,11 +177,13 @@ test('direct diagram navigation updates the workbench without restyling the orig
   }));
   expect(canvasBefore.image).toBe('none');
   expect(canvasBefore.colour).toBe('rgb(246, 248, 250)');
-  const before = await snapshot();
   await selectTransition(page, 'NS-65-F32');
   await expect(page.getByTestId('current-context').locator('strong')).toContainText('NS-65-F32 ·');
+  // Selection intentionally thickens its own line; navigating and hovering the
+  // workspace heading must not restyle the diagram any further.
+  const selected = await snapshot();
   await page.locator('#polarizationDiagram').hover();
-  await expect.poll(snapshot).toEqual(before);
+  await expect.poll(snapshot).toEqual(selected);
   await expect.poll(() => diagram.evaluate(element => ({
     image: getComputedStyle(element).backgroundImage,
     colour: getComputedStyle(element).backgroundColor,

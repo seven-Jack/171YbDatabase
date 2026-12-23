@@ -298,6 +298,27 @@
 #levelDiagram .core-level-group[data-level-type="rydberg"] .core-level-label { fill: var(--atlas-violet); }
 #levelDiagram .core-level-config { fill: var(--atlas-ink-soft); }
 
+/* Presentation-only type and stroke scale. The audited renderer still owns
+   every coordinate and datum; these rules raise the on-screen legibility of
+   the published drawing without editing its protected source. */
+#levelDiagram .diagram-column-title { font-size: 17px; }
+#levelDiagram .diagram-column-parity { font-size: 11px; }
+#levelDiagram .diagram-axis-label { font-size: 11.5px; }
+#levelDiagram .diagram-axis > .diagram-axis-label:last-of-type { transform: translateY(-22px); }
+#levelDiagram .core-level-label { font-size: 19px; }
+#levelDiagram .core-level-group[data-term="³P₀"] .core-level-label,
+#levelDiagram .core-level-group[data-term="³P₁"] .core-level-label,
+#levelDiagram .core-level-group[data-term="³P₂"] .core-level-label,
+#levelDiagram #rydbergDiagramSelection .core-level-label { font-size: 16px; }
+#levelDiagram .core-level-config { font-size: 11.5px; }
+#levelDiagram .core-level-stroke { stroke-width: 4.4px; }
+#levelDiagram .core-level-glow { stroke-width: 9px; }
+#levelDiagram .wavelength-label { font-size: 16px; }
+/* Stagger the tightly spaced triplet labels clear of the neighbouring bars. */
+#levelDiagram .core-level-group[data-term="³P₂"] .core-level-label,
+#levelDiagram .core-level-group[data-term="³P₁"] .core-level-label { transform: translateY(-8px); }
+#levelDiagram .core-level-group[data-term="³P₀"] .core-level-label { transform: translateY(14px); }
+
 /* Transitions keep their hue semantics; darker tones carry 3:1 non-text and
    4.5:1 label contrast on white. Dashes and stroke widths still separate
    forbidden and multipole classes without relying on colour alone. */
@@ -311,16 +332,25 @@
 #levelDiagram .transition-line[data-strength="forbidden"] text { fill: var(--atlas-red); }
 #levelDiagram .transition-line[data-strength="ungraded"] :is(.trans-main-line, .trans-arrow) { stroke: var(--atlas-violet); }
 #levelDiagram .transition-line[data-strength="ungraded"] text { fill: var(--atlas-violet); }
+#levelDiagram .transition-line[data-strength="strong"] .trans-main-line { stroke-width: 3.4px; }
+#levelDiagram .transition-line[data-strength="weak"] .trans-main-line { stroke-width: 2.9px; }
+#levelDiagram .transition-line[data-strength="forbidden"] .trans-main-line { stroke-width: 1.8px; }
+#levelDiagram .transition-line[data-strength="ungraded"] .trans-main-line { stroke-width: 2.9px; }
+#levelDiagram .trans-arrow { stroke-width: 1.9px; }
 #levelDiagram .transition-line:not(.selected-trans) .trans-main-line { opacity: .88; }
 #levelDiagram .transition-line:hover .trans-main-line { opacity: 1; }
 #levelDiagram .transition-line.selected-trans .trans-main-line {
   opacity: 1;
+  stroke-width: 4.6;
   filter: drop-shadow(0 0 2px rgba(29, 78, 216, .45));
 }
+/* Keep the selected transition visibly thicker than a 3.4px base line, and
+   let hover still add weight on top of that state. */
+#levelDiagram .transition-line.selected-trans:hover .trans-main-line { stroke-width: 5.4; }
 #levelDiagram .wavelength-label { paint-order: stroke; stroke: rgba(255, 255, 255, .96); stroke-width: 4px; stroke-linejoin: round; }
 #levelDiagram .core-level-group:hover,
 #levelDiagram .core-level-group.selected { filter: drop-shadow(0 0 3px rgba(29, 78, 216, .35)); }
-#levelDiagram .core-level-group.selected .core-level-stroke { stroke-width: 4px; }
+#levelDiagram .core-level-group.selected .core-level-stroke { stroke-width: 5.6px; }
 #levelDiagram :is(.core-level-group, .transition-line)[role="button"]:focus-visible,
 #levelDiagram .core-level-group:focus-visible {
   outline: none;

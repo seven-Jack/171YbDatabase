@@ -12,6 +12,7 @@ import { initResultExportControls } from './ui/result-export-controls.js';
 import { decorateTransition } from './ui/spectral-color.js';
 import { createTooltips } from './ui/tooltips.js';
 import { initEnergyDiagram } from './ui/energy-diagram.js';
+import { initAtlasDiagramPresentation } from './ui/atlas-diagram-presentation.js';
 import { initAtlasViewport } from './ui/atlas-viewport.js';
 import { initDecayHoverDetails } from './ui/decay-details.js';
 import { initHyperfineCalculator } from './ui/hyperfine-diagram.js';
@@ -51,6 +52,7 @@ export function start() {
     RYDBERG_TRANSITIONS:buildRydbergTransitions(RYDBERG_QC_TRANSITIONS)};
   const tooltips=createTooltips();
   const drawRydbergSelection=initEnergyDiagram({...data,CORE_TRANSITIONS:catalog.CORE_TRANSITIONS},tooltips);
+  initAtlasDiagramPresentation();
   initDecayHoverDetails();
   const result=document.getElementById('rabiResult');
   const enterRabiResult=createChannelNavigation({destination:result});
