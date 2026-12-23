@@ -75,6 +75,183 @@ test('hovering a transition line shows no floating card and keeps its accessible
   await expect(page.locator('#tooltip')).not.toHaveClass(/show/);
 });
 
+test('both merged diagrams expand with the page instead of scrolling inside', async ({ page }) => {
+  await pick(page, 'T2');
+  const layout = await page.evaluate(() => {
+    const metric = selector => {
+      const el = document.querySelector(selector);
+      const style = getComputedStyle(el);
+      return {
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+        overflowX: style.overflowX,
+        overflowY: style.overflowY,
+      };
+    };
+    const box = selector => {
+      const rect = document.querySelector(selector).getBoundingClientRect();
+      return {left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height};
+    };
+    const viewport = document.querySelector('#atlasViewport').getBoundingClientRect();
+    const mfWrap = document.querySelector('#atlasMfDiagram').getBoundingClientRect();
+    const chrome = selector => {
+      const style = getComputedStyle(document.querySelector(selector));
+      return {
+        background: style.backgroundColor,
+        borderTop: style.borderTopWidth,
+        borderLeft: style.borderLeftWidth,
+        padding: style.padding,
+        radius: style.borderTopLeftRadius,
+      };
+    };
+    const escaped = (root, area) => [...root.querySelectorAll('text')]
+      .map(node => ({text: node.textContent.trim(), rect: node.getBoundingClientRect()}))
+      .filter(({rect}) => rect.right > area.right + 1 || rect.left < area.left - 1 || rect.bottom > area.bottom + 1 || rect.top < area.top - 1)
+      .map(({text}) => text);
+    return {
+      rail: metric('.atlas-merged-rail'),
+      viewport: metric('#atlasViewport'),
+      mfWrap: metric('#atlasMfDiagram'),
+      mainSvg: box('#levelDiagram'),
+      mfSvg: box('#atlasMfDiagram svg'),
+      mfPanel: box('#atlasMfPanel'),
+      legend: box('#secLevel .original-legend'),
+      mainOutside: escaped(document.querySelector('#levelDiagram'), viewport),
+      mfOutside: escaped(document.querySelector('#atlasMfDiagram'), mfWrap),
+      parityLabels: [...document.querySelectorAll('#levelDiagram .diagram-column-parity')].map(node => node.textContent.trim()),
+      container: box('.atlas-merged-layout'),
+      containerStyle: chrome('.atlas-merged-layout'),
+      mfChrome: chrome('.atlas-mf-panel'),
+      selectionChrome: chrome('.atlas-selection-panel'),
+      sources: box('#atlasSourceIndex'),
+      page: {
+        scrollWidth: document.documentElement.scrollWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        innerWidth,
+        innerHeight,
+      },
+    };
+  });
+
+  for (const region of [layout.rail, layout.viewport, layout.mfWrap]) {
+    expect(region.overflowX).toBe('visible');
+    expect(region.overflowY).toBe('visible');
+    expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth + 1);
+    expect(region.scrollHeight).toBeLessThanOrEqual(region.clientHeight + 1);
+  }
+  // The main SVG keeps its 1000×760 viewBox ratio instead of a fixed pixel height.
+  expect(Math.abs(layout.mainSvg.width / layout.mainSvg.height - 1000 / 760)).toBeLessThan(0.02);
+  expect(layout.mainOutside).toEqual([]);
+  expect(layout.mfOutside).toEqual([]);
+  expect(layout.parityLabels.length).toBeGreaterThan(0);
+  expect(layout.parityLabels.join(' ')).toContain('宇称');
+  expect(layout.legend.height).toBeGreaterThan(0);
+  expect(layout.legend.right).toBeLessThanOrEqual(layout.page.innerWidth + 1);
+  expect(layout.mfSvg.left).toBeGreaterThanOrEqual(layout.mfPanel.left);
+  expect(layout.mfSvg.right).toBeLessThanOrEqual(layout.mfPanel.right);
+  // Only the page itself scrolls.
+  expect(layout.page.scrollWidth).toBeLessThanOrEqual(layout.page.innerWidth + 1);
+  expect(layout.page.scrollHeight).toBeGreaterThan(layout.page.innerHeight);
+
+  // The three blocks share one framed container instead of three separate cards.
+  expect(layout.containerStyle.borderTop).toBe('1px');
+  expect(layout.containerStyle.radius).not.toBe('0px');
+  expect(parseFloat(layout.containerStyle.padding)).toBe(16);
+  expect(layout.mfChrome.background).toBe('rgba(0, 0, 0, 0)');
+  expect(layout.selectionChrome.background).toBe('rgba(0, 0, 0, 0)');
+  expect(layout.mfChrome.borderLeft).toBe('0px');
+  expect(layout.selectionChrome.borderTop).toBe('0px');
+  expect(layout.mfChrome.padding.startsWith('0px')).toBe(true);
+  // The source index closes the shared frame and spans both columns.
+  expect(layout.sources.width).toBeGreaterThan(layout.mainSvg.width);
+  expect(Math.abs(layout.sources.width - (layout.container.width - 22))).toBeLessThanOrEqual(2);
+  expect(layout.sources.bottom).toBeLessThanOrEqual(layout.container.bottom + 1);
+});
+
+test('selected data is a compact key/value table with per-level and per-field rows', async ({ page }) => {
+  const panel = page.locator('#atlasSelectionDetails');
+  await pick(page, 'T2');
+  const fields = panel.locator('table.atlas-field-table tbody tr');
+  const levels = panel.locator('table.atlas-level-table tbody tr');
+  await expect(fields).toHaveCount(9);
+  await expect(levels).toHaveCount(2);
+  for (const row of [await levels.nth(0), await levels.nth(1), await fields.nth(0), await fields.nth(8)]) {
+    await expect(row.locator('th[scope="row"]')).toHaveCount(1);
+    await expect(row.locator('td')).toHaveCount(1);
+  }
+  await expect(levels.nth(0)).toContainText('初态');
+  await expect(levels.nth(0)).toContainText('¹S₀');
+  await expect(levels.nth(1)).toContainText('末态');
+  await expect(levels.nth(1)).toContainText('17992.06126 cm⁻¹');
+  const wavelength = fields.filter({hasText: '真空重心波长'});
+  await expect(wavelength).toContainText('555.80069 nm');
+  await expect(wavelength).toContainText('±');
+  await expect(wavelength.locator('.diagram-source-marks a')).toHaveAttribute('href', '#diagram-source-ref-01');
+  await expect(wavelength.locator('.diagram-source-marks a')).toHaveText('[1]');
+  await expect(panel).toContainText('矩阵元约定');
+  await expect(panel).not.toContainText('默认选当前 F 对与偏振内最强允许通道');
+  await expect(page.locator('#atlasSourceIndex')).toBeVisible();
+  await expect(page.locator('#atlasSourceIndex')).toContainText('[1]');
+  await expect(page.locator('#atlasSourceIndex')).toContainText('Kroeze');
+
+  await pick(page, 'T3', ' ');
+  await expect(panel).toContainText('578.41958 nm');
+  const oscillator = fields.filter({hasText: '振子强度'});
+  await expect(oscillator).toHaveAttribute('data-missing', 'true');
+  await expect(oscillator).toContainText('未提供');
+  await expect(oscillator.locator('td')).toHaveCount(1);
+  await expect(panel.locator('table.atlas-kv-table')).toHaveCount(2);
+  const dipole = fields.filter({hasText: '约化矩阵元'});
+  await expect(dipole.locator('.diagram-source-marks a')).toHaveAttribute('href', '#diagram-source-internal-t3-20260908');
+  await expect(dipole.locator('.diagram-source-marks a')).toHaveText('[34]');
+  await expect(page.locator('#atlasSourceIndex')).toContainText('[34]');
+});
+
+test('source superscripts open the bibliography and follow the selected transition', async ({ page }) => {
+  await pick(page, 'T2');
+  const wavelength = page.locator('#atlasSelectionDetails tr[data-field="wavelength_vac_nm"]');
+  const mark = wavelength.locator('.diagram-source-marks a');
+  await expect(mark).toHaveText('[1]');
+  await mark.click();
+  await expect(page.locator('.docs-page[data-page="reference"]')).toBeVisible();
+  await expect(page.locator('#bibliographyDisclosure')).toHaveAttribute('open', '');
+  const target = page.locator('#diagram-source-ref-01');
+  await expect(target).toBeVisible();
+  await expect(target).toContainText('Kroeze');
+
+  await page.evaluate(() => { location.hash = '#secLevel'; });
+  await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
+  await pick(page, 'T3', ' ');
+  await expect(wavelength).toContainText('578.41958 nm');
+  await expect(wavelength.locator('.diagram-source-marks a')).toHaveText('[1]');
+  const dipole = page.locator('#atlasSelectionDetails tr[data-field="d_num"]');
+  await expect(dipole.locator('.diagram-source-marks a')).toHaveText('[34]');
+  await expect(dipole.locator('.diagram-source-marks a')).toHaveAttribute('href', '#diagram-source-internal-t3-20260908');
+  await expect(page.locator('#atlasSourceIndex')).toContainText('[34]');
+});
+
+test('the merged view drops the F-pair row but keeps its mF interactions and the tool selector', async ({ page }) => {
+  await pick(page, 'T2');
+  await expect(page.locator('#atlasMfFLower')).toHaveCount(0);
+  await expect(page.locator('#atlasMfFUpper')).toHaveCount(0);
+  await expect(page.locator('#atlasMfPanel .hf-filter-field')).toHaveCount(0);
+  await expect(page.locator('#atlasMfDiagram [role="button"][data-channel-key]')).not.toHaveCount(0);
+  await page.locator('#atlasMfPolSeg [data-pol="sigmap"]').click();
+  await expect(page.locator('#atlasMfRule')).toContainText('+1');
+  await expect(page.locator('#atlasMfDiagram svg')).toBeVisible();
+  // T2 still draws both upper hyperfine branches without the F-pair row.
+  await expect(page.locator('#atlasMfDiagram')).toContainText('F′=3/2');
+  await expect(page.locator('#atlasMfDiagram')).toContainText('F′=1/2');
+  await expect(page.locator('#rydbergFp')).toHaveCount(1);
+
+  await page.evaluate(() => { location.hash = '#polarizationDiagram'; });
+  await expect(page.locator('.docs-page[data-page="tools"]')).toBeVisible();
+  await expect(page.locator('#hfDiagFLower')).toBeVisible();
+  await expect(page.locator('#hfDiagFUpper')).toBeVisible();
+});
+
 test('desktop keeps the main diagram left and the mF/data rail right', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'Checks the wide desktop two-column layout.');
   await pick(page, 'T2');

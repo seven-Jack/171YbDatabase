@@ -176,25 +176,59 @@
 }
 
 /* ===== Merged atlas view: main diagram | selected mF diagram | selected data ===== */
+/* One shared frame; the two diagrams and the data panel are sections inside it. */
 .atlas-merged-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   align-items: start;
+  padding: 16px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
 }
 .atlas-merged-main,
 .atlas-merged-rail {
   min-width: 0;
 }
+.atlas-merged-main {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+/* Strip the standalone card chrome from the sections inside the shared frame. */
+.atlas-merged-layout .hf-calc-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* Use the shared frame's width for the plot surface; the opt-in zoom mode
+   below keeps its own fixed-width, pannable canvas. */
+#secLevel .atlas-merged-main .original-diagram-wrap {
+  padding: 8px;
+}
+#secLevel .atlas-merged-main #atlasViewport {
+  padding: 6px;
+}
+/* Both merged diagrams keep their intrinsic ratio and let the page scroll. */
+.atlas-merged-main #atlasViewport:not([data-zoomed]) > svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 1000 / 760;
+}
 .atlas-merged-rail {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
-.atlas-mf-panel,
+.atlas-merged-layout .atlas-mf-panel {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
 .atlas-selection-panel {
   min-width: 0;
-  padding: 16px;
 }
 .atlas-mf-panel .workspace-panel-head,
 .atlas-selection-panel .workspace-panel-head {
@@ -218,6 +252,10 @@
 }
 .atlas-mf-panel .trans-lines-wrap:has(svg) {
   margin-top: 0;
+}
+/* Draw every channel label in flow; never clip or scroll inside the panel. */
+.atlas-mf-panel .trans-lines-wrap {
+  overflow: visible;
 }
 .atlas-mf-panel .channel-color-key {
   margin-top: 8px;
@@ -278,62 +316,125 @@
   font: 400 12px/1.65 var(--font-ui);
   overflow-wrap: anywhere;
 }
-.atlas-level-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: 8px;
-  margin: 12px 0;
+/* Compact two-column field/value rows: one property per row, no prose blocks. */
+.atlas-kv-table {
+  width: 100%;
+  margin: 10px 0 0;
+  border-collapse: collapse;
+  table-layout: fixed;
 }
-.atlas-level {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface-muted);
-}
-.atlas-level-caption {
-  color: var(--text-2);
-  font: 500 10px/1.5 var(--font-ui);
-}
-.atlas-level strong {
-  color: var(--text-0);
-  font: 600 18px/1.3 var(--font-ui);
-}
-.atlas-level-config {
-  color: var(--text-2);
-  font: 400 11px/1.6 var(--font-ui);
+.atlas-kv-table th,
+.atlas-kv-table td {
+  padding: 6px 0;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+  white-space: normal;
   overflow-wrap: anywhere;
 }
-.atlas-level-arrow {
-  align-self: center;
+.atlas-kv-table th {
+  width: 42%;
+  padding-right: 10px;
+  color: var(--text-2);
+  font: 500 11px/1.5 var(--font-ui);
+}
+.atlas-kv-table td {
+  color: var(--text-1);
+  font: 400 12px/1.5 var(--font-ui);
+}
+.atlas-kv-caption {
+  display: block;
+  color: var(--text-3);
+  font: 500 10px/1.5 var(--font-ui);
+}
+.atlas-kv-role {
+  display: block;
+  color: var(--text-3);
+  font: 400 10px/1.5 var(--font-ui);
+}
+.atlas-kv-value {
+  display: block;
+  color: var(--text-0);
+  font-variant-numeric: tabular-nums;
+}
+.atlas-kv-value[data-missing="true"] {
+  color: var(--text-2);
+}
+.atlas-kv-meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-3);
+  font: 400 10.5px/1.5 var(--font-ui);
+}
+/* Field values keep value, uncertainty and citation on one compact line. */
+.atlas-field-table .atlas-kv-value,
+.atlas-field-table .atlas-kv-meta {
+  display: inline;
+  margin: 0;
+}
+.atlas-kv-source {
+  white-space: nowrap;
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+.atlas-kv-source[data-no-link] {
   color: var(--text-3);
 }
-.atlas-level-missing {
-  color: var(--text-2);
-  font: 400 11px/1.6 var(--font-ui);
+.atlas-kv-value .diagram-source-marks {
+  margin-left: 4px;
+  font-size: 10px;
 }
-.atlas-selection-panel .atlas-source-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
+.atlas-kv-value .diagram-source-marks a {
+  color: var(--accent);
+  padding: 2px 1px;
 }
-.atlas-selection-panel .source-field {
-  padding: 9px 0;
+/* Compact source index at the bottom of the shared frame. */
+.atlas-merged-sources {
+  grid-column: 1 / -1;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font: 400 11px/1.7 var(--font-ui);
 }
-.atlas-selection-panel .source-field-value {
-  font-size: 18px;
+.atlas-merged-sources[hidden] {
+  display: none;
 }
-.atlas-selection-panel .source-meta,
-.atlas-selection-panel .source-audit {
-  font-size: 11px;
-  line-height: 1.6;
+.atlas-source-index-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
-.atlas-source-extra {
-  margin-top: 8px;
+.atlas-source-index-title {
+  color: var(--text-1);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.atlas-source-index-more {
+  white-space: nowrap;
+  color: var(--accent);
+}
+.atlas-source-index-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.atlas-source-index-list li {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.atlas-source-index-list a {
+  white-space: nowrap;
+  color: var(--accent);
+}
+.atlas-source-index-list small {
+  color: var(--text-3);
 }
 .atlas-selection-link {
   margin: 10px 0 0;
@@ -346,21 +447,24 @@
 }
 @media (min-width: 1400px) {
   .atlas-merged-layout {
-    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-columns: minmax(0, 1fr) 368px;
+    column-gap: 20px;
+  }
+  .atlas-merged-main {
+    padding-bottom: 0;
+    border-bottom: 0;
   }
   .atlas-merged-rail {
-    position: sticky;
-    top: calc(var(--selection-context-height, 0px) + 12px);
-    max-height: calc(100vh - var(--selection-context-height, 0px) - 24px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding-right: 2px;
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
   }
 }
 @media (max-width: 480px) {
-  .atlas-selection-facts,
-  .atlas-selection-panel .atlas-source-grid {
+  .atlas-selection-facts {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .atlas-kv-table th {
+    width: 40%;
   }
 }
 .atlas-mf-panel .hf-trans-svg {
