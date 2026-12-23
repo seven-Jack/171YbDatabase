@@ -67,7 +67,10 @@ export function initSelectionContext({calculator,host=globalThis.document?.getEl
   const setOpen=open=>{panel.hidden=!open;trigger.setAttribute('aria-expanded',String(open));};
   const close=()=>{pinned=false;setOpen(false);};
   const focusIn=()=>{if(!ignoreFocus)setOpen(true);};
-  const focusOut=event=>{if(!host.contains(event.relatedTarget)&&!pinned)setOpen(false);};
+  const focusOut=event=>{
+    if(host.contains(event.relatedTarget))return;
+    if(event.relatedTarget||!pinned)close();
+  };
   const toggle=()=>{pinned=!pinned;setOpen(pinned);};
   const dismiss=event=>{if(!host.contains(event.target))close();};
   const escape=event=>{

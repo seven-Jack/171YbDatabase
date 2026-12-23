@@ -253,7 +253,8 @@ html[data-docs-page="levels"] {
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
 }
-#selectionContext:not([hidden]) + .atlas-merged-layout { margin-block-start: 30px; }
+#selectionContext { margin-block-end: 0.8rem; }
+#selectionContext:not([hidden]) ~ .atlas-merged-layout { margin-block-start: 30px; }
 .selection-context-caption, .selection-context-channel { color: var(--apple-label-2); }
 .selection-context-transition { color: var(--apple-label); }
 .selection-context-mode { color: var(--apple-label-2); background: var(--apple-fill); border-color: var(--apple-separator); }

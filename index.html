@@ -169,16 +169,6 @@
         <p class="diagram-click-guide">点选跃迁线，右侧同步显示 m<sub>F</sub> 分量图、现有数据与性质。</p>
       </div>
     </div>
-    <form id="rydbergSelection" class="rydberg-selection" aria-label="里德堡跃迁选择">
-      <strong>里德堡分支 · ³P₀ → nS</strong>
-      <div class="rydberg-quantum-numbers">
-        <label>主量子数 n <input id="rydbergN" type="number" min="29" max="100" step="1" value="65" aria-describedby="rydbergInputMessage" required></label>
-        <label>有效主量子数 ν <input id="rydbergNu" type="number" inputmode="decimal" step="any" list="rydbergNuChoices" aria-describedby="rydbergInputMessage" required></label>
-        <datalist id="rydbergNuChoices"></datalist>
-      </div>
-      <label>末态 F′ <select id="rydbergFp"><option value="0.5">1/2</option><option value="1.5" selected>3/2</option></select></label>
-      <span id="rydbergInputMessage" role="status"></span>
-    </form>
     <aside id="selectionContext" class="selection-context" aria-label="当前计算对象" hidden>
       <button type="button" class="selection-context-trigger" data-selection-trigger aria-expanded="false" aria-controls="selectionContextPanel">
         <span class="selection-context-caption">当前选择</span>
@@ -193,6 +183,16 @@
       </div>
       <span class="selection-context-announcement" data-selection-announcement role="status" aria-live="polite" aria-atomic="true"></span>
     </aside>
+    <form id="rydbergSelection" class="rydberg-selection" aria-label="里德堡跃迁选择">
+      <strong>里德堡分支 · ³P₀ → nS</strong>
+      <div class="rydberg-quantum-numbers">
+        <label>主量子数 n <input id="rydbergN" type="number" min="29" max="100" step="1" value="65" aria-describedby="rydbergInputMessage" required></label>
+        <label>有效主量子数 ν <input id="rydbergNu" type="number" inputmode="decimal" step="any" list="rydbergNuChoices" aria-describedby="rydbergInputMessage" required></label>
+        <datalist id="rydbergNuChoices"></datalist>
+      </div>
+      <label>末态 F′ <select id="rydbergFp"><option value="0.5">1/2</option><option value="1.5" selected>3/2</option></select></label>
+      <span id="rydbergInputMessage" role="status"></span>
+    </form>
     <div class="atlas-merged-layout">
     <div class="atlas-merged-grid">
     <div class="atlas-merged-main">

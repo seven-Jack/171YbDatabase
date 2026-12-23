@@ -34,14 +34,39 @@ test('the default and energy-level entry lead directly to the atlas controls', a
   }
 });
 
-test('the selection strip follows the branch form and sticks below the live header across the atlas', async ({ page, hasTouch }) => {
+test('the selection strip comes before the branch form and diagram in visual, DOM and keyboard order', async ({ page }) => {
+  const section = page.locator('#secLevel');
+  const strip = section.getByRole('complementary', { name: '当前计算对象' });
+  const form = section.getByRole('form', { name: '里德堡跃迁选择' });
+  const main = section.locator('.atlas-merged-main');
+  await expect(strip).toBeInViewport({ ratio: 1 });
+  await expect(form).toBeInViewport({ ratio: 1 });
+  const order = await strip.evaluate(el => [
+    el.nextElementSibling.id,
+    el.nextElementSibling.nextElementSibling.querySelector('svg').id,
+  ]);
+  expect(order).toEqual(['rydbergSelection', 'levelDiagram']);
+  const [stripBounds, formBounds, mainBounds] = await Promise.all([
+    strip.boundingBox(), form.boundingBox(), main.boundingBox(),
+  ]);
+  expect(stripBounds.y + stripBounds.height).toBeLessThanOrEqual(formBounds.y);
+  expect(formBounds.y + formBounds.height).toBeLessThan(mainBounds.y);
+
+  await section.focus();
+  await page.keyboard.press('Tab');
+  await expect(strip.getByRole('button')).toBeFocused();
+  await page.keyboard.press('Escape');
+  const diagramControl = main.locator('#atlasFilters > summary:visible, [data-fstrength="all"]:visible');
+  for (const control of [form.locator('#rydbergN'), form.locator('#rydbergNu'), form.locator('#rydbergFp'), diagramControl.first()]) {
+    await page.keyboard.press('Tab');
+    await expect(control).toBeFocused();
+  }
+});
+
+test('the selection strip sticks below the live header and leaves atlas deep links usable', async ({ page, hasTouch }) => {
   const strip = page.locator('#selectionContext');
   const trigger = strip.locator('[data-selection-trigger]');
-  const before = await page.evaluate(() => {
-    const { previousElementSibling, nextElementSibling } = document.getElementById('selectionContext');
-    return [previousElementSibling.id, nextElementSibling.querySelector('svg').id];
-  });
-  expect(before).toEqual(['rydbergSelection', 'levelDiagram']);
+  const panel = page.locator('#selectionContextPanel');
   await expect(strip).toHaveCount(1);
   await expect(trigger).toBeInViewport({ ratio: 1 });
   const header = page.locator('#docsTopbar:visible, .docs-breadcrumbs').first();
@@ -52,7 +77,7 @@ test('the selection strip follows the branch form and sticks below the live head
   expect((await strip.boundingBox()).y).toBeGreaterThan(await headerBottom());
   if (!hasTouch) {
     await trigger.hover();
-    await expect(page.locator('#selectionContextPanel')).toBeHidden();
+    await expect(panel).toBeHidden();
   }
 
   const expectStuck = async () => {
@@ -68,16 +93,36 @@ test('the selection strip follows the branch form and sticks below the live head
       return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
     })).toBe(true);
   };
-  for (const hash of ['#atlasMfPanel', '#atlasSelectionPanel', '#ryd65HyperfineData']) {
+  const branchInput = page.locator('#rydbergN');
+  await branchInput.evaluate(input => {
+    const strip = document.getElementById('selectionContext');
+    const stickyBottom = parseFloat(getComputedStyle(strip).top) + strip.offsetHeight;
+    const top = input.getBoundingClientRect().top - stickyBottom + input.offsetHeight / 2;
+    window.scrollBy({ top, behavior: 'instant' });
+  });
+  await expectStuck();
+  await trigger.press('Space');
+  await expect(panel).toBeVisible();
+  for (const link of await panel.getByRole('link').all()) {
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
+  await expect(branchInput).toBeFocused();
+  await expect(panel).toBeHidden();
+  await expectUncovered(branchInput);
+
+  for (const [target, control] of [
+    ['rydbergSelection', '#rydbergN'],
+    ['levelDiagram', '#levelDiagram'],
+    ['atlasMfPanel', '#atlasMfPolSeg [data-pol="sigmap"]'],
+    ['atlasSelectionPanel', '#atlasSelectionTitle'],
+    ['ryd65HyperfineData', '#ryd65HyperfineData > summary'],
+  ]) {
     await page.goto('about:blank');
-    await page.goto('./' + hash);
+    await page.goto('./#' + target);
     await ready(page);
-    await expectStuck();
-    const control = {
-      '#atlasMfPanel': '#atlasMfPolSeg [data-pol="sigmap"]',
-      '#atlasSelectionPanel': '#atlasSelectionTitle',
-      '#ryd65HyperfineData': '#ryd65HyperfineData > summary',
-    }[hash];
+    if (target !== 'rydbergSelection') await expectStuck();
     await expectUncovered(page.locator(control));
   }
 
@@ -85,7 +130,6 @@ test('the selection strip follows the branch form and sticks below the live head
   await expectStuck();
   if (hasTouch) await trigger.tap();
   else await trigger.click();
-  const panel = page.locator('#selectionContextPanel');
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('link', { name: /调整 mF 通道/ })).toBeInViewport();
   const bounds = await panel.boundingBox();
@@ -98,10 +142,22 @@ test('the selection strip follows the branch form and sticks below the live head
   await expectUncovered(summary);
   await summary.click();
   await expect(page.locator('#ryd65HyperfineData')).toHaveAttribute('open', '');
+
+  // Once the atlas boundary scrolls up, the strip moves out with its section.
+  await page.locator('#pageFooter').evaluate(el => {
+    el.style.minHeight = '100vh';
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+  });
+  const atlasBounds = await page.locator('#secLevel').boundingBox();
+  const stripBounds = await strip.boundingBox();
+  expect(stripBounds.y + stripBounds.height).toBeLessThanOrEqual(atlasBounds.y + atlasBounds.height + 1);
+  expect(stripBounds.y).toBeLessThan(await headerBottom());
 });
 
 test('two selected transitions refresh the mF diagram and the data panel in place', async ({ page }) => {
+  const strip = page.locator('#selectionContext');
   await pick(page, 'T2');
+  await expect(strip).toHaveAttribute('data-selection-transition', 'T2');
   await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
   await expect(page.locator('.docs-page[data-page="tools"]')).toBeHidden();
   await expect(page.locator('#atlasMfDiagram svg')).toBeVisible();
@@ -110,6 +166,7 @@ test('two selected transitions refresh the mF diagram and the data panel in plac
   expect(t2Details).toContain('³P₁');
 
   await pick(page, 'T3', ' ');
+  await expect(strip).toHaveAttribute('data-selection-transition', 'T3');
   await expect(page.locator('#atlasMfDiagram svg')).toBeVisible();
   const t3Details = await page.locator('#atlasSelectionDetails').innerText();
   expect(t3Details).not.toBe(t2Details);
@@ -129,11 +186,19 @@ test('two selected transitions refresh the mF diagram and the data panel in plac
   await expect(page.locator('#atlasSelectionDetails')).toContainText('当前通道');
   await expect(page.locator('#atlasSelectionDetails')).toContainText('mF=');
   await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
+  await expect(strip.locator('[data-selection-channel]')).toContainText('σ⁺');
+  await expect(strip).toHaveAttribute('data-selection-mode', 'explicit');
 
-  // The same selection remains available through the existing workspace deep link.
-  await page.evaluate(() => { location.hash = '#polarizationDiagram'; });
-  await expect(page.locator('.docs-page[data-page="tools"]')).toBeVisible();
-  await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', 'T3');
+  for (const [hash, module] of [['#polarizationDiagram', 'tools'], ['#wikiLifetime', 'wiki'], ['#secData', 'properties']]) {
+    await page.evaluate(hash => { location.hash = hash; }, hash);
+    await expect(page.locator(`.docs-page[data-page="${module}"]`)).toBeVisible();
+    await expect(strip).toBeHidden();
+    await page.goBack();
+    await expect(strip).toBeVisible();
+  }
+  await expect(strip).toHaveAttribute('data-selection-transition', 'T3');
+  await expect(strip).toHaveAttribute('data-selection-mode', 'explicit');
+  await expect(strip.locator('[data-selection-channel]')).toContainText('σ⁺');
 });
 
 test('hovering a transition line shows no floating card and keeps its accessible name', async ({ page }) => {
