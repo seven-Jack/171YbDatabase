@@ -1,0 +1,53 @@
+name: Refresh preview site
+
+# Only this development branch may ask the preview repository to rebuild.
+# The production site is published separately from main by pages.yml.
+on:
+  push:
+    branches: [codex/docs-sidebar-layout]
+
+# The job needs no GITHUB_TOKEN permissions; it authenticates to the preview
+# repository with the PREVIEW_DISPATCH_TOKEN secret only.
+permissions: {}
+
+concurrency:
+  group: preview-refresh-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: github.repository == 'seven-Jack/171YbDatabase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch preview refresh for this branch
+        env:
+          PREVIEW_DISPATCH_TOKEN: ${{ secrets.PREVIEW_DISPATCH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PREVIEW_DISPATCH_TOKEN:-}" ]; then
+            echo "::error::PREVIEW_DISPATCH_TOKEN is not configured; preview not synced."
+            {
+              echo "## Preview not synced"
+              echo
+              echo "PREVIEW_DISPATCH_TOKEN is not configured in seven-Jack/171YbDatabase."
+              echo "No workflow_dispatch request was sent for ${GITHUB_SHA}."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          # Fixed target and fixed branch input. Never send a commit SHA, so a
+          # rerun cannot ask the preview to rebuild an older revision; the
+          # preview workflow's own timestamp guard also refuses rollbacks.
+          curl --fail-with-body --silent --show-error --max-time 30 \
+            --request POST \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${PREVIEW_DISPATCH_TOKEN}" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --data '{"ref":"main","inputs":{"source_ref":"codex/docs-sidebar-layout"}}' \
+            "https://api.github.com/repos/seven-Jack/171YbDatabase-preview/actions/workflows/refresh.yml/dispatches"
+          {
+            echo "## Preview refresh requested"
+            echo
+            echo "Sent workflow_dispatch for seven-Jack/171YbDatabase-preview refresh.yml"
+            echo "(ref main, source_ref codex/docs-sidebar-layout) from ${GITHUB_SHA}."
+          } >> "$GITHUB_STEP_SUMMARY"
