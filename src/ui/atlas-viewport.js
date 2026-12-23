@@ -35,9 +35,12 @@ export function initAtlasViewport(svg, dismissDetails) {
   zoom.addEventListener('click', () => setZoom(!viewport.hasAttribute('data-zoomed')));
   viewport.addEventListener('scroll', dismissDetails, {passive:true});
   filters.addEventListener('click', event => {
-    if (!event.target.closest('button')) return;
-    const active = filters.querySelectorAll('.active:not([data-fcat="all"], [data-fstrength="all"])');
-    filterState.textContent = Array.from(active, button => button.textContent).join(' · ');
+    const button = event.target.closest('[data-fstrength]');
+    if (!button) return;
+    for (const filter of filters.querySelectorAll('[data-fstrength]')) {
+      filter.setAttribute('aria-pressed', String(filter === button));
+    }
+    filterState.textContent = button.dataset.fstrength === 'all' ? '' : button.textContent;
   });
   function applyLayout() {
     filters.open = !compact.matches;

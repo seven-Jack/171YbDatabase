@@ -3,10 +3,11 @@
 // The renderer in energy-diagram.js is covered by the literature audit and is
 // left byte-for-byte intact. This module tightens the published 1000-unit
 // canvas into the 820-unit atlas viewBox, moves the three level columns closer
-// together, restaggers the widened wavelength labels and suppresses the legacy
-// hover card on energy levels. It never touches level/transition data, the
-// selection state, the measured geometry consumed by diagram-geometry.js, or
-// the focus/click/touch interactions themselves.
+// together, restaggers the wavelength labels, applies spectral ink and
+// suppresses the legacy hover card on energy levels. The data, selection state
+// and focus/click/touch interactions remain owned by their existing modules.
+
+import { wavelengthAppearance } from './spectral-color.js';
 
 const X_STOPS = [
   [48, 48],    // energy axis: keep it at the left edge of the plot
@@ -84,7 +85,7 @@ function restationTransition(group) {
   if (labelGroup) labelGroup.setAttribute('transform', `translate(${midX},${midY}) rotate(${angle})`);
 }
 
-function present(svg) {
+function present(svg, presentTransition) {
   // The protected axis emitter prints both the 3.0 eV tick and the 3 eV
   // segment-boundary label at the same baseline. Keep one copy; no energy
   // value or scale geometry changes.
@@ -110,7 +111,7 @@ function present(svg) {
     // relative to the group only if it carries an explicit, absolute x.
     for (const text of node.querySelectorAll('text[x]')) remapCoordinates(text);
   }
-  for (const group of svg.querySelectorAll('.transition-line')) restationTransition(group);
+  for (const group of svg.querySelectorAll('.transition-line')) presentTransition(group);
 }
 
 function suppressLevelHover(svg) {
@@ -124,11 +125,26 @@ function suppressLevelHover(svg) {
   }
 }
 
-export function initAtlasDiagramPresentation() {
+function wavelengthInk(wavelength) {
+  const { color, region } = wavelengthAppearance(wavelength);
+  if (region !== 'visible') return '#536070';
+  // Mix the CIE-derived hue toward dark neutral ink for contrast on white.
+  // Attenuate the deep red toward the visible limit, where the sRGB hue clips.
+  const weight = 0.43 - Math.max(0, wavelength - 650) * 0.00075;
+  const channels = color.match(/[\da-f]{2}/g).map(hex => Math.round(32 + (parseInt(hex, 16) - 32) * weight));
+  return `rgb(${channels.join(' ')})`;
+}
+
+export function initAtlasDiagramPresentation(transitions) {
   const svg = document.getElementById('levelDiagram');
   if (!svg) return;
+  const wavelengths = new Map(transitions.map(transition => [transition.id, transition.wavelength_vac_nm]));
+  const presentTransition = group => {
+    restationTransition(group);
+    group.style.setProperty('--atlas-wavelength-ink', wavelengthInk(wavelengths.get(group.dataset.id)));
+  };
   suppressLevelHover(svg);
-  present(svg);
+  present(svg, presentTransition);
   // The Rydberg overlay is rendered on demand; present its new nodes too.
   new MutationObserver(records => {
     for (const record of records) {
@@ -138,8 +154,8 @@ export function initAtlasDiagramPresentation() {
         for (const text of texts) {
           if (!text.closest('.wavelength-label')) remapCoordinates(text);
         }
-        if (node.matches?.('.transition-line')) restationTransition(node);
-        for (const group of node.querySelectorAll?.('.transition-line') ?? []) restationTransition(group);
+        if (node.matches?.('.transition-line')) presentTransition(node);
+        for (const group of node.querySelectorAll?.('.transition-line') ?? []) presentTransition(group);
       }
     }
   }).observe(svg, { childList: true, subtree: true });

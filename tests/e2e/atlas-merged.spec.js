@@ -34,6 +34,72 @@ test('the default and energy-level entry lead directly to the atlas controls', a
   }
 });
 
+test('the selection strip follows the branch form and sticks below the live header across the atlas', async ({ page, hasTouch }) => {
+  const strip = page.locator('#selectionContext');
+  const trigger = strip.locator('[data-selection-trigger]');
+  const before = await page.evaluate(() => {
+    const { previousElementSibling, nextElementSibling } = document.getElementById('selectionContext');
+    return [previousElementSibling.id, nextElementSibling.querySelector('svg').id];
+  });
+  expect(before).toEqual(['rydbergSelection', 'levelDiagram']);
+  await expect(strip).toHaveCount(1);
+  await expect(trigger).toBeInViewport({ ratio: 1 });
+  const header = page.locator('#docsTopbar:visible, .docs-breadcrumbs').first();
+  const headerBottom = async () => {
+    const rect = await header.boundingBox();
+    return rect.y + rect.height;
+  };
+  expect((await strip.boundingBox()).y).toBeGreaterThan(await headerBottom());
+  if (!hasTouch) {
+    await trigger.hover();
+    await expect(page.locator('#selectionContextPanel')).toBeHidden();
+  }
+
+  const expectStuck = async () => {
+    await expect.poll(async () => Math.abs((await strip.boundingBox()).y - await headerBottom())).toBeLessThan(1);
+    await expect(trigger).toBeInViewport({ ratio: 1 });
+  };
+  const expectUncovered = async locator => {
+    const rect = await locator.boundingBox();
+    const overlay = await strip.boundingBox();
+    expect(rect.y).toBeGreaterThanOrEqual(overlay.y + overlay.height);
+    expect(await locator.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    })).toBe(true);
+  };
+  for (const hash of ['#atlasMfPanel', '#atlasSelectionPanel', '#ryd65HyperfineData']) {
+    await page.goto('about:blank');
+    await page.goto('./' + hash);
+    await ready(page);
+    await expectStuck();
+    const control = {
+      '#atlasMfPanel': '#atlasMfPolSeg [data-pol="sigmap"]',
+      '#atlasSelectionPanel': '#atlasSelectionTitle',
+      '#ryd65HyperfineData': '#ryd65HyperfineData > summary',
+    }[hash];
+    await expectUncovered(page.locator(control));
+  }
+
+  await header.evaluate(el => el.style.minHeight = '84px');
+  await expectStuck();
+  if (hasTouch) await trigger.tap();
+  else await trigger.click();
+  const panel = page.locator('#selectionContextPanel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole('link', { name: /调整 mF 通道/ })).toBeInViewport();
+  const bounds = await panel.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  const summary = page.locator('#ryd65HyperfineData > summary');
+  await summary.evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await expectUncovered(summary);
+  await summary.click();
+  await expect(page.locator('#ryd65HyperfineData')).toHaveAttribute('open', '');
+});
+
 test('two selected transitions refresh the mF diagram and the data panel in place', async ({ page }) => {
   await pick(page, 'T2');
   await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
@@ -164,7 +230,7 @@ test('both merged diagrams expand with the page instead of scrolling inside', as
       mainSvg: box('#levelDiagram'),
       mfSvg: box('#atlasMfDiagram svg'),
       mfPanel: box('#atlasMfPanel'),
-      legend: box('#secLevel .original-legend'),
+      bottomPadding: box('.original-diagram-wrap').bottom - box('#atlasViewport').bottom,
       mainOutside: escaped(document.querySelector('#levelDiagram'), viewport),
       mfOutside: escaped(document.querySelector('#atlasMfDiagram'), mfWrap),
       parityLabels: [...document.querySelectorAll('#levelDiagram .diagram-column-parity')].map(node => node.textContent.trim()),
@@ -214,8 +280,8 @@ test('both merged diagrams expand with the page instead of scrolling inside', as
   expect(layout.mfOutside).toEqual([]);
   expect(layout.parityLabels.length).toBeGreaterThan(0);
   expect(layout.parityLabels.join(' ')).toContain('宇称');
-  expect(layout.legend.height).toBeGreaterThan(0);
-  expect(layout.legend.right).toBeLessThanOrEqual(layout.page.innerWidth + 1);
+  await expect(page.locator('.original-diagram-wrap .original-legend')).toHaveCount(0);
+  expect(layout.bottomPadding).toBeLessThan(20);
   expect(layout.mfSvg.left).toBeGreaterThanOrEqual(layout.mfPanel.left);
   expect(layout.mfSvg.right).toBeLessThanOrEqual(layout.mfPanel.right);
   // Only the page itself scrolls.

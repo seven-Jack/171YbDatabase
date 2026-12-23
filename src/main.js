@@ -44,7 +44,8 @@ export function start() {
   initLifetimeArticle(document.getElementById('wikiLifetime'));
   initGyromagneticArticle(document.getElementById('wikiGyromagnetic'));
   const docs=initDocsNavigation();
-  const initialTargetMissing=location.hash.length>1&&!document.getElementById(location.hash.slice(1));
+  const initialHash=location.hash;
+  const initialTarget=initialHash.length>1&&document.getElementById(initialHash.slice(1));
   const CORE_TRANSITIONS=catalog.CORE_TRANSITIONS.map(decorateTransition);
   const RYDBERG_QC_TRANSITIONS=catalog.RYDBERG_QC_TRANSITIONS.map(decorateTransition);
   const data={...catalog, CORE_TRANSITIONS, RYDBERG_QC_TRANSITIONS,
@@ -52,7 +53,8 @@ export function start() {
     RYDBERG_TRANSITIONS:buildRydbergTransitions(RYDBERG_QC_TRANSITIONS)};
   const tooltips=createTooltips();
   const drawRydbergSelection=initEnergyDiagram({...data,CORE_TRANSITIONS:catalog.CORE_TRANSITIONS},tooltips);
-  initAtlasDiagramPresentation();
+  const atlasTransitions=[...CORE_TRANSITIONS,...catalog.RYDBERG_SERIES_TRANSITIONS];
+  initAtlasDiagramPresentation(atlasTransitions);
   initDecayHoverDetails();
   const result=document.getElementById('rabiResult');
   const enterRabiResult=createChannelNavigation({destination:result});
@@ -91,7 +93,7 @@ export function start() {
   const selectionId=initRydbergSelection({transitions:catalog.RYDBERG_SERIES_TRANSITIONS,calculator,
     draw:drawRydbergSelection,onDraw:()=>diagramNavigation?.refresh(),
     enterPolarizationDiagram:createChannelNavigation({destination:polarizationDiagram,hideTooltip:tooltips.hideTooltip})});
-  diagramNavigation=initDiagramNavigation({svg:levelDiagram,transitions:[...CORE_TRANSITIONS,...catalog.RYDBERG_SERIES_TRANSITIONS],calculator,selectionId,
+  diagramNavigation=initDiagramNavigation({svg:levelDiagram,transitions:atlasTransitions,calculator,selectionId,
     destination:document.getElementById('atlasMfPanel'),navigate:false,
     groupLabel:'¹⁷¹Yb 能级与跃迁图，选择跃迁线，右侧同步显示 mF 分量图、现有数据与性质。',
     lineAction:'选择并在右侧同步显示 mF 分量与数据',
@@ -205,7 +207,10 @@ export function start() {
   versionState.dataset.dirty=String(WORKTREE_DIRTY);
   initDocsPages(versions);
   initGlobalSearch({navigation:docs});
-  if(initialTargetMissing)docs.route({force:true});
+  if(initialHash.length>1&&(!initialTarget||initialTarget.closest('#pageLevels'))){
+    // The restored anchor needs the rendered atlas and the measured sticky bars.
+    requestAnimationFrame(()=>{if(location.hash===initialHash)docs.route({force:true});});
+  }
   initRecordLinks({host:document.getElementById('recordLinks'),calculator,charts,versions});
   onboarding=initOnboarding({calculator});
   document.documentElement.dataset.appReady='true';

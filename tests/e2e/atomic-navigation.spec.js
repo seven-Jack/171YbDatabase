@@ -200,16 +200,8 @@ test('the atlas is a light canvas in light and dark system preferences with acce
   expect(contrasts.length).toBeGreaterThan(0);
   expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(3);
 
-  const labelContrast = await page.locator('#levelDiagram .wavelength-label').first().evaluate(label => {
-    const rgb = value => value.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
-    const lum = values => {
-      const c = values.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
-      return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
-    };
-    const a = lum(rgb(getComputedStyle(label).fill)), b = lum([255, 255, 255]);
-    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
-  });
-  expect(labelContrast).toBeGreaterThanOrEqual(4.5);
+  // Wavelength labels use the same ink as the lines, with full text contrast.
+  expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(4.5);
   await expect(page.locator('#levelDiagram .wavelength-label').first()).toHaveCSS('font-family', /system-ui|SF Pro|ui-sans-serif/);
   await expect(page.locator('#atlasZoom, #atlasFilters > summary').first()).toHaveCSS('color-scheme', 'light');
 
@@ -224,6 +216,38 @@ test('the atlas is a light canvas in light and dark system preferences with acce
   await expect.poll(() => target.evaluate(line => Number.parseFloat(getComputedStyle(line).strokeWidth))).toBeGreaterThan(baseWidth);
   await page.locator('#levelDiagram .transition-line[data-id="T7"]').focus();
   await expect(page.locator('#levelDiagram .transition-line[data-id="T7"]')).toBeFocused();
+});
+
+test('the main plot keeps wavelength ink and non-color cues when changing selection', async ({page}) => {
+  await page.goto('./#secLevel');
+  await ready(page);
+  const svg = page.locator('#levelDiagram');
+  await expect(svg).toHaveAccessibleDescription(/灰线为 UV \/ IR 示意/);
+  const readInk = () => svg.locator('.transition-line').evaluateAll(lines => Object.fromEntries(lines.map(line => {
+    const segment = getComputedStyle(line.querySelector('.trans-main-line'));
+    const label = line.querySelector('.wavelength-label');
+    return [line.dataset.id, {
+      stroke: segment.stroke,
+      label: getComputedStyle(label).fill,
+      dash: segment.strokeDasharray,
+    }];
+  })));
+  const ink = await readInk();
+  expect(ink.T1.stroke).toBe('rgb(67, 18, 128)'); // 398.91 nm, violet
+  expect(ink.T2.stroke).toBe('rgb(60, 128, 18)'); // 555.80 nm, green
+  expect(ink.T3.stroke).toBe('rgb(128, 100, 18)'); // 578.42 nm, dark yellow
+  expect(ink.T3.dash).not.toBe('none');
+  expect(ink.T5.stroke).toBe('rgb(83, 96, 112)'); // IR
+  expect(ink['NS-65-F32'].stroke).toBe(ink.T5.stroke); // UV
+  expect(new Set(['T1', 'T2', 'T3', 'T4', 'T6', 'T7'].map(id => ink[id].stroke)).size).toBe(6);
+  for (const {stroke, label} of Object.values(ink)) expect(label).toBe(stroke);
+
+  const clock = svg.getByRole('button', {name: /T3.*578\.4/});
+  await clock.press('Enter');
+  await expect(clock).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#atlasMfPolSeg [data-pol="sigmap"]').click();
+  await expect(page.locator('#atlasMfContext')).toContainText('σ⁺');
+  expect(await readInk()).toEqual(ink);
 });
 
 test('narrow screens use a drawer while search and the light atlas stay usable', async ({page}, testInfo) => {

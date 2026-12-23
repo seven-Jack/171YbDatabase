@@ -19,9 +19,7 @@ test('the top channel action follows the atlas and preserves an explicitly selec
   await channelAction.click();
   await expect(page).toHaveURL(/#secCalc$/);
   await expect(page.locator('[data-page="tools"]')).toBeVisible();
-  await trigger.focus();
-  await expect(panel).toBeVisible();
-  await expect(channelAction).toBeHidden();
+  await expect(top).toBeHidden();
 
   await page.goBack();
   await expect(page.locator('[data-page="levels"]')).toBeVisible();
@@ -43,22 +41,23 @@ test('the top channel action follows the atlas and preserves an explicitly selec
   for (const module of ['properties', 'tools', 'wiki', 'reference', 'about', 'levels']) {
     await sidebarLink(page, `[data-page-link="${module}"]`).click();
     await expect(page.locator(`[data-page="${module}"]`)).toBeVisible();
-    await trigger.focus();
-    await expect(panel).toBeVisible();
-    await expect(panel.getByRole('link', {name: /更换跃迁/})).toBeVisible();
-    await expect(top.locator('[data-selection-transition]')).toContainText('T2 ·');
-    await expect(channelSummary).toBeVisible();
-    await expect(channelSummary).toHaveText(selectedChannel);
-    await expect(top.locator('.selection-context-mode')).toContainText('手动选定');
-    if (module === 'levels') await expect(channelAction).toBeVisible();
-    else await expect(channelAction).toBeHidden();
+    if (module !== 'levels') {
+      await expect(top).toBeHidden();
+      expect(await top.boundingBox()).toBeNull();
+      await trigger.evaluate(el => el.focus());
+      await expect(trigger).not.toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(trigger).not.toBeFocused();
+    }
   }
+  await expect(top).toBeVisible();
+  await expect(top.locator('[data-selection-transition]')).toContainText('T2 ·');
+  await expect(channelSummary).toHaveText(selectedChannel);
+  await expect(top.locator('.selection-context-mode')).toContainText('手动选定');
 
   await page.goBack();
   await expect(page.locator('[data-page="about"]')).toBeVisible();
-  await trigger.focus();
-  await expect(panel).toBeVisible();
-  await expect(channelAction).toBeHidden();
+  await expect(top).toBeHidden();
   await page.goForward();
   await expect(page.locator('[data-page="levels"]')).toBeVisible();
   await trigger.focus();
@@ -74,9 +73,7 @@ test('the basics hash opens the sourced NIST data and the orbital diagram fits t
   await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
   const basics = page.locator('#pageDatabaseBasics');
   await expect(basics.getByRole('heading', {name: '基础数据', exact: true})).toBeInViewport();
-  await page.locator('[data-selection-trigger]').focus();
-  await expect(page.locator('[data-selection-panel]')).toBeVisible();
-  await expect(page.locator('.selection-context-channel-action')).toBeHidden();
+  await expect(page.locator('#selectionContext')).toBeHidden();
   const cards = basics.locator('.database-basics-card');
   await expect(cards.locator('h3')).toHaveText(['天然镱（Yb）', '¹⁷¹Yb 同位素', 'Yb I · 中性原子', 'Yb II · 一价离子']);
   await expect(cards.nth(0).locator('dd')).toHaveText(['70', '173.04']);

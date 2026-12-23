@@ -81,10 +81,6 @@ a:hover { color: var(--docs-rtd-blue-hover); }
 .docs-breadcrumbs a, .docs-source-link { color: var(--docs-rtd-blue); text-decoration: none; }
 .docs-breadcrumbs a:hover, .docs-source-link:hover { text-decoration: underline; }
 
-/* Former sticky top navigation is gone; the selection strip sits at the very top. */
-html { scroll-padding-top: calc(var(--selection-context-height) + 16px); }
-#selectionContext { top: 0; }
-
 /* ---- Article pages ---- */
 .docs-article { max-width: 900px; }
 .docs-article h1.section-title { margin: 0 0 14px; font-size: 28px; }
@@ -146,8 +142,6 @@ html { scroll-padding-top: calc(var(--selection-context-height) + 16px); }
   .docs-menu-toggle span::before { position: absolute; top: -6px; }
   .docs-menu-toggle span::after { position: absolute; top: 6px; }
   .docs-menu-toggle:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-  #selectionContext { top: var(--selection-nav-height); }
-  html { scroll-padding-top: calc(var(--selection-nav-height) + var(--selection-context-height) + 16px); }
   .docs-content-wrap .container { padding: 14px 14px 32px; }
   .docs-source-link { display: none; }
   .docs-facts > div { grid-template-columns: minmax(0,1fr); gap: 2px; }
@@ -169,7 +163,7 @@ html { scroll-padding-top: calc(var(--selection-context-height) + 16px); }
 #docsContent :is(input[type="number"], input[type="text"], input[type="search"], select, textarea):focus { border-color: #333; }
 #docsContent input[readonly], #docsContent #rpCalcR { background-color: #f3f6f6; }
 /* Selected segmented buttons and tabs: RTD info tint with link-blue ink. */
-#docsContent :is(button.active, .tab-btn.active, [aria-pressed="true"]):not(.channel-select):not(.transition-line) {
+#docsContent :is(button.active, .tab-btn.active, [aria-pressed="true"]):not(.channel-select):not(.transition-line):not(.original-f-btn) {
   background-color: #e7f2fa; color: #2980b9; border-color: #6ab0de;
 }
 /* Table heads in RTD are bold black text on the row colour. */

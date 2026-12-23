@@ -55,6 +55,7 @@ export function initSelectionContext({calculator,host=globalThis.document?.getEl
   if (!host||!calculator?.onChange) return Object.freeze({destroy(){}});
   if (activeContexts.has(host)) return activeContexts.get(host);
   const doc=host.ownerDocument,view=doc.defaultView;
+  const headers=[navigation,doc.querySelector('.docs-breadcrumbs')].filter(Boolean);
   const trigger=host.querySelector('[data-selection-trigger]');
   const panel=host.querySelector('[data-selection-panel]');
   const summary=host.querySelector('[data-selection-transition]');
@@ -62,12 +63,9 @@ export function initSelectionContext({calculator,host=globalThis.document?.getEl
   const mode=host.querySelector('[data-selection-mode]');
   const details=host.querySelector('[data-selection-details]');
   const announcement=host.querySelector('[data-selection-announcement]');
-  let timer=null,pinned=false,ignoreFocus=false,lastAnnouncement='';
-  const cancel=()=>{if(timer!==null)view.clearTimeout(timer);timer=null;};
-  const setOpen=open=>{cancel();panel.hidden=!open;trigger.setAttribute('aria-expanded',String(open));};
+  let pinned=false,ignoreFocus=false,lastAnnouncement='';
+  const setOpen=open=>{panel.hidden=!open;trigger.setAttribute('aria-expanded',String(open));};
   const close=()=>{pinned=false;setOpen(false);};
-  const enter=()=>setOpen(true);
-  const leave=()=>{cancel();if(!pinned)timer=view.setTimeout(()=>{if(!host.contains(doc.activeElement))setOpen(false);},140);};
   const focusIn=()=>{if(!ignoreFocus)setOpen(true);};
   const focusOut=event=>{if(!host.contains(event.relatedTarget)&&!pinned)setOpen(false);};
   const toggle=()=>{pinned=!pinned;setOpen(pinned);};
@@ -79,16 +77,19 @@ export function initSelectionContext({calculator,host=globalThis.document?.getEl
   };
   const follow=event=>{if(event.target.closest?.('a'))close();};
   const resize=()=>{
-    doc.documentElement.style.setProperty('--selection-nav-height',`${Math.ceil(navigation?.getBoundingClientRect().height||0)}px`);
-    doc.documentElement.style.setProperty('--selection-context-height',`${Math.ceil(host.getBoundingClientRect().height)}px`);
+    const header=headers.find(element=>element.getClientRects().length&&['sticky','fixed'].includes(view.getComputedStyle(element).position));
+    doc.documentElement.style.setProperty('--selection-nav-height',`${header?.getBoundingClientRect().height||0}px`);
+    doc.documentElement.style.setProperty('--selection-context-height',`${host.getBoundingClientRect().height}px`);
   };
-  host.addEventListener('pointerenter',enter);host.addEventListener('pointerleave',leave);
+  const pageChange=event=>{if(event.detail.page!=='levels')close();resize();};
   host.addEventListener('focusin',focusIn);host.addEventListener('focusout',focusOut);
   trigger.addEventListener('click',toggle);panel.addEventListener('click',follow);
   doc.addEventListener('pointerdown',dismiss);doc.addEventListener('keydown',escape);
   view.addEventListener('resize',resize);
+  view.addEventListener('docs-page-change',pageChange);
   const observer=view.ResizeObserver?new view.ResizeObserver(resize):null;
-  if(navigation)observer?.observe(navigation);observer?.observe(host);
+  for(const header of headers)observer?.observe(header);
+  observer?.observe(host);
   const unsubscribe=calculator.onChange(state=>{
     const model=buildSelectionContext(state);
     host.hidden=!model.transition;
@@ -105,12 +106,12 @@ export function initSelectionContext({calculator,host=globalThis.document?.getEl
     resize();
   });
   const api=Object.freeze({destroy(){
-    cancel();unsubscribe?.();observer?.disconnect();
-    host.removeEventListener('pointerenter',enter);host.removeEventListener('pointerleave',leave);
+    unsubscribe?.();observer?.disconnect();
     host.removeEventListener('focusin',focusIn);host.removeEventListener('focusout',focusOut);
     trigger.removeEventListener('click',toggle);panel.removeEventListener('click',follow);
     doc.removeEventListener('pointerdown',dismiss);doc.removeEventListener('keydown',escape);
     view.removeEventListener('resize',resize);
+    view.removeEventListener('docs-page-change',pageChange);
     doc.documentElement.style.removeProperty('--selection-nav-height');doc.documentElement.style.removeProperty('--selection-context-height');
     activeContexts.delete(host);
   }});

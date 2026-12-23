@@ -115,7 +115,8 @@ test('n and ν synchronize immediately, using only entries in the current F′',
 
   await expect(nu).toHaveAttribute('type', 'number');
   await expect(nu).toHaveAttribute('list', 'rydbergNuChoices');
-  await expect(page.locator('#rydbergSelection')).toContainText('B = E = 0');
+  await expect(page.locator('#rydbergDetailsTitle')).toHaveText('65S 零场分支');
+  await expect(page.locator('#rydbergDetailsTitle + span')).toContainText('R017 模型');
   await checkOptions(1.5);
   const candidate = await page.locator('#rydbergNuChoices option[value="80.561101041"]').getAttribute('value');
   await nu.fill(candidate);
@@ -162,23 +163,49 @@ test('n and ν synchronize immediately, using only entries in the current F′',
   await expect(line).toHaveAttribute('data-id', 'NS-29-F12');
 });
 
-test('R017 lines stay in the ungraded E1 class when selecting and filtering', async ({ page }) => {
+test('the sole classification row highlights only R017 lines with the 里德堡 filter', async ({ page }) => {
   const line = page.locator('#rydbergDiagramSelection .transition-line');
   await expect(line).toHaveAttribute('data-strength', 'ungraded');
   const filters = page.locator('#atlasFilters');
   if (!(await filters.evaluate(el => el.open))) await filters.locator('summary').click();
+  await expect(filters.locator('.original-filter-group')).toHaveCount(1);
+  await expect(filters.locator('.original-filter-label')).toHaveText('凸显分类');
+  await expect(filters.getByText('类别', {exact: true})).toHaveCount(0);
+  await expect(filters.getByRole('button', {name: '未分级', exact: true})).toHaveCount(0);
+  const rydberg = filters.getByRole('button', {name: '里德堡', exact: true});
   await page.locator('[data-fstrength="strong"]').click();
   await expect(line).toHaveCSS('pointer-events', 'none');
-  await page.locator('#rydbergN').fill('85');
+  await page.locator('#rydbergN').evaluate(input => {
+    // Verify redraw while the filter is active, without triggering the focus-driven tools jump.
+    input.value = '85';
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+  });
   await expect(line).toHaveAttribute('data-id', 'NS-85-F32');
   await expect(line).toHaveAttribute('data-strength', 'ungraded');
   await expect(line).toHaveCSS('pointer-events', 'none');
-  await page.locator('[data-fstrength="ungraded"]').click();
+  await rydberg.press('Space');
+  await expect(rydberg).toHaveAttribute('aria-pressed', 'true');
+  await expect(rydberg).toHaveClass(/active/);
+  await expect(rydberg).toHaveCSS('color', 'rgb(29, 78, 216)');
+  await expect(filters.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await expect(page.locator('#atlasFilterState')).toHaveText('里德堡');
+  await expect(line).toHaveAttribute('data-category', 'rydberg');
   await expect(line).toHaveCSS('pointer-events', 'auto');
+  await expect(line).toHaveAttribute('tabindex', '0');
+  await expect(line.locator('.trans-main-line').first()).toHaveCSS('stroke', 'rgb(83, 96, 112)');
+  const core = page.locator('#levelDiagram .transition-line[data-category="core"]');
+  await expect(core).toHaveCount(7);
+  for (const transition of await core.all()) {
+    await expect(transition).toHaveCSS('pointer-events', 'none');
+    await expect(transition).toHaveAttribute('tabindex', '-1');
+  }
+  await filters.getByRole('button', {name: '全部', exact: true}).click();
+  await expect(page.locator('#levelDiagram .transition-line[aria-disabled="false"]')).toHaveCount(8);
 });
 
-test('typing a complete n or ν lands on the polarization diagram for the chosen branch', async ({page}) => {
+test('the compact branch form still validates n and ν and opens the chosen branch', async ({page, hasTouch}) => {
   const openBranches = page.locator('a[href="#rydbergSelection"]');
+  const form = page.locator('#rydbergSelection');
   const n = page.locator('#rydbergN');
   const nu = page.locator('#rydbergNu');
   const fp = page.locator('#rydbergFp');
@@ -186,15 +213,22 @@ test('typing a complete n or ν lands on the polarization diagram for the chosen
   const pi = page.locator('#hfTransPolSeg [data-pol="pi"]');
   const context = page.locator('#selectionContext');
   const target = RYDBERG_SERIES_TRANSITIONS.find(branch => branch.n === 85 && branch.Fp === 0.5);
-  const formBounds = await page.locator('#rydbergSelection').boundingBox();
+  const formBounds = await form.boundingBox();
   const atlasBounds = await page.locator('#levelDiagram').boundingBox();
   expect(formBounds.y + formBounds.height).toBeLessThanOrEqual(atlasBounds.y);
+  await expect(form).not.toContainText(/Yb.*B\s*=\s*E|输入\s*n\s*或/);
+  await expect(n).toHaveAccessibleName('主量子数 n');
+  await expect(nu).toHaveAccessibleName('有效主量子数 ν');
+  await expect(nu).toHaveAttribute('aria-describedby', 'rydbergInputMessage');
+  expect(await form.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  if (hasTouch) expect((await nu.boundingBox()).height).toBeGreaterThanOrEqual(44);
   async function expectDiagramInView() {
     await expect(page).toHaveURL(/#polarizationDiagram$/);
     await expect(heading).toBeFocused();
     await expect(heading).toBeInViewport({ratio:1});
+    await expect(context).toBeHidden();
     await expect.poll(async () => {
-      const [title, sticky] = await Promise.all([heading.boundingBox(), context.boundingBox()]);
+      const [title, sticky] = await Promise.all([heading.boundingBox(), page.locator('#docsTopbar:visible, .docs-breadcrumbs').first().boundingBox()]);
       return title.y >= sticky.y + sticky.height;
     }).toBe(true);
     await expect(pi).toBeInViewport({ratio:1});

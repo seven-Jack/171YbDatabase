@@ -21,14 +21,16 @@ async function expectStep(page, step) {
 }
 
 async function expectTargetInView(page, target) {
-  const [bounds, nav, card] = await Promise.all([
-    target.boundingBox(), page.locator('#selectionContext').boundingBox(), page.locator('#guideCard').boundingBox(),
+  const [bounds, card, ...bars] = await Promise.all([
+    target.boundingBox(), page.locator('#guideCard').boundingBox(),
+    ...['#docsTopbar', '.docs-breadcrumbs', '#selectionContext'].map(selector =>
+      page.locator(selector).evaluate(el => getComputedStyle(el).position === 'sticky' ? el.getBoundingClientRect().bottom : 0)),
   ]);
   const x = bounds.x + bounds.width / 2;
   const y = bounds.y + bounds.height / 2;
   expect(x).toBeGreaterThan(0);
   expect(x).toBeLessThan(page.viewportSize().width);
-  expect(y).toBeGreaterThan(nav.y + nav.height);
+  expect(y).toBeGreaterThan(Math.max(...bars));
   expect(y).toBeLessThan(page.viewportSize().height);
   expect(x < card.x || x > card.x + card.width || y < card.y || y > card.y + card.height).toBe(true);
 }

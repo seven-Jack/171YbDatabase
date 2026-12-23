@@ -141,7 +141,7 @@ for (const [id, expectedTitle, rows] of [['T2', '³P₁', 10], ['T3', '³P₀', 
   });
 }
 
-test('published original retains its three-column layout and categorical line colours', async ({ page }) => {
+test('published renderer retains its three-column layout and base stroke attributes', async ({ page }) => {
   await expect(page.locator('#levelDiagram')).toHaveAttribute('viewBox', '-8 0 820 760');
   await expect(page.locator('#levelDiagram')).toContainText('¹P 系列');
   await expect(page.locator('#levelDiagram')).toContainText('³P 系列');
@@ -262,7 +262,8 @@ test('choosing a CG-table row or its keyboard button focuses the selected channe
   await expect(page).toHaveURL(/#rabiResult$/);
   await expect(result).toBeFocused();
   await expect(reading).toBeInViewport({ ratio: 1 });
-  const [readout, sticky] = await Promise.all([reading.boundingBox(), page.locator('#selectionContext').boundingBox()]);
+  await expect(page.locator('#selectionContext')).toBeHidden();
+  const [readout, sticky] = await Promise.all([reading.boundingBox(), page.locator('#docsTopbar:visible, .docs-breadcrumbs').first().boundingBox()]);
   expect(readout.y).toBeGreaterThanOrEqual(sticky.y + sticky.height);
   await expect(pi.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', 'T2');
@@ -323,7 +324,8 @@ test('choosing a clock-line mF component focuses its Rabi result and updates the
   await expect(page).toHaveURL(/#rabiResult$/);
   await expect(result).toBeFocused();
   await expect(reading).toBeInViewport({ratio:1});
-  const [readout, sticky] = await Promise.all([reading.boundingBox(), page.locator('#selectionContext').boundingBox()]);
+  await expect(page.locator('#selectionContext')).toBeHidden();
+  const [readout, sticky] = await Promise.all([reading.boundingBox(), page.locator('#docsTopbar:visible, .docs-breadcrumbs').first().boundingBox()]);
   expect(readout.y).toBeGreaterThanOrEqual(sticky.y + sticky.height);
   await expect(selectedKey(piKey)).toHaveAttribute('aria-pressed', 'true');
   await expect(result.locator('small').first()).toContainText('F=1/2, mF=+1/2 → F′=1/2, mF′=+1/2 · π');

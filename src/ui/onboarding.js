@@ -46,11 +46,7 @@ export function initOnboarding({ calculator }) {
   function filterButtons() {
     const line = find(lineSelector);
     if (line?.style.pointerEvents !== 'none') return [];
-    return ['fcat', 'fstrength'].flatMap((key, index) => {
-      const current = find(`[data-${key}].active`)?.dataset[key];
-      const expected = index === 0 ? line.dataset.category : line.dataset.strength;
-      return current !== 'all' && current !== expected ? [find(`[data-${key}="all"]`)] : [];
-    });
+    return [find('#atlasFilters [data-fstrength="all"]')];
   }
 
   function workpointTarget(state) {
@@ -223,7 +219,7 @@ export function initOnboarding({ calculator }) {
   }
 
   document.addEventListener('click', event => {
-    if (step === 1 && event.target.closest?.('[data-fcat], [data-fstrength]')) render();
+    if (step === 1 && event.target.closest?.('#atlasFilters [data-fstrength]')) render();
     else if (step === 2 && event.target.closest?.('#hfTransPolSeg button')) locateInDiagram();
     else activateTransition(event);
   });
