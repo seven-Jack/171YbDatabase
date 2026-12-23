@@ -254,7 +254,7 @@ html[data-docs-page="levels"] {
   backdrop-filter: saturate(180%) blur(20px);
 }
 #selectionContext { margin-block-end: 0.8rem; }
-#selectionContext:not([hidden]) ~ .atlas-merged-layout { margin-block-start: 30px; }
+#rydbergSelection + .atlas-merged-layout { margin-block-start: 14px; }
 .selection-context-caption, .selection-context-channel { color: var(--apple-label-2); }
 .selection-context-transition { color: var(--apple-label); }
 .selection-context-mode { color: var(--apple-label-2); background: var(--apple-fill); border-color: var(--apple-separator); }
@@ -331,6 +331,9 @@ html[data-docs-page="levels"] {
 #docsContent :is(input[type="number"], input[type="text"], input[type="search"], select, textarea):focus {
   border-color: var(--apple-blue);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--apple-blue) 16%, transparent);
+}
+#rydbergSelection :is(#rydbergN, #rydbergNu) {
+  background-color: color-mix(in srgb, var(--apple-fill) 66%, transparent);
 }
 #docsContent input[readonly], #docsContent #rpCalcR { background: var(--apple-blue-tint); color: var(--apple-blue); }
 #docsContent :is(button.active, .tab-btn.active, [aria-pressed="true"]):not(.channel-select):not(.transition-line):not(.original-f-btn) {
@@ -726,6 +729,7 @@ html[data-docs-page="levels"] {
     backdrop-filter: none;
   }
   .docs-breadcrumbs, .selection-context { background: var(--apple-surface); }
+  #rydbergSelection :is(#rydbergN, #rydbergNu) { background-color: var(--apple-fill); }
   .docs-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .rabi-formula-panel::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

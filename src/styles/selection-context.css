@@ -13,9 +13,9 @@
   padding: 6px 0; border: 0; border-radius: 0; background: transparent;
   color: inherit; text-align: left; font: inherit; cursor: pointer; box-shadow: none;
 }
-.selection-context-caption { color: #cacacd; font-size: 11px; white-space: nowrap; }
-.selection-context-transition { color: #edeeef; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.selection-context-channel { min-width: 0; color: #efeff0; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.selection-context-caption { color: #cacacd; font-size: 13px; font-weight: 650; white-space: nowrap; }
+.selection-context-transition { color: #edeeef; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.selection-context-channel { min-width: 0; color: #efeff0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .selection-context-mode { color: #cfcfd2; background: #44454955; border: 1px solid #6f6f755c; border-radius: var(--ui-radius-compact); padding: 4px 8px; font-size: 11px; white-space: nowrap; }
 .selection-context[data-selection-mode="explicit"] .selection-context-mode { color: #999cff; border-color: #4549b677; background: #1f205055; }
 .selection-context-chevron { color: #999cff; text-align: center; font-size: 18px; }
@@ -43,8 +43,8 @@
   .selection-context { padding: 0 10px; }
   .selection-context-trigger { grid-template-columns: minmax(0,1fr) max-content 16px; padding: 6px 0; gap: 2px 8px; }
   .selection-context-caption { display: none; }
-  .selection-context-transition { font-size: 14px; white-space: normal; }
+  .selection-context-transition { white-space: normal; }
   .selection-context-mode { padding: 3px 5px; font-size: 10px; }
-  .selection-context-channel { font-size: 13px; line-height: 1.7; }
+  .selection-context-channel { font-size: var(--ui-type-body); line-height: 1.7; }
   .selection-context-panel { right: 0; width: 326px; }
 }
