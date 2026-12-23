@@ -1,6 +1,4 @@
 /* Shared reading layout. Typography and semantic colours come from apple-hig.css. */
-html[data-docs-page="wiki"] #selectionContext { display: none; }
-html[data-docs-page="wiki"] { scroll-padding-top: 68px; }
 .wiki-article {
   max-width: 900px;
   container-type: inline-size;

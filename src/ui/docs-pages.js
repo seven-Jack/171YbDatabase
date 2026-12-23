@@ -176,11 +176,8 @@ for (const row of rydbergLevelRows) branchesPerFp.set(row.Fp,(branchesPerFp.get(
 
 /** Real counts and coverage for the database overview, scoped to shipped records. */
 export function renderDatabaseOverview(host=document) {
-  const basics=host.getElementById('databaseBasicsRows');
-  if(basics) basics.innerHTML=[
-    ['核素','¹⁷¹Yb（Ytterbium-171）'],
-    ['核自旋','I = 1/2'],
-    ['电离能',`${ESTIMATE_CONFIG.constants.E_I_EV} eV · ${ESTIMATE_CONFIG.constants.E_I_CM} cm⁻¹`],
+  const databaseCoverage=host.getElementById('databaseCoverageRows');
+  if(databaseCoverage) databaseCoverage.innerHTML=[
     ['核心能级',`${CATALOG.levels.coreLevelIds.length} 条`],
     ['核心跃迁',`${CATALOG.transitions.coreTransitionIds.length} 条`],
     ['零场里德堡 S 系列',`n = ${rydbergNRange} · ${rydbergLevelRows.length} 个态 · ${RYDBERG_SERIES_TRANSITIONS.length} 条跃迁`],

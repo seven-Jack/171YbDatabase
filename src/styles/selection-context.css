@@ -34,6 +34,7 @@ html { scroll-padding-top: calc(var(--selection-nav-height) + var(--selection-co
 .selection-context-actions { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #3e3e41; margin-top: 10px; padding-top: 10px; }
 .selection-context-actions a { color: #afb2ff; font-size: 11px; text-decoration: none; }
 .selection-context-actions a:hover { color: #999cff; text-decoration: underline; text-underline-offset: 3px; }
+html:not([data-docs-page="levels"]) .selection-context-channel-action { display: none; }
 .selection-context-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media(max-width:1000px) {
   .selection-context-trigger { grid-template-columns: max-content minmax(0,1fr) max-content 20px; gap: 7px 12px; }

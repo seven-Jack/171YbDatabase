@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="src/styles/ui-consistency.css?v=quantum-consistency-20261029.1">
   <link rel="stylesheet" href="src/styles/diagram-details.css?v=quantum-mf-charts-20261029.1">
   <link rel="stylesheet" href="src/styles/workspace-tooltips.css?v=quantum-direct-lines-20261029.1">
-  <link rel="stylesheet" href="src/styles/selection-context.css?v=atlas-layout-20261118.1">
+  <link rel="stylesheet" href="src/styles/selection-context.css?v=database-basics-20261223.1">
   <link rel="stylesheet" href="src/styles/chart-axis-controls.css?v=quantum-axis-clarity-20261029.1">
   <link rel="stylesheet" href="src/styles/evidence.css?v=clock-evidence-status-20261031.1">
   <link rel="stylesheet" href="src/styles/chart-readout.css?v=chart-readout-20261031.1">
@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="src/styles/docs-layout.css?v=docs-sidebar-20261216.1">
   <link rel="stylesheet" href="src/styles/apple-hig.css?v=dirac-palette-20261221.1">
   <link rel="stylesheet" href="src/styles/atomic-navigation.css?v=atomic-navigation-20261222.1">
+  <link rel="stylesheet" href="src/styles/database-basics.css">
   <link rel="stylesheet" href="src/wiki/wiki.css">
 </head>
 <body>
@@ -187,7 +188,7 @@
     </button>
     <div id="selectionContextPanel" class="selection-context-panel" data-selection-panel role="region" aria-label="当前计算状态详情" hidden>
       <div data-selection-details></div>
-      <div class="selection-context-actions"><a href="#secLevel">更换跃迁 ↗</a><a href="#secCalc">调整 mF 通道 ↗</a></div>
+      <div class="selection-context-actions"><a href="#secLevel">更换跃迁 ↗</a><a href="#secCalc" class="selection-context-channel-action">调整 mF 通道 ↗</a></div>
     </div>
     <span class="selection-context-announcement" data-selection-announcement role="status" aria-live="polite" aria-atomic="true"></span>
   </aside>
@@ -729,10 +730,78 @@
 
   <section class="section docs-article" id="pageDatabaseBasics" aria-labelledby="databaseBasicsTitle">
     <h2 class="section-title" id="databaseBasicsTitle">基础数据</h2>
-    <p class="docs-lead">¹⁷¹Yb 的核素、核自旋、电离能与当前数据库覆盖范围。计数由发布数据实时生成，不使用占位值。</p>
+    <p class="docs-lead">镱的数据按天然元素、同位素和电荷态分列，数值保留 NIST 手册的原精度。</p>
+    <div class="database-basics-grid">
+      <section class="database-basics-card" aria-labelledby="basicsElementTitle">
+        <h3 id="basicsElementTitle">天然镱（Yb）</h3>
+        <dl>
+          <div><dt>原子序数 <i>Z</i></dt><dd>70</dd></div>
+          <div><dt>相对原子质量（无量纲）</dt><dd>173.04</dd></div>
+        </dl>
+        <p class="database-basics-source"><a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/ytterbiumtable1.htm#start">NIST 原表</a><a href="https://www.nist.gov/pml/handbook-basic-atomic-spectroscopic-data/basic-atomic-spectroscopic-data-handbook#E95">E95</a></p>
+      </section>
+      <section class="database-basics-card" aria-labelledby="basicsIsotopeTitle">
+        <h3 id="basicsIsotopeTitle">¹⁷¹Yb 同位素</h3>
+        <dl>
+          <div><dt>同位素原子质量</dt><dd>170.936323 u</dd></div>
+          <div><dt>天然同位素丰度</dt><dd>14.3%</dd></div>
+          <div><dt>核自旋量子数 <i>I</i></dt><dd>1/2</dd></div>
+          <div><dt>核磁矩</dt><dd>+0.4919 <abbr title="核磁子">μ<sub>N</sub></abbr></dd></div>
+        </dl>
+        <p class="database-basics-source"><a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/ytterbiumtable1.htm#start">NIST 原表</a><a href="https://www.nist.gov/pml/handbook-basic-atomic-spectroscopic-data/basic-atomic-spectroscopic-data-handbook#II">单位约定（ℏ、μ<sub>N</sub>）</a><a href="https://www.nist.gov/pml/handbook-basic-atomic-spectroscopic-data/basic-atomic-spectroscopic-data-handbook#E95">E95</a></p>
+      </section>
+      <section class="database-basics-card" aria-labelledby="basicsNeutralTitle">
+        <h3 id="basicsNeutralTitle">Yb I · 中性原子</h3>
+        <dl>
+          <div><dt>基态组态与项符号</dt><dd>[Xe] 4f<sup>14</sup> 6s<sup>2</sup> · <sup>1</sup>S<sub>0</sub></dd></div>
+          <div><dt>第一电离能（Yb → Yb⁺）</dt><dd>50443.2 cm<sup>−1</sup> <span class="database-basics-unit">（6.25416 eV）</span></dd></div>
+        </dl>
+        <p class="database-basics-source"><a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/ytterbiumtable1.htm#start">NIST 原表</a><a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/ytterbiumtable7.htm#A80">电离能文献 A80</a></p>
+      </section>
+      <section class="database-basics-card" aria-labelledby="basicsIonTitle">
+        <h3 id="basicsIonTitle">Yb II · 一价离子</h3>
+        <dl>
+          <div><dt>基态组态与项符号</dt><dd>[Xe] 4f<sup>14</sup> 6s · <sup>2</sup>S<sub>1/2</sub></dd></div>
+          <div><dt>第二电离能（Yb⁺ → Yb²⁺）</dt><dd>98207 cm<sup>−1</sup> <span class="database-basics-unit">（12.176 eV）</span></dd></div>
+        </dl>
+        <p class="database-basics-source"><a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/ytterbiumtable1.htm#start">NIST 原表</a><a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/ytterbiumtable7.htm#SK79">电离能文献 SK79</a></p>
+      </section>
+    </div>
+    <p class="docs-note">两项电离能为相应电荷态从基态起算的阈值。NIST 原表的电离能条目仅按电荷态标注。</p>
+
+    <figure class="database-basics-orbitals" aria-labelledby="basicsOrbitalsTitle" aria-describedby="basicsOrbitalsCaption">
+      <h3 id="basicsOrbitalsTitle">中性 Yb 基态电子排布</h3>
+      <p class="database-basics-formula">[Xe] 4f<sup>14</sup> 6s<sup>2</sup></p>
+      <div class="database-basics-orbital-groups" aria-hidden="true">
+        <div class="database-basics-orbital-group">
+          <span class="database-basics-orbital-label">氙核芯</span>
+          <span class="database-basics-orbital-core">[Xe]</span>
+        </div>
+        <div class="database-basics-orbital-group">
+          <span class="database-basics-orbital-label">4f · 14 个电子</span>
+          <div class="database-basics-orbital-boxes">
+            <span>↑↓</span><span>↑↓</span><span>↑↓</span><span>↑↓</span><span>↑↓</span><span>↑↓</span><span>↑↓</span>
+          </div>
+        </div>
+        <div class="database-basics-orbital-group">
+          <span class="database-basics-orbital-label">6s · 2 个电子</span>
+          <div class="database-basics-orbital-boxes"><span>↑↓</span></div>
+        </div>
+      </div>
+      <figcaption class="docs-note" id="basicsOrbitalsCaption">[Xe] 代表含 54 个电子的氙核芯。4f 的七个轨道和 6s 的一个轨道各由一对自旋相反的电子占据。方框只表示占据，尺寸和间距无物理比例。</figcaption>
+    </figure>
+
+    <h3>参考文献</h3>
+    <ul class="database-basics-references">
+      <li>E95 · J. Emsley, <cite>The Elements</cite>, Oxford Chemistry Guides (Oxford Univ. Press, New York, NY, 1995). <a href="https://www.nist.gov/pml/handbook-basic-atomic-spectroscopic-data/basic-atomic-spectroscopic-data-handbook#E95">NIST 书目</a></li>
+      <li>A80 · M. Aymar, A. Debarré, and O. Robaux, <cite>J. Phys. B</cite> <strong>13</strong>, 1089 (1980). <a href="https://doi.org/10.1088/0022-3700/13/6/016">原始论文</a></li>
+      <li>SK79 · J. Sugar and V. Kaufman, <cite>J. Opt. Soc. Am.</cite> <strong>69</strong>, 141 (1979). <a href="https://doi.org/10.1364/JOSA.69.000141">原始论文</a></li>
+    </ul>
+
+    <h3>数据库覆盖</h3>
     <div class="docs-table-wrap"><table class="docs-table" id="databaseBasicsTable">
-      <thead><tr><th scope="col">项目</th><th scope="col">当前记录</th></tr></thead>
-      <tbody id="databaseBasicsRows"></tbody>
+      <thead><tr><th scope="col">项目</th><th scope="col">发布记录</th></tr></thead>
+      <tbody id="databaseCoverageRows"></tbody>
     </table></div>
   </section>
 

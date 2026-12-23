@@ -1,0 +1,125 @@
+.database-basics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+
+.database-basics-card,
+.database-basics-orbitals {
+  padding: clamp(14px, 3vw, 20px);
+  border: 1px solid var(--apple-separator);
+  border-radius: var(--apple-radius-sm);
+  background: var(--apple-surface);
+}
+
+.database-basics-card {
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+}
+
+.database-basics-card h3,
+.database-basics-orbitals h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.database-basics-card dl {
+  margin: 9px 0 auto;
+}
+
+.database-basics-card dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 14px;
+  padding: 5px 0;
+}
+
+.database-basics-card dl div + div {
+  border-top: 1px solid var(--apple-separator);
+}
+
+.database-basics-card dt {
+  color: var(--apple-label-2);
+}
+
+.database-basics-card dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.database-basics-unit {
+  display: inline-block;
+  font-weight: 400;
+}
+
+.database-basics-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+.database-basics-orbitals {
+  margin: 22px 0;
+}
+
+#pageDatabaseBasics .database-basics-formula {
+  margin: 4px 0 16px;
+  color: var(--apple-label);
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.database-basics-orbital-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-bottom: 12px;
+}
+
+.database-basics-orbital-group {
+  display: grid;
+  gap: 4px;
+}
+
+.database-basics-orbital-label {
+  font-size: 13px;
+}
+
+.database-basics-orbital-boxes {
+  display: flex;
+  gap: clamp(3px, 0.7vw, 5px);
+}
+
+.database-basics-orbital-boxes span,
+.database-basics-orbital-core {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 32px;
+  border: 1px solid var(--apple-separator-strong);
+  border-radius: 3px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.database-basics-orbital-boxes span {
+  width: clamp(25px, 6.7vw, 34px);
+}
+
+.database-basics-orbital-core {
+  padding: 0 10px;
+  background: var(--apple-surface-2);
+}
+
+.database-basics-orbitals figcaption {
+  line-height: 1.65;
+}
+
+.database-basics-references {
+  padding-inline-start: 22px;
+}
