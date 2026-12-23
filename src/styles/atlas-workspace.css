@@ -179,21 +179,23 @@
 /* One shared frame; the two diagrams and the data panel are sections inside it. */
 .atlas-merged-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  /* The two transition diagrams always share one row; the data panel only
+     moves below both of them when there is no room for the wide rail. */
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-areas:
+    "main mf"
+    "data data"
+    "sources sources";
+  gap: 16px 12px;
   align-items: start;
   padding: 16px 10px;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
 }
-.atlas-merged-main,
-.atlas-merged-rail {
-  min-width: 0;
-}
 .atlas-merged-main {
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
+  grid-area: main;
+  min-width: 0;
 }
 /* Strip the standalone card chrome from the sections inside the shared frame. */
 .atlas-merged-layout .hf-calc-panel {
@@ -207,6 +209,7 @@
    below keeps its own fixed-width, pannable canvas. */
 #secLevel .atlas-merged-main .original-diagram-wrap {
   padding: 8px;
+  overflow: visible;
 }
 #secLevel .atlas-merged-main #atlasViewport {
   padding: 6px;
@@ -218,17 +221,15 @@
   max-width: 100%;
   aspect-ratio: 1000 / 760;
 }
-.atlas-merged-rail {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
 .atlas-merged-layout .atlas-mf-panel {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-}
-.atlas-selection-panel {
+  grid-area: mf;
   min-width: 0;
+}
+.atlas-merged-layout .atlas-selection-panel {
+  grid-area: data;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .atlas-mf-panel .workspace-panel-head,
 .atlas-selection-panel .workspace-panel-head {
@@ -390,6 +391,7 @@
 }
 /* Compact source index at the bottom of the shared frame. */
 .atlas-merged-sources {
+  grid-area: sources;
   grid-column: 1 / -1;
   padding-top: 12px;
   border-top: 1px solid var(--line);
@@ -448,15 +450,24 @@
 @media (min-width: 1400px) {
   .atlas-merged-layout {
     grid-template-columns: minmax(0, 1fr) 368px;
+    grid-template-areas:
+      "main mf"
+      "main data"
+      "sources sources";
     column-gap: 20px;
   }
-  .atlas-merged-main {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-  .atlas-merged-rail {
+  /* Keep the wide reading rail: mF at the top right, data beneath it. */
+  .atlas-merged-layout .atlas-mf-panel,
+  .atlas-merged-layout .atlas-selection-panel {
     padding-left: 24px;
     border-left: 1px solid var(--line);
+  }
+}
+@media (max-width: 640px) {
+  /* The published mobile card uses a -4px bleed; inside the shared frame it
+     would cross the gap between the two diagrams, so keep it in its column. */
+  #secLevel .atlas-merged-main .original-diagram-wrap {
+    margin-inline: 0;
   }
 }
 @media (max-width: 480px) {

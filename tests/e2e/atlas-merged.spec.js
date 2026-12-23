@@ -102,7 +102,13 @@ test('both merged diagrams expand with the page instead of scrolling inside', as
         background: style.backgroundColor,
         borderTop: style.borderTopWidth,
         borderLeft: style.borderLeftWidth,
+        borderRight: style.borderRightWidth,
+        borderBottom: style.borderBottomWidth,
         padding: style.padding,
+        paddingTop: style.paddingTop,
+        paddingRight: style.paddingRight,
+        paddingBottom: style.paddingBottom,
+        paddingLeft: style.paddingLeft,
         radius: style.borderTopLeftRadius,
       };
     };
@@ -111,9 +117,13 @@ test('both merged diagrams expand with the page instead of scrolling inside', as
       .filter(({rect}) => rect.right > area.right + 1 || rect.left < area.left - 1 || rect.bottom > area.bottom + 1 || rect.top < area.top - 1)
       .map(({text}) => text);
     return {
-      rail: metric('.atlas-merged-rail'),
+      mainMetric: metric('.atlas-merged-main'),
+      mfPanelMetric: metric('#atlasMfPanel'),
+      selectionMetric: metric('#atlasSelectionPanel'),
       viewport: metric('#atlasViewport'),
       mfWrap: metric('#atlasMfDiagram'),
+      mainBox: box('.atlas-merged-main'),
+      selectionBox: box('#atlasSelectionPanel'),
       mainSvg: box('#levelDiagram'),
       mfSvg: box('#atlasMfDiagram svg'),
       mfPanel: box('#atlasMfPanel'),
@@ -135,11 +145,25 @@ test('both merged diagrams expand with the page instead of scrolling inside', as
     };
   });
 
-  for (const region of [layout.rail, layout.viewport, layout.mfWrap]) {
+  const wide = layout.page.innerWidth >= 1400;
+  for (const region of [layout.mainMetric, layout.mfPanelMetric, layout.selectionMetric, layout.viewport, layout.mfWrap]) {
     expect(region.overflowX).toBe('visible');
     expect(region.overflowY).toBe('visible');
     expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth + 1);
     expect(region.scrollHeight).toBeLessThanOrEqual(region.clientHeight + 1);
+  }
+  // The main and mF diagrams always share one row: no overlap, aligned tops.
+  expect(layout.mfPanel.left).toBeGreaterThanOrEqual(layout.mainBox.right + 8);
+  expect(Math.abs(layout.mainBox.top - layout.mfPanel.top)).toBeLessThanOrEqual(1);
+  if (wide) {
+    // The wide reading rail keeps mF top-right and the data panel beneath it.
+    expect(layout.selectionBox.left).toBeGreaterThanOrEqual(layout.mainBox.right + 8);
+    expect(layout.selectionBox.top).toBeGreaterThanOrEqual(layout.mfPanel.bottom - 1);
+  } else {
+    // Narrow screens put the data panel under both diagrams, spanning the frame.
+    expect(layout.selectionBox.top).toBeGreaterThanOrEqual(Math.max(layout.mainBox.bottom, layout.mfPanel.bottom) - 1);
+    expect(Math.abs(layout.selectionBox.left - layout.mainBox.left)).toBeLessThanOrEqual(1);
+    expect(layout.selectionBox.width).toBeGreaterThanOrEqual(layout.mainBox.width + layout.mfPanel.width + 8);
   }
   // The main SVG keeps its 1000×760 viewBox ratio instead of a fixed pixel height.
   expect(Math.abs(layout.mainSvg.width / layout.mainSvg.height - 1000 / 760)).toBeLessThan(0.02);
@@ -161,9 +185,15 @@ test('both merged diagrams expand with the page instead of scrolling inside', as
   expect(parseFloat(layout.containerStyle.padding)).toBe(16);
   expect(layout.mfChrome.background).toBe('rgba(0, 0, 0, 0)');
   expect(layout.selectionChrome.background).toBe('rgba(0, 0, 0, 0)');
-  expect(layout.mfChrome.borderLeft).toBe('0px');
-  expect(layout.selectionChrome.borderTop).toBe('0px');
-  expect(layout.mfChrome.padding.startsWith('0px')).toBe(true);
+  expect(layout.mfChrome.borderTop).toBe('0px');
+  expect(layout.mfChrome.borderRight).toBe('0px');
+  expect(layout.mfChrome.borderBottom).toBe('0px');
+  expect(layout.mfChrome.paddingTop).toBe('0px');
+  expect(layout.mfChrome.paddingRight).toBe('0px');
+  expect(layout.mfChrome.paddingBottom).toBe('0px');
+  expect(layout.selectionChrome.borderTop).toBe('1px');
+  expect(layout.selectionChrome.borderLeft).toBe(wide ? '1px' : '0px');
+  expect(layout.selectionChrome.paddingTop).toBe('16px');
   // The source index closes the shared frame and spans both columns.
   expect(layout.sources.width).toBeGreaterThan(layout.mainSvg.width);
   expect(Math.abs(layout.sources.width - (layout.container.width - 22))).toBeLessThanOrEqual(2);
@@ -252,7 +282,7 @@ test('the merged view drops the F-pair row but keeps its mF interactions and the
   await expect(page.locator('#hfDiagFUpper')).toBeVisible();
 });
 
-test('desktop keeps the main diagram left and the mF/data rail right', async ({ page }, testInfo) => {
+test('wide desktop keeps the main diagram left with mF top-right and data bottom-right', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'Checks the wide desktop two-column layout.');
   await pick(page, 'T2');
   const main = await page.locator('.atlas-merged-main').boundingBox();
@@ -270,20 +300,93 @@ test('desktop keeps the main diagram left and the mF/data rail right', async ({ 
   })).toBe(true);
 });
 
-test('narrow screens stack main diagram, mF diagram and data without horizontal overflow', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'desktop-1440', 'Checks the stacked narrow layouts.');
+test('every viewport keeps the two diagrams side by side and moves data below when narrow', async ({ page }) => {
   await pick(page, 'T2');
   await expect(page.locator('#atlasMfPanel')).toBeVisible();
   const main = await page.locator('.atlas-merged-main').boundingBox();
   const mf = await page.locator('#atlasMfPanel').boundingBox();
   const details = await page.locator('#atlasSelectionPanel').boundingBox();
   expect(main && mf && details).toBeTruthy();
-  expect(mf.y).toBeGreaterThanOrEqual(main.y + main.height - 1);
-  expect(details.y).toBeGreaterThanOrEqual(mf.y + mf.height - 1);
+  // Main left, mF right: both stay on one row with a clear gap and level tops.
+  expect(mf.x).toBeGreaterThanOrEqual(main.x + main.width + 8);
+  expect(Math.abs(mf.y - main.y)).toBeLessThanOrEqual(1);
+  const wide = await page.evaluate(() => innerWidth >= 1400);
+  if (wide) {
+    expect(details.x).toBeGreaterThanOrEqual(main.x + main.width + 8);
+    expect(details.y).toBeGreaterThanOrEqual(mf.y + mf.height - 1);
+  } else {
+    // The data panel keeps the shared frame but spans the full row under both diagrams.
+    expect(details.y).toBeGreaterThanOrEqual(Math.max(main.y + main.height, mf.y + mf.height) - 1);
+    expect(Math.abs(details.x - main.x)).toBeLessThanOrEqual(1);
+    expect(details.width).toBeGreaterThanOrEqual(main.width + mf.width + 8);
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   expect(await page.evaluate(() => {
     const svg = document.querySelector('#atlasMfDiagram svg').getBoundingClientRect();
     const wrap = document.querySelector('#atlasMfDiagram').getBoundingClientRect();
     return svg.right <= wrap.right + 1 && svg.left >= wrap.left - 1;
   })).toBe(true);
+});
+
+test('360px and 320px keep both diagrams on one row without clipping or inner scrolling', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440', 'Sets explicit extra-narrow viewports.');
+  for (const width of [360, 320]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('./#secLevel');
+    await ready(page);
+    await pick(page, 'T2');
+    const geometry = await page.evaluate(() => {
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const metric = selector => {
+        const el = document.querySelector(selector);
+        const style = getComputedStyle(el);
+        return {
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          scrollHeight: el.scrollHeight,
+          clientHeight: el.clientHeight,
+          overflowX: style.overflowX,
+          overflowY: style.overflowY,
+        };
+      };
+      const main = rect('.atlas-merged-main');
+      const mf = rect('#atlasMfPanel');
+      const details = rect('#atlasSelectionPanel');
+      const viewport = rect('#atlasViewport');
+      const mfWrap = rect('#atlasMfDiagram');
+      const svg = rect('#levelDiagram');
+      return {
+        gap: mf.left - main.right,
+        topDelta: Math.abs(mf.top - main.top),
+        mainBottom: main.bottom,
+        mfBottom: mf.bottom,
+        detailsTop: details.top,
+        detailsLeft: details.left,
+        mainLeft: main.left,
+        detailsWidth: details.width,
+        mainWidth: main.width,
+        mfWidth: mf.width,
+        svgInside: svg.left >= viewport.left - 1 && svg.right <= viewport.right + 1 && svg.top >= viewport.top - 1 && svg.bottom <= viewport.bottom + 1,
+        mainMetric: metric('.atlas-merged-main'),
+        mfPanelMetric: metric('#atlasMfPanel'),
+        viewportMetric: metric('#atlasViewport'),
+        mfWrapMetric: metric('#atlasMfDiagram'),
+        pageWidth: document.documentElement.scrollWidth,
+        innerWidth,
+      };
+    });
+    expect(geometry.gap).toBeGreaterThanOrEqual(8);
+    expect(geometry.topDelta).toBeLessThanOrEqual(1);
+    expect(geometry.detailsTop).toBeGreaterThanOrEqual(Math.max(geometry.mainBottom, geometry.mfBottom) - 1);
+    expect(Math.abs(geometry.detailsLeft - geometry.mainLeft)).toBeLessThanOrEqual(1);
+    expect(geometry.detailsWidth).toBeGreaterThanOrEqual(geometry.mainWidth + geometry.mfWidth + 8);
+    expect(geometry.svgInside).toBe(true);
+    for (const region of [geometry.mainMetric, geometry.mfPanelMetric, geometry.viewportMetric, geometry.mfWrapMetric]) {
+      expect(region.overflowX).toBe('visible');
+      expect(region.overflowY).toBe('visible');
+      expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth + 1);
+      expect(region.scrollHeight).toBeLessThanOrEqual(region.clientHeight + 1);
+    }
+    expect(geometry.pageWidth).toBeLessThanOrEqual(geometry.innerWidth + 1);
+  }
 });
