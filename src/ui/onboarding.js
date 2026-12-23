@@ -1,4 +1,3 @@
-const storageKey = 'yb171.onboarding.556.v1';
 const exampleChannel = '0.5|0.5|1.5|1.5|1';
 const lineSelector = '#levelDiagram .transition-line[data-id="T2"]';
 const channelHitSelector = `#hfTransLines [data-channel-key="${exampleChannel}"]`;
@@ -26,7 +25,6 @@ function setText(element, text) {
 export function initOnboarding({ calculator }) {
   const find = selector => document.querySelector(selector);
   const open = find('#guideOpen');
-  const invite = find('#guideInvite');
   const card = find('#guideCard');
   const progress = card.querySelector('[data-guide-progress]');
   const title = card.querySelector('[data-guide-title]');
@@ -37,12 +35,6 @@ export function initOnboarding({ calculator }) {
   let step = 0;
   let feedback = '';
   let highlighted = new Set();
-
-  const isLanding = () => !location.hash || location.hash === '#top';
-  let seen = false;
-  try { seen = !!localStorage.getItem(storageKey); } catch { /* Storage can be disabled. */ }
-  invite.hidden = seen || !isLanding();
-  open.setAttribute('aria-expanded', 'false');
 
   function mark(elements) {
     const next = new Set(elements.filter(Boolean));
@@ -157,7 +149,6 @@ export function initOnboarding({ calculator }) {
   function start() {
     step = 1;
     feedback = '';
-    invite.hidden = true;
     card.hidden = false;
     document.documentElement.dataset.guideActive = 'true';
     open.setAttribute('aria-expanded', 'true');
@@ -165,25 +156,24 @@ export function initOnboarding({ calculator }) {
     locate();
   }
 
-  function dismiss(outcome) {
-    try { localStorage.setItem(storageKey, outcome); } catch { /* Dismissal still applies to this page. */ }
+  function dismiss() {
+    const focusTarget = open.getClientRects().length ? open : [...highlighted].find(
+      element => element.matches('button, input, select, [tabindex]') && element.getClientRects().length,
+    );
     step = 0;
-    invite.hidden = true;
     card.hidden = true;
     delete card.dataset.step;
     delete document.documentElement.dataset.guideActive;
     open.setAttribute('aria-expanded', 'false');
     mark([]);
-    open.focus({ preventScroll: true });
+    focusTarget?.focus({ preventScroll: true });
   }
 
   open.addEventListener('click', start);
-  invite.querySelector('[data-guide-start]').addEventListener('click', start);
-  invite.querySelector('[data-guide-skip]').addEventListener('click', () => dismiss('skipped'));
-  card.querySelector('[data-guide-close]').addEventListener('click', () => dismiss('closed'));
+  card.querySelector('[data-guide-close]').addEventListener('click', dismiss);
   locateButton?.addEventListener('click', locate);
   finish.addEventListener('click', () => {
-    if (step === 'complete') return dismiss('completed');
+    if (step === 'complete') return dismiss();
     if (step === 3 && matchesWorkpoint(calculator.getState())) {
       step = 'complete';
       render();
@@ -243,13 +233,10 @@ export function initOnboarding({ calculator }) {
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && step && !document.querySelector('dialog[open]')) {
       event.preventDefault();
-      dismiss('closed');
+      dismiss();
     } else if (!event.repeat && ['Enter', ' ', 'Spacebar'].includes(event.key)) {
       activateTransition(event);
     }
-  });
-  window.addEventListener('hashchange', () => {
-    if (!isLanding()) invite.hidden = true;
   });
   calculator.onChange(render);
   return {handleChannelSelection};

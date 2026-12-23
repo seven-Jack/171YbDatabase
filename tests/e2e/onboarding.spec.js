@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { CORE_TRANSITIONS, DATASET_MANIFEST, DATASET_VERSION } from '../../src/data/catalog.js';
 import { FORMULA_VERSION } from '../../src/physics/constants.js';
 import { createRecordLink } from '../../src/ui/record-links.js';
-import { goLevelsPage, openPolarizationDiagram } from './docs-sidebar.js';
+import { goLevelsPage, openPolarizationDiagram, sidebarLink } from './docs-sidebar.js';
 
 const transition = (page, id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
 const channel = (page, key) => page.locator(`#hfCGTableBody [data-channel-key="${key}"]`);
@@ -33,21 +33,12 @@ async function expectTargetInView(page, target) {
   expect(x < card.x || x > card.x + card.width || y < card.y || y > card.y + card.height).toBe(true);
 }
 
-test('a first visitor can skip, then reopen or close the guide without losing a workpoint', async ({ page }) => {
+test('the About guide can reopen or close without losing a workpoint', async ({ page }) => {
   await page.goto('./');
   await ready(page);
-  const invite = page.locator('#guideInvite');
   const card = page.locator('#guideCard');
-  const actions = page.locator('#top .hero-actions');
-  const open = actions.getByRole('button', { name: '新手向导' });
-  await expect(actions.locator('a, button')).toHaveText(['打开能级图', '检索数据库', '新手向导']);
-  await expect(invite).toBeVisible();
+  const open = page.locator('#aboutGuide').getByRole('button', { name: '新手向导' });
   await expect(card).toBeHidden();
-  await invite.locator('[data-guide-skip]').click();
-  await expect(invite).toBeHidden();
-  await page.reload();
-  await ready(page);
-  await expect(invite).toBeHidden();
 
   await transition(page, 'T3').press('Enter');
   await openPolarizationDiagram(page);
@@ -55,11 +46,13 @@ test('a first visitor can skip, then reopen or close the guide without losing a 
   await page.locator('#rpCalcP').fill('4');
   await page.locator('#rpCalcW').fill('75');
   const result = await page.locator('#rabiResult strong').innerText();
-  await goLevelsPage(page);
+  await sidebarLink(page, '[data-page-link="about"]').click();
   await open.click();
   await expectStep(page, 1);
   await card.locator('[data-guide-close]').click();
   await expect(card).toBeHidden();
+  await expect(transition(page, 'T2')).toBeFocused();
+  await sidebarLink(page, '[data-page-link="about"]').click();
   await open.click();
   await expectStep(page, 1);
   await page.keyboard.press('Escape');
@@ -72,10 +65,9 @@ test('a first visitor can skip, then reopen or close the guide without losing a 
 });
 
 test('the 556 nm guide advances through both diagrams to the real Rabi result', async ({ page, hasTouch }) => {
-  await page.goto('./');
+  await page.goto('./#aboutGuide');
   await ready(page);
-  await page.locator('#guideInvite [data-guide-start]').click();
-  await expect(page.locator('#guideInvite')).toBeHidden();
+  await page.locator('#guideOpen').click();
   await expectStep(page, 1);
   await expectTargetInView(page, transition(page, 'T2').locator('text').first());
   await transition(page, 'T3').press('Enter');
@@ -142,12 +134,11 @@ test('the 556 nm guide advances through both diagrams to the real Rabi result', 
   await expect(page.locator('#guideCard')).toBeHidden();
   await page.goto('./');
   await ready(page);
-  await expect(page.locator('#guideInvite')).toBeHidden();
   await expect(page.locator('#guideCard')).toBeHidden();
 });
 
 test('the highlighted hyperfine line can be chosen with the keyboard', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#aboutGuide');
   await ready(page);
   await page.locator('#guideOpen').press('Enter');
   await transition(page, 'T2').press('Enter');
@@ -164,7 +155,6 @@ test('the highlighted hyperfine line can be chosen with the keyboard', async ({ 
 test('a first visit directly to the Rabi section keeps the requested view', async ({ page }) => {
   await page.goto('./#secRabi');
   await ready(page);
-  await expect(page.locator('#guideInvite')).toBeHidden();
   await expect(page.locator('#guideCard')).toBeHidden();
   await expect(page).toHaveURL(/#secRabi$/);
 });
@@ -176,7 +166,6 @@ test('a first visit to a shared workpoint restores its inputs without opening th
   }, { datasetVersion: DATASET_VERSION, datasetHash: DATASET_MANIFEST.contentHash, formulaVersion: FORMULA_VERSION }, true);
   await page.goto(link);
   await ready(page);
-  await expect(page.locator('#guideInvite')).toBeHidden();
   await expect(page.locator('#guideCard')).toBeHidden();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', 'T3');
   await expect(page.locator('#rpCalcP')).toHaveValue('4');

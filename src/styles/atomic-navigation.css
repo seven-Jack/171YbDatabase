@@ -386,38 +386,6 @@
   #levelDiagram .transition-line :is(.trans-main-line, .trans-arrow) { forced-color-adjust: none; }
 }
 
-/* ---- Compact document opening: project mark, title, facts, entries ---- */
-#top.page-header {
-  padding: 0 0 16px;
-  margin: 0 0 20px;
-  border-bottom: 1px solid var(--docs-border);
-}
-#top .header-left { max-width: 820px; }
-#top h1.title {
-  margin: 0; font-size: 30px; line-height: 1.2;
-  font-weight: 650; letter-spacing: -.02em;
-}
-#top h1.title > span { margin-left: 6px; }
-#top .subtitle {
-  max-width: none; margin: 6px 0 0;
-  font-size: 14px; line-height: 1.6;
-}
-#top .header-facts {
-  display: flex; flex-wrap: wrap; gap: 4px 20px;
-  margin: 10px 0 0; color: var(--apple-label-3);
-  font-size: 12px; line-height: 1.6;
-}
-#top .header-facts > span { display: inline-flex; gap: 5px; }
-#top .header-facts b { color: var(--apple-label-2); font-weight: 600; }
-#top .hero-actions {
-  display: flex; align-items: center; flex-wrap: wrap;
-  gap: 6px; margin: 12px 0 0;
-}
-#top .hero-actions :is(a, button) {
-  min-height: 30px; padding: 4px 11px;
-  font-size: 12.5px; line-height: 1.4; border-radius: 6px;
-}
-
 /* ---- Compact text TOC: no nested cards, short indented links ---- */
 #docsMenu .docs-menu-group,
 #docsMenu .docs-menu-row { border-radius: 4px; }
@@ -455,8 +423,3 @@
   color: var(--apple-label);
 }
 #docsMenu .docs-menu-about { margin-top: 8px; padding-top: 8px; }
-
-@media (max-width: 760px) {
-  #top h1.title { font-size: 26px; }
-  #top .hero-actions :is(a, button) { min-height: 40px; }
-}

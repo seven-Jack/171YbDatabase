@@ -269,7 +269,6 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
   });
   const counts={core:CORE_TRANSITIONS.length,rydberg:rydbergRows.length,states:rydbergLevelRows.length,defects:QUANTUM_DEFECTS.length};
   tabButtons.forEach(button=>{const count=button.querySelector('.count');if(count)count.textContent=counts[button.dataset.tab];});
-  const metaCore=document.getElementById('metaCoreCount');if(metaCore)metaCore.textContent=`${counts.core} 条`;
   const list=document.getElementById('refList');
   if (list) list.innerHTML=REFERENCES.map(reference=>{
     const sourceId=reference.id||'ref-'+String(reference.num).padStart(2,'0');

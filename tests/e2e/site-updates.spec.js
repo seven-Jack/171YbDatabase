@@ -13,9 +13,6 @@ test('the homepage keeps no update log and About owns the complete, unique diary
   await ready(page);
   await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
   await expect(page.locator('#siteUpdates > summary, #recentUpdateList, #olderUpdateList, #siteUpdateHistory > ol')).toHaveCount(0);
-  await expect(page.locator('#top .site-updates, #top .hero-art, #top .meta-card, #top .header-right')).toHaveCount(0);
-  await expect(page.locator('#top .header-facts')).toBeVisible();
-
   await sidebarLink(page, '[data-page-link="about"]').click();
   await expect(page.locator('.docs-page[data-page="about"]')).toBeVisible();
   const diary = page.locator('#updateDiary');

@@ -220,83 +220,6 @@ button, input, select, textarea, summary, a { -webkit-tap-highlight-color: trans
 html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
 #selectionContext { top: 52px; }
 
-/* Hero: typography carries hierarchy; metrics remain a quiet content surface. */
-#top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 36px;
-  padding: 52px 0 38px;
-  margin: 0 0 30px;
-  border-bottom: 0;
-}
-#top .header-left { display: block; max-width: 780px; }
-#top .site-attribution {
-  margin: 0 0 10px;
-  color: var(--apple-blue);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: .08em;
-}
-#top h1.title {
-  margin: 0 0 12px;
-  color: var(--apple-label);
-  font-size: clamp(42px, 4.2vw, 62px);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -.055em;
-}
-#top h1.title > span { margin-left: 10px; }
-#top .subtitle { max-width: 700px; margin: 0; color: var(--apple-label-2); font-size: 17px; line-height: 1.65; }
-#top .site-updates { margin-top: 9px; --update-diary-ink: var(--apple-label-3); }
-#top .site-updates > summary { min-height: 34px; color: var(--apple-label-3); }
-#top .site-updates > summary:is(:hover, :focus-visible) { color: var(--apple-label); }
-.site-updates-history {
-  border-color: var(--apple-separator);
-  border-radius: var(--apple-radius-md);
-  background: color-mix(in srgb, var(--apple-surface) 88%, transparent);
-  color: var(--apple-label-2);
-  box-shadow: var(--apple-shadow-2);
-}
-.site-updates-history li { border-bottom-color: var(--apple-separator); }
-.site-updates-history li a:is(:hover, :focus-visible) { color: var(--apple-label); }
-#top .hero-actions { gap: 10px; margin: 21px 0 0; }
-#top .hero-actions :is(a, button) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  box-sizing: border-box;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--apple-fill);
-  color: var(--apple-label);
-  box-shadow: none;
-  font: 600 14px/1.4 var(--font-ui);
-  text-decoration: none;
-}
-#top .hero-actions :is(a, button):hover { border-color: transparent; background: var(--apple-fill-hover); color: var(--apple-label); }
-#top .hero-actions a:first-child { background: var(--apple-blue); color: #fff; }
-#top .hero-actions a:first-child:hover { background: var(--apple-blue-hover); color: #fff; }
-#top .hero-actions :is(a, button):active { transform: scale(.98); box-shadow: none; }
-#top .header-right {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  align-self: end;
-  gap: 0;
-  margin: 0;
-  padding: 5px;
-  border: 1px solid var(--apple-separator);
-  border-radius: var(--apple-radius-md);
-  background: var(--apple-surface);
-  box-shadow: var(--apple-shadow-1);
-}
-#top .meta-card { display: grid; gap: 3px; padding: 10px 17px; border: 0; background: transparent; }
-#top .meta-card + .meta-card { border-left: 1px solid var(--apple-separator); }
-#top .meta-card .label { margin: 0; color: var(--apple-label-3); font-size: 11px; }
-#top .meta-card .value { color: var(--apple-label); font-size: 15px; font-weight: 600; }
-
 /* Section hierarchy and reusable content surfaces. */
 .docs-page-heading {
   margin: 0 0 32px;
@@ -334,20 +257,6 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
 .selection-context-panel { border-color: var(--apple-separator); border-radius: var(--apple-radius-md); color: var(--apple-label); background: var(--apple-surface); box-shadow: var(--apple-shadow-2); }
 .selection-context-actions { border-color: var(--apple-separator); }
 .selection-context-actions a { color: var(--apple-blue); }
-
-#guideInvite {
-  margin: 0 0 18px;
-  padding: 16px 18px;
-  border: 1px solid color-mix(in srgb, var(--apple-blue) 22%, var(--apple-separator));
-  border-radius: var(--apple-radius-md);
-  background: linear-gradient(120deg, var(--apple-blue-tint), var(--apple-surface));
-  box-shadow: none;
-}
-.guide-wavelength { color: var(--apple-blue); }
-.guide-invite-copy, .guide-invite-copy strong { color: var(--apple-label); }
-.guide-invite-copy span { color: var(--apple-label-2); }
-.guide-invite-actions button:first-child { background: var(--apple-blue); color: #fff; }
-.guide-invite-actions button { min-height: 38px; border-radius: 9px; }
 
 .rydberg-selection,
 .hf-calc-panel,
@@ -751,10 +660,6 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
   }
   #selectionContext { top: calc(54px + env(safe-area-inset-top)); }
   html { scroll-padding-top: calc(70px + var(--selection-context-height)); }
-  #top { grid-template-columns: minmax(0,1fr); gap: 22px; padding: 34px 0 30px; margin-bottom: 24px; }
-  #top .header-right { justify-self: stretch; width: 100%; grid-template-columns: repeat(3, minmax(0,1fr)); }
-  #top .meta-card { min-width: 0; padding: 9px 12px; }
-  #top .meta-card .value { white-space: normal; }
   .section { scroll-margin-top: 76px; }
 }
 
@@ -767,25 +672,11 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
   .docs-menu > li.current > a:hover { padding-block: 12px; }
   .docs-menu > li > ul a { min-height: 44px; padding-block: 12px; }
   .docs-breadcrumbs > ol a { display: inline-flex; align-items: center; min-height: 44px; }
-  #top { padding: 29px 0 26px; }
-  #top h1.title { margin-bottom: 14px; font-size: clamp(36px, 11vw, 46px); line-height: 1.08; }
-  #top h1.title > span { margin-left: 6px; }
-  #top .subtitle { font-size: 17px; line-height: 1.55; }
-  #top .site-attribution { font-size: 11px; }
-  #top .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-  #top .hero-actions :is(a, button) { min-height: 44px; padding-inline: 12px; font-size: 14px; }
-  #top .hero-actions #guideOpen { grid-column: 1 / -1; }
-  #top .header-right { padding: 4px; border-radius: 14px; }
-  #top .meta-card { display: grid; align-content: start; gap: 3px; padding: 9px 8px; }
-  #top .meta-card .label { font-size: 11px; }
-  #top .meta-card .value { font-size: 13px; }
   .section { margin-bottom: 48px; }
   .section-head { margin-bottom: 16px; }
   .section-title { font-size: 28px; }
   #secLevel .diagram-click-guide { font-size: 15px; }
   .selection-context { margin: 0 0 25px; padding: 0 10px; border-radius: 12px; }
-  #guideInvite { padding: 15px; }
-  .guide-invite-actions button { min-height: 44px; }
   .rydberg-selection { padding: 16px; }
   #docsContent :is(input[type="number"], input[type="text"], input[type="search"], select, textarea):not(.chart-axis-max):not(.docs-search input),
   .calculation-toolbar :is(button, select),
@@ -827,11 +718,11 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .docs-sidebar, .docs-topbar, .docs-breadcrumbs, .selection-context, .site-updates-history {
+  .docs-sidebar, .docs-topbar, .docs-breadcrumbs, .selection-context {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .docs-breadcrumbs, .selection-context, .site-updates-history { background: var(--apple-surface); }
+  .docs-breadcrumbs, .selection-context { background: var(--apple-surface); }
   .docs-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .rabi-formula-panel::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -839,7 +730,6 @@ html { scroll-padding-top: calc(68px + var(--selection-context-height)); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  #top .hero-actions :is(a, button):active { transform: none; }
 }
 
 @media print {

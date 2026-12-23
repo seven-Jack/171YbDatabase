@@ -23,6 +23,17 @@ test.beforeEach(async ({ page }) => {
   await ready(page);
 });
 
+test('the default and energy-level entry lead directly to the atlas controls', async ({ page }) => {
+  for (const route of ['./#secLevel', './']) {
+    await page.goto(route);
+    await ready(page);
+    await expect(page.getByRole('heading', { level: 1, name: '能级与跃迁' })).toBeInViewport();
+    await expect(page.getByRole('form', { name: '里德堡跃迁选择' })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.page-header, .header-facts, .hero-actions, #guideInvite')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '新手向导' })).toHaveCount(0);
+  }
+});
+
 test('two selected transitions refresh the mF diagram and the data panel in place', async ({ page }) => {
   await pick(page, 'T2');
   await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();

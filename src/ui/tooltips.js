@@ -168,13 +168,5 @@ function attachInfoTooltip(el, title, source, derivation) {
 window.addEventListener('scroll', () => { if (infoTooltipTarget) positionInfoTooltip(infoTooltipTarget); }, true);
 window.addEventListener('resize', () => { if (infoTooltipTarget) positionInfoTooltip(infoTooltipTarget); });
 
-// Header meta card tooltips
-(function() {
-  attachInfoTooltip(document.getElementById('metaIonEnergy'), '¹⁷¹Yb 电离能', 'NIST ASD / 原子数据', 'E_i = 6.2541 eV，用于计算里德堡束缚能 E_b = E_i − E_n。');
-  attachInfoTooltip(document.getElementById('metaNuclearSpin'), '核自旋 I', '¹⁷¹Yb 稳定同位素', 'I = 1/2 → I(I+1) = 3/4；超精细总量子数 F = |J−I|, …, J+I。');
-  attachInfoTooltip(document.getElementById('metaCoreCount'), '核心跃迁数', '本页面数据表', '包含 ¹S₀↔¹P₁、¹S₀↔³P_J、³D₁↔³P_J 及65S激发，共8条核心跃迁。');
-})();
-
-
 return { tooltip, showTooltip, showCompactTooltip, moveTooltip, hideTooltip, scheduleTooltipHide, attachInfoTooltip, buildInfoHtml, showInfoTooltip, hideInfoTooltip, scheduleInfoTooltipHide };
 }

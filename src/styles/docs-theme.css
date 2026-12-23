@@ -594,17 +594,12 @@ input::placeholder { color: #808080; }
 #secRabi #rabiResult .result-validation { color: #2472a4; }
 
 /* onboarding.css */
-#guideOpen, #guideInvite, #guideCard { --guide-ink: #e5ebeb; --guide-paper: #404040; --guide-light: #665324; }
+#guideOpen, #guideCard { --guide-ink: #e5ebeb; --guide-paper: #404040; --guide-light: #665324; }
 #guideOpen { border-color: #c9c9c9; color: #404040; background-color: #edf0f2; }
 #guideOpen:is(:hover, [aria-expanded="true"]) { border-color: #404040; background: #e1e4e5; }
-#guideInvite, .guide-card-head { color: #404040; background: linear-gradient(110deg, #e5ebeb, #e1e4e5 62%, #edf0f2); }
-#guideInvite::before, .guide-card-head::before { background: repeating-radial-gradient(ellipse at 48% 116%, transparent 0 6px, #59582d61 6.4px 7px, transparent 7.4px 10px); }
-#guideInvite { border: 1px solid #9b9b9b; }
-.guide-wavelength { border-inline-end: 1px solid #40404073; }
-.guide-invite-copy span { color: #404040; }
-#guideInvite [data-guide-start] { color: #e5ebeb; border-color: #404040; }
-#guideInvite [data-guide-start]:hover { background: #fcfcfc; }
-#guideInvite [data-guide-skip]:hover, #guideCard [data-guide-close]:hover { background: #40404017; }
+.guide-card-head { color: #404040; background: linear-gradient(110deg, #e5ebeb, #e1e4e5 62%, #edf0f2); }
+.guide-card-head::before { background: repeating-radial-gradient(ellipse at 48% 116%, transparent 0 6px, #59582d61 6.4px 7px, transparent 7.4px 10px); }
+#guideCard [data-guide-close]:hover { background: #40404017; }
 #guideCard { border: 1px solid #404040; box-shadow: 0 10px 38px rgba(31, 41, 51, 0.0539); }
 #guideCard [data-guide-progress] { color: #404040; }
 .guide-track::before { background: #808080; }
@@ -629,18 +624,6 @@ html[data-guide-active="true"] #secLevel button.guide-target, html[data-guide-ac
 #secRabi .chart-presentation-fields :is(select, input, button) { border: 1px solid #808080; }
 
 /* research-desk.css */
-#top .subtitle { color: #404040; }
-#top .site-updates { --update-diary-ink: rgba(64, 64, 64, 0.64); }
-#top .site-updates > summary:is(:hover, :focus-visible) { color: rgba(64, 64, 64, 0.88); }
-.site-updates-history { border: 1px solid rgba(128, 128, 128, 0.45); background: rgba(243, 246, 246, 0.82); box-shadow: 0 8px 28px rgba(31, 41, 51, 0.084); }
-.site-updates-history li { border-bottom: 1px solid rgba(128, 128, 128, 0.24); }
-.site-updates-history li a:is(:hover, :focus-visible) { color: rgba(64, 64, 64, 0.88); }
-.site-updates :is(summary, .site-updates-history):focus-visible { outline: 2px solid #2472a4; }
-#top .header-right { background: #f3f6f6e8; }
-.hero-actions a { border: 1px solid #c9c9c9; color: #404040; background: #f3f6f6; }
-.hero-actions a:first-child { color: #404040; border-color: #6ab0de; background: #6ab0de; }
-.hero-actions a:hover { border-color: #404040; }
-.hero-actions a:first-child:hover { background: #d6d6d6; }
 #rabiResult:focus-visible { outline: 2px solid #2472a4; }
 #rabiResult .result-channel-mode { color: #404040; }
 #rabiResult .result-channel { color: #404040; }
@@ -649,7 +632,7 @@ html[data-guide-active="true"] #secLevel button.guide-target, html[data-guide-ac
 .saved-record-view, .state-conventions { background: #f3f6f6; color: #404040; border: 1px solid #d6d6d6; }
 .saved-record-view summary, .state-conventions summary { color: #404040; }
 .saved-record-view :is(dt, strong) { color: #404040; }
-.hero-actions a:focus-visible, :is(.saved-record-view,.state-conventions) :focus-visible, #sectionNav :focus-visible { outline: 2px solid #2472a4; }
+:is(.saved-record-view,.state-conventions) :focus-visible, #sectionNav :focus-visible { outline: 2px solid #2472a4; }
 @media (max-width: 540px) {
   #secCalc .cg-table tbody tr { border-bottom: 1px solid #d6d6d6; }
   #secCalc .cg-table tbody td::before { color: #404040; }

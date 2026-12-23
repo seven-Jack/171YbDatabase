@@ -1,24 +1,4 @@
 /* Page chrome and working layout around the published scientific diagram. */
-#top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  padding: 26px 0 18px;
-  margin: 0;
-}
-/* The decorative atom field (assets/quantum-field.svg) competed with the title; data starts at #secLevel.
-   [aria-hidden] outranks research-desk.css, which re-shows the art on narrow screens. */
-#top .hero-art[aria-hidden=true] { display: none; }
-#top h1 {
-  gap: 4px 12px;
-  font-size: clamp(28px, 3.1vw, 42px);
-  margin-bottom: 6px;
-}
-#top .header-right { flex-wrap: wrap; gap: 4px 0; margin: 0; }
-#top .meta-card { display: flex; flex: none; align-items: baseline; gap: 6px; padding: 0 12px; }
-#top .meta-card:first-child { padding-left: 0; }
-#top .meta-card .label { color: var(--ui-muted); font-size: 12px; margin: 0; }
-#top .meta-card .value { color: var(--text-1); font-size: 13px; font-variant-numeric: tabular-nums; }
 #sectionNav {
   min-height: 48px;
   padding: 0;
@@ -96,11 +76,6 @@
   #atlasViewport .transition-line[aria-disabled="true"] .hit-zone { pointer-events: none !important; }
 }
 @media (max-width: 640px) {
-  #top { gap: 9px; padding: 18px 0 14px; }
-  #top .hero-art { display: none; }
-  #top .hero-title-text { flex-basis: auto; }
-  #top .meta-card { padding-inline: 7px; gap: 4px; }
-  #top .meta-card .label, #top .meta-card .value { font-size: 11px; }
   #sectionNav { min-height: 44px; gap: clamp(4px, 1.8vw, 12px); }
   #sectionNav a, #sectionNav .nav-secondary { min-height: 44px; font-size: 12px; }
   #secLevel { padding-block-start: 16px; }

@@ -37,8 +37,7 @@ export function initWorkflowNavigation(calculator) {
       const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
       return section.getBoundingClientRect().top <= anchorInset + margin + 2;
     }).at(-1);
-    // At the top of an unanchored document the hero precedes the first section;
-    // keep that first section identified without inventing a location elsewhere.
+    // Identify the first section before it reaches the anchor snap line.
     const active = reached ?? ((!location.hash || location.hash === '#top')
       ? visible.find(section => pageOf(section) === currentPage()) : null);
     for (const link of links) {
