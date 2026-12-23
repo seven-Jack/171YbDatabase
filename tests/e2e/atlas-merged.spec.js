@@ -116,6 +116,7 @@ test('the selection strip sticks below the live header and leaves atlas deep lin
     ['rydbergSelection', '#rydbergN'],
     ['levelDiagram', '#levelDiagram'],
     ['atlasMfPanel', '#atlasMfPolSeg [data-pol="sigmap"]'],
+    ['atlasMfCoefficients', '#atlasMfCoefficientTitle'],
     ['atlasSelectionPanel', '#atlasSelectionTitle'],
     ['ryd65HyperfineData', '#ryd65HyperfineData > summary'],
   ]) {
@@ -456,18 +457,87 @@ test('the merged view drops the F-pair row but keeps its mF interactions and the
   await expect(page.locator('#hfDiagFUpper')).toBeVisible();
 });
 
-test('wide desktop keeps main above mF on the left and data top-aligned on the right', async ({ page }, testInfo) => {
+test('atlas angular factors follow the current F pair and match the full tools table and plotted values', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  const table = page.getByRole('table', { name: /分量系数/ });
+  const rows = page.locator('#atlasMfCoefficientRows');
+  const full = page.locator('#hfCGTableBody');
+  const pair = page.locator('#atlasMfCoefficientPair');
+  const strip = page.locator('#selectionContext');
+  const graph = page.locator('#atlasMfDiagram');
+  const readFactors = body => body.locator('tr[data-key]').evaluateAll(items =>
+    items.map(row => [row.dataset.key, row.cells[3].textContent.trim()]));
+  const checkPair = async (upper, count, fullCount) => {
+    await expect(table).toBeVisible();
+    await expect(table.getByRole('columnheader')).toHaveCount(4);
+    await expect(pair).toHaveText(`F = 1/2 → F′ = ${upper === 1.5 ? '3/2' : '1/2'}`);
+    await expect(rows.locator('tr[data-key]')).toHaveCount(count);
+    await expect(full.locator('tr[data-key]')).toHaveCount(fullCount);
+    const factors = await readFactors(rows);
+    expect(factors).toEqual((await readFactors(full)).filter(([key]) => key.split('|')[2] === String(upper)));
+    const labels = Object.fromEntries(await graph.locator('.hf-trans-cg[data-key]').evaluateAll(items =>
+      items.map(item => [item.dataset.key, item.textContent.trim()])));
+    for (const [key, value] of factors.filter(([key]) => key in labels)) expect(labels[key]).toBe(value);
+    return factors;
+  };
+
+  await pick(page, 'T2');
+  expect((await checkPair(0.5, 4, 10)).map(([, value]) => value)).toContain('−1/3');
+  const t2Channel = '0.5|0.5|1.5|1.5|1';
+  await page.locator('#atlasMfPolSeg [data-pol="sigmap"]').click();
+  await graph.locator(`[data-channel-key="${t2Channel}"]`).press('Enter');
+  await checkPair(1.5, 6, 10);
+  await expect(rows.locator(`[data-channel-key="${t2Channel}"]`)).toHaveAttribute('aria-pressed', 'true');
+
+  await pick(page, 'T3');
+  expect((await checkPair(0.5, 4, 4)).map(([, value]) => value)).toContain('−√6/6');
+  const t3Channel = rows.locator('[data-channel-key="0.5|0.5|0.5|-0.5|-1"]');
+  await t3Channel.press('Space');
+  await expect(t3Channel).toBeFocused();
+  await expect(t3Channel).toHaveAttribute('aria-pressed', 'true');
+  await expect(graph.locator('[data-channel-key="0.5|0.5|0.5|-0.5|-1"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#atlasMfRule')).toContainText('−1');
+  await expect(strip.locator('[data-selection-channel]')).toContainText('σ⁻');
+  await expect(page).toHaveURL(/#secLevel$/);
+
+  await pick(page, 'NS-65-F32');
+  await checkPair(1.5, 6, 10);
+  await page.locator('#rydbergFp').selectOption('0.5');
+  await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F12');
+  await checkPair(0.5, 4, 10);
+  await page.goto('./#secCalc');
+  await expect(table).toBeHidden();
+  await expect(page.locator('#hfCGTable')).toBeVisible();
+  await expect(full.locator('tr[data-key]')).toHaveCount(10);
+  await expect(full.locator('tr[data-key="0.5|0.5|1.5|1.5|1"] td').last()).toHaveText('−1.745127e-3 ea₀');
+
+  await page.goto('./#secLevel');
+  await pick(page, 'T4');
+  await expect(rows.locator('tr[data-key]')).toHaveCount(0);
+  await expect(rows).toContainText('尚未收录按 F 分辨的超精细诱导 E1 矩阵元');
+  expect(errors).toEqual([]);
+});
+
+test('wide desktop aligns the main diagram with data and the mF diagram with its coefficient table', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'Checks the wide desktop two-column layout.');
   await pick(page, 'T2');
   const main = await page.locator('.atlas-merged-main').boundingBox();
   const mf = await page.locator('#atlasMfPanel').boundingBox();
   const details = await page.locator('#atlasSelectionPanel').boundingBox();
-  expect(main && mf && details).toBeTruthy();
+  const coeff = await page.locator('#atlasMfCoefficients').boundingBox();
+  const plot = await page.locator('#atlasMfDiagram').boundingBox();
+  const table = await page.locator('.atlas-cg-table').boundingBox();
+  expect(main && mf && details && coeff && plot && table).toBeTruthy();
   expect(mf.y).toBeGreaterThanOrEqual(main.y + main.height + 16);
   expect(Math.abs(mf.x - main.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(mf.width - main.width)).toBeLessThanOrEqual(1);
   expect(details.x).toBeGreaterThanOrEqual(main.x + main.width + 8);
   expect(Math.abs(details.y - main.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(coeff.x - details.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(coeff.y - mf.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(table.y - plot.y)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   expect(await page.evaluate(() => {
     const svg = document.querySelector('#atlasMfDiagram svg').getBoundingClientRect();
@@ -495,8 +565,9 @@ test('every viewport keeps main above mF and stacks data below when narrow', asy
     expect(details.x).toBeGreaterThanOrEqual(main.x + main.width + 8);
     expect(Math.abs(details.y - main.y)).toBeLessThanOrEqual(1);
   } else {
-    // The data panel keeps the shared frame and follows both diagrams in order.
-    expect(details.y).toBeGreaterThanOrEqual(mf.y + mf.height + 16);
+    const coeff = await page.locator('#atlasMfCoefficients').boundingBox();
+    expect(coeff.y).toBeGreaterThanOrEqual(mf.y + mf.height + 16);
+    expect(details.y).toBeGreaterThanOrEqual(coeff.y + coeff.height + 16);
     expect(Math.abs(details.x - main.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(details.width - main.width)).toBeLessThanOrEqual(1);
   }
@@ -508,7 +579,7 @@ test('every viewport keeps main above mF and stacks data below when narrow', asy
   })).toBe(true);
 });
 
-test('360px and 320px keep main above mF above data without clipping or inner scrolling', async ({ page }, testInfo) => {
+test('360px and 320px stack both diagrams, coefficients and data without clipping or inner scrolling', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'Sets explicit extra-narrow viewports.');
   for (const width of [360, 320]) {
     await page.setViewportSize({ width, height: 780 });
@@ -531,6 +602,7 @@ test('360px and 320px keep main above mF above data without clipping or inner sc
       };
       const main = rect('.atlas-merged-main');
       const mf = rect('#atlasMfPanel');
+      const coeff = rect('#atlasMfCoefficients');
       const details = rect('#atlasSelectionPanel');
       const viewport = rect('#atlasViewport');
       const mfWrap = rect('#atlasMfDiagram');
@@ -539,6 +611,10 @@ test('360px and 320px keep main above mF above data without clipping or inner sc
         mainBottom: main.bottom,
         mfTop: mf.top,
         mfBottom: mf.bottom,
+        coefficientTop: coeff.top,
+        coefficientBottom: coeff.bottom,
+        coefficientLeft: coeff.left,
+        coefficientWidth: coeff.width,
         detailsTop: details.top,
         mainLeft: main.left,
         mfLeft: mf.left,
@@ -550,6 +626,7 @@ test('360px and 320px keep main above mF above data without clipping or inner sc
         svgInside: svg.left >= viewport.left - 1 && svg.right <= viewport.right + 1 && svg.top >= viewport.top - 1 && svg.bottom <= viewport.bottom + 1,
         mainMetric: metric('.atlas-merged-main'),
         mfPanelMetric: metric('#atlasMfPanel'),
+        coefficientMetric: metric('#atlasMfCoefficients'),
         viewportMetric: metric('#atlasViewport'),
         mfWrapMetric: metric('#atlasMfDiagram'),
         pageWidth: document.documentElement.scrollWidth,
@@ -558,13 +635,16 @@ test('360px and 320px keep main above mF above data without clipping or inner sc
     });
     expect(geometry.columns.trim().split(/\s+/)).toHaveLength(1);
     expect(geometry.mfTop).toBeGreaterThanOrEqual(geometry.mainBottom + 16);
-    expect(geometry.detailsTop).toBeGreaterThanOrEqual(geometry.mfBottom + 16);
+    expect(geometry.coefficientTop).toBeGreaterThanOrEqual(geometry.mfBottom + 16);
+    expect(geometry.detailsTop).toBeGreaterThanOrEqual(geometry.coefficientBottom + 16);
     expect(Math.abs(geometry.mfLeft - geometry.mainLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.coefficientLeft - geometry.mainLeft)).toBeLessThanOrEqual(1);
     expect(Math.abs(geometry.detailsLeft - geometry.mainLeft)).toBeLessThanOrEqual(1);
     expect(Math.abs(geometry.mfWidth - geometry.mainWidth)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.coefficientWidth - geometry.mainWidth)).toBeLessThanOrEqual(1);
     expect(Math.abs(geometry.detailsWidth - geometry.mainWidth)).toBeLessThanOrEqual(1);
     expect(geometry.svgInside).toBe(true);
-    for (const region of [geometry.mainMetric, geometry.mfPanelMetric, geometry.viewportMetric, geometry.mfWrapMetric]) {
+    for (const region of [geometry.mainMetric, geometry.mfPanelMetric, geometry.coefficientMetric, geometry.viewportMetric, geometry.mfWrapMetric]) {
       expect(region.overflowX).toBe('visible');
       expect(region.overflowY).toBe('visible');
       expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth + 1);

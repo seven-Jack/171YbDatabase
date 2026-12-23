@@ -166,7 +166,7 @@
     <div class="section-head">
       <div class="section-heading">
         <h1 class="section-title">能级与跃迁</h1>
-        <p class="diagram-click-guide">点选跃迁线，右侧同步显示 m<sub>F</sub> 分量图、现有数据与性质。</p>
+        <p class="diagram-click-guide">点选跃迁线，同步查看 m<sub>F</sub> 分量图、系数、现有数据与性质。</p>
       </div>
     </div>
     <aside id="selectionContext" class="selection-context" aria-label="当前计算对象" hidden>
@@ -223,8 +223,9 @@
     </div>
     </div>
     <section class="hf-calc-panel atlas-mf-panel" id="atlasMfPanel" aria-labelledby="atlasMfTitle">
+      <div>
         <div class="workspace-panel-head">
-          <h3 id="atlasMfTitle" tabindex="-1">所选跃迁 · m<sub>F</sub> 分量</h3>
+          <h3 id="atlasMfTitle" tabindex="-1"><span>所选跃迁 · m<sub>F</sub> 分量</span></h3>
         </div>
         <p class="atlas-mf-context" id="atlasMfContext" aria-live="polite">选择一条跃迁，查看其允许的超精细通道。</p>
         <div class="hf-trans-toolbar">
@@ -236,11 +237,26 @@
           </div>
           <span class="hf-trans-rule" id="atlasMfRule">Δm<sub>F</sub> = 0</span>
         </div>
+      </div>
+      <div>
         <div class="trans-lines-wrap" id="atlasMfDiagram">
           <div class="trans-empty">选择跃迁后自动显示超精细跃迁图</div>
         </div>
-        <div class="channel-color-key"><span><i></i>可选通道</span><span><i></i>当前通道</span><small>点击连线，在下方同步查看该通道</small></div>
-      </section>
+        <div class="channel-color-key"><span><i></i>可选通道</span><span><i></i>当前通道</span><small>点选连线或系数表中的分量</small></div>
+      </div>
+    </section>
+    <section class="hf-calc-panel atlas-mf-coefficients" id="atlasMfCoefficients" aria-labelledby="atlasMfCoefficientTitle">
+      <div>
+        <div class="workspace-panel-head"><h3 id="atlasMfCoefficientTitle"><span>m<sub>F</sub> 分量系数</span></h3></div>
+        <p class="atlas-mf-context" id="atlasMfCoefficientPair"></p>
+      </div>
+      <table class="cg-table atlas-cg-table" aria-labelledby="atlasMfCoefficientTitle" aria-describedby="atlasMfCoefficientPair">
+        <thead>
+          <tr><th scope="col">初态 m<sub>F</sub></th><th scope="col">末态 m<sub>F</sub>′</th><th scope="col">偏振</th><th scope="col">角向因子<span>M<sub>fi</sub> / d<sub>reduced</sub></span></th></tr>
+        </thead>
+        <tbody id="atlasMfCoefficientRows"></tbody>
+      </table>
+    </section>
       <section class="hf-calc-panel atlas-selection-panel" id="atlasSelectionPanel" aria-labelledby="atlasSelectionTitle">
         <div class="workspace-panel-head">
           <h3 id="atlasSelectionTitle" tabindex="-1">所选跃迁 · 数据与性质</h3>

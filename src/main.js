@@ -61,10 +61,10 @@ export function start() {
   let onboarding;
   const calculator=initHyperfineCalculator(data,tooltips,{onChannelSelected(origin){
     tooltips.hideTooltip();
-    if (onboarding?.handleChannelSelection(origin)) return;
+    if (onboarding?.handleChannelSelection(origin === 'atlas-table' ? 'table' : origin)) return;
     // The atlas panel keeps the selected channel beside the main diagram; the
     // calculation workspace still enters the Rabi result as before.
-    if (origin === 'atlas-diagram') return;
+    if (origin === 'atlas-diagram' || origin === 'atlas-table') return;
     enterRabiResult();
   }});
   const charts=initRabiCharts(calculator,tooltips);
@@ -95,8 +95,8 @@ export function start() {
     enterPolarizationDiagram:createChannelNavigation({destination:polarizationDiagram,hideTooltip:tooltips.hideTooltip})});
   diagramNavigation=initDiagramNavigation({svg:levelDiagram,transitions:atlasTransitions,calculator,selectionId,
     destination:document.getElementById('atlasMfPanel'),navigate:false,
-    groupLabel:'¹⁷¹Yb 能级与跃迁图，选择跃迁线，右侧同步显示 mF 分量图、现有数据与性质。',
-    lineAction:'选择并在右侧同步显示 mF 分量与数据',
+    groupLabel:'¹⁷¹Yb 能级与跃迁图，选择跃迁线，同步查看 mF 分量图、系数、数据与性质。',
+    lineAction:'选择并同步查看 mF 分量、系数与数据',
     hideTooltip:tooltips.hideTooltip,closeLevelDetails});
   document.getElementById('hfsClose').addEventListener('click',()=>{
     closeLevelDetails();

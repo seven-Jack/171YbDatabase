@@ -104,12 +104,14 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       upper: document.getElementById('atlasMfFUpper'),
       pol: document.getElementById('atlasMfPolSeg'),
       rule: document.getElementById('atlasMfRule'),
-      controls: 'atlasSelectionDetails',
-      actionLabel: '选择跃迁线，在下方查看该通道数据',
+      controls: 'atlasMfCoefficientRows atlasSelectionDetails',
+      actionLabel: '选择跃迁线，同步查看角向因子和通道数据',
       compact: true,
     },
   ].filter(view => view.root);
   const elCGTableBody = document.getElementById('hfCGTableBody');
+  const atlasCGTableBody = document.getElementById('atlasMfCoefficientRows');
+  const atlasCGPair = document.getElementById('atlasMfCoefficientPair');
 
   // ---- Format helpers ----
 
@@ -764,43 +766,49 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     elTL.appendChild(svg);
   }
 
-  // ---- Render CG table as a transition list with CG coefficient column ----
-  function renderCGTable() {
-    const focusedChannel = elCGTableBody.querySelector('button:focus')?.dataset.channelKey;
-    const channels = computeCGChannels();
+  // Both tables use the signed angular factor plotted next to each mF line.
+  function renderCGTable(body, channels, atlas = false) {
+    const focusedChannel = body.querySelector('button:focus')?.dataset.channelKey;
     if (!channels.length) {
-      const reason = state.transition?.id === 'T4' ? T4_E1_UNAVAILABLE : 'E1 禁戒 (J=0 ↔ J′=0 或约化矩阵元为零)';
-      elCGTableBody.innerHTML = `<tr><td colspan="5" style="padding:16px;color:var(--text-2)">${reason}</td></tr>`;
+      const reason = state.transition?.id === 'T4' ? T4_E1_UNAVAILABLE
+        : atlas ? '当前跃迁的 F → F′ 无可用角向因子。' : 'E1 禁戒 (J=0 ↔ J′=0 或约化矩阵元为零)';
+      body.innerHTML = atlas ? `<tr><td colspan="4" class="coefficient-empty">${reason}</td></tr>`
+        : `<tr><td colspan="5" style="padding:16px;color:var(--text-2)">${reason}</td></tr>`;
       return;
     }
     const selKey = state.selectedChannel ? channelKey(state.selectedChannel) : null;
     const hfMode = isHfInduced();
     const branchMode = !!state.transition.fReducedDipoles;
+    const controls = atlas ? 'atlasMfDiagram atlasSelectionDetails' : 'rabiResult';
+    const action = atlas ? '选择此分量' : '查看此通道的 Rabi 结果';
     let html = '';
     for (const ch of channels) {
       const key = channelKey(ch);
       const cls = key === selKey ? 'selected-cg' : '';
-      const angCell = formatCG(ch.angFactor);
-      const matCell = hfMode || branchMode
-        ? '<span style="font-family:var(--mono);color:var(--accent)">' + (ch.matEl >= 0 ? '+' : '−') + Math.abs(ch.matEl).toExponential(branchMode ? 6 : 2) + '</span>'
-        : '<span style="font-family:var(--mono)">' + (ch.matEl >= 0 ? '+' : '−') + Math.abs(ch.matEl).toFixed(4) + '</span>';
+      const lower = atlas ? mStr(ch.m) : `|F=${fStr(ch.F)}, m<sub>F</sub>=${mStr(ch.m)}⟩`;
+      const upper = atlas ? mStr(ch.mp) : `|F′=${fStr(ch.Fp)}, m<sub>F</sub>′=${mStr(ch.mp)}⟩`;
       html += `<tr class="${cls}" data-key="${key}">
-        <td><button type="button" class="channel-select" data-channel-key="${key}" aria-label="从 F=${fraction(ch.F)}，mF=${magnetic(ch.m)} 到 F′=${fraction(ch.Fp)}，mF′=${magnetic(ch.mp)}，${polLabel(ch.q)}" aria-pressed="${key === selKey}" aria-controls="rabiResult" title="查看此通道的 Rabi 结果">|F=${fStr(ch.F)}, m<sub>F</sub>=${mStr(ch.m)}⟩</button></td>
-        <td>|F′=${fStr(ch.Fp)}, m<sub>F</sub>′=${mStr(ch.mp)}⟩</td>
+        <td><button type="button" class="channel-select" data-channel-key="${key}" aria-label="从 F=${fraction(ch.F)}，mF=${magnetic(ch.m)} 到 F′=${fraction(ch.Fp)}，mF′=${magnetic(ch.mp)}，${polLabel(ch.q)}" aria-pressed="${key === selKey}" aria-controls="${controls}" title="${action}">${lower}</button></td>
+        <td>${upper}</td>
         <td>${polLabel(ch.q)}</td>
-        <td style="font-family:var(--mono)">${angCell}</td>
-        <td>${matCell} <span style="color:var(--text-2);font-size:12px">ea₀</span></td>
-      </tr>`;
+        <td style="font-family:var(--mono)">${formatCG(ch.angFactor)}</td>`;
+      if (!atlas) {
+        const matCell = hfMode || branchMode
+          ? '<span style="font-family:var(--mono);color:var(--accent)">' + (ch.matEl >= 0 ? '+' : '−') + Math.abs(ch.matEl).toExponential(branchMode ? 6 : 2) + '</span>'
+          : '<span style="font-family:var(--mono)">' + (ch.matEl >= 0 ? '+' : '−') + Math.abs(ch.matEl).toFixed(4) + '</span>';
+        html += `<td>${matCell} <span style="color:var(--text-2);font-size:12px">ea₀</span></td>`;
+      }
+      html += '</tr>';
     }
-    elCGTableBody.innerHTML = html;
-    Array.from(elCGTableBody.rows).forEach((row, index) => {
+    body.innerHTML = html;
+    Array.from(body.rows).forEach((row, index) => {
       const channel = channels[index];
       row.addEventListener('click', event => {
         // Let researchers select and copy cell text without activating the row.
         const selection = window.getSelection();
         if (!event.target.closest('button') && selection && !selection.isCollapsed && selection.containsNode(row, true)) return;
         state.pol = channel.q === 0 ? 'pi' : channel.q === 1 ? 'sigmap' : 'sigmam';
-        selectHFChannel(channel, 'table');
+        selectHFChannel(channel, atlas ? 'atlas-table' : 'table');
       });
       if (channelKey(channel) === focusedChannel) row.querySelector('button').focus({preventScroll:true});
     });
@@ -815,8 +823,16 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     const { dEff } = computeDEff();
     state.dEff = dEff;
 
-    // CG table
-    renderCGTable();
+    const channels = computeCGChannels();
+    renderCGTable(elCGTableBody, channels);
+    if (atlasCGTableBody) {
+      // The tools table includes both saved Rydberg branches. The atlas table
+      // follows the selected record and F pair, even when the diagram shows both.
+      const selectedRecord = state.transition?.n === undefined ? channels : angularChannels(state);
+      const selectedPair = selectedRecord.filter(ch => ch.F === state.F_lower && ch.Fp === state.F_upper);
+      atlasCGPair.textContent = `F = ${fStr(state.F_lower)} → F′ = ${fStr(state.F_upper)}`;
+      renderCGTable(atlasCGTableBody, selectedPair, true);
+    }
     // Transition lines (π / σ⁺ / σ⁻)
     renderTransitionLines();
     store.publish();
