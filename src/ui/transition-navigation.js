@@ -1,7 +1,9 @@
 const activeNavigations=new WeakMap();
 
-/** Use the plotted transition itself as the selection and workspace entry. */
-export function initDiagramNavigation({svg,transitions=[],calculator,destination,hideTooltip,closeLevelDetails,selectionId}={}) {
+/** Use the plotted transition itself as the selection and workspace entry.
+ *  `navigate:false` keeps the reader on the atlas page and refreshes the paired
+ *  mF/detail panels in place instead of route-jumping to the tools page. */
+export function initDiagramNavigation({svg,transitions=[],calculator,destination,hideTooltip,closeLevelDetails,selectionId,navigate=true,onSelect,groupLabel,lineAction}={}) {
   if (!svg||!destination||!calculator) return Object.freeze({destroy(){}});
   if (activeNavigations.has(svg)) return activeNavigations.get(svg);
   const records=new Map(transitions.map(transition=>[transition.id,transition]));
@@ -11,7 +13,7 @@ export function initDiagramNavigation({svg,transitions=[],calculator,destination
   const remember=element=>saved.set(element,new Map(attributes.map(name=>[name,element.getAttribute(name)])));
   remember(svg);
   svg.setAttribute('role','group');
-  svg.setAttribute('aria-label','¹⁷¹Yb 能级与跃迁图，选择跃迁线进入偏振分量图。');
+  svg.setAttribute('aria-label',groupLabel || '¹⁷¹Yb 能级与跃迁图，选择跃迁线进入偏振分量图。');
   const unavailable=line=>line.hidden||line.style?.pointerEvents==='none'||line.getAttribute('aria-hidden')==='true';
   const syncAvailability=()=>knownLines.forEach(line=>{
     const disabled=unavailable(line);
@@ -32,7 +34,7 @@ export function initDiagramNavigation({svg,transitions=[],calculator,destination
       const transition=records.get(line.dataset.id);
       const wavelength=transition.n === undefined ? transition.wavelength_vac_nm : transition.wavelength_vac_nm.toFixed(5);
       line.setAttribute('role','button');
-      line.setAttribute('aria-label',`${transition.id} · ${transition.lower} → ${transition.upper} · ${wavelength} nm，选择并跳转到偏振分量图`);
+      line.setAttribute('aria-label',`${transition.id} · ${transition.lower} → ${transition.upper} · ${wavelength} nm，${lineAction || '选择并跳转到偏振分量图'}`);
       line.setAttribute('aria-controls',destination.id);
       line.setAttribute('aria-pressed',String(line.dataset.id===currentId));
     }
@@ -55,6 +57,10 @@ export function initDiagramNavigation({svg,transitions=[],calculator,destination
     if (calculator.getState?.().transition?.id !== line.dataset.id) calculator.loadTransition(records.get(line.dataset.id));
     hideTooltip?.();
     closeLevelDetails?.();
+    if (!navigate) {
+      onSelect?.(records.get(line.dataset.id),line);
+      return;
+    }
     const hash=`#${destination.id}`;
     if (view?.history?.pushState&&view?.location?.hash!==hash) view.history.pushState(null,'',hash);
     else if (view?.history?.replaceState) view.history.replaceState(null,'',hash);

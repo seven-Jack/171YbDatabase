@@ -209,7 +209,7 @@
     <div class="section-head">
       <div class="section-heading">
         <h2 class="section-title">能级与跃迁</h2>
-        <p class="diagram-click-guide">点选跃迁线，进入偏振分量图。</p>
+        <p class="diagram-click-guide">点选跃迁线，右侧同步显示 m<sub>F</sub> 分量图、现有数据与性质。</p>
       </div>
     </div>
     <div id="guideInvite" hidden>
@@ -234,6 +234,8 @@
       <span class="rydberg-conditions" id="rydbergEntryHint">输入 n 或 ν，匹配后自动跳到偏振分量图。</span>
       <span id="rydbergInputMessage" role="status"></span>
     </form>
+    <div class="atlas-merged-layout">
+    <div class="atlas-merged-main">
     <div class="original-diagram-main">
     <div class="original-diagram-wrap" data-diagram-version="published-original">
       <div class="atlas-controls">
@@ -317,6 +319,40 @@
         </div>
       </div>
     </div>
+    </div>
+    </div>
+    <aside class="atlas-merged-rail" aria-label="所选跃迁的分量图与数据">
+      <section class="hf-calc-panel atlas-mf-panel" id="atlasMfPanel" aria-labelledby="atlasMfTitle">
+        <div class="workspace-panel-head">
+          <h3 id="atlasMfTitle" tabindex="-1">所选跃迁 · m<sub>F</sub> 分量</h3>
+        </div>
+        <p class="atlas-mf-context" id="atlasMfContext" aria-live="polite">选择一条跃迁，查看其允许的超精细通道。</p>
+        <div class="hf-trans-toolbar">
+          <label class="hf-filter-field" for="atlasMfFLower"><span>下能级 F</span><select class="hf-mf-select" id="atlasMfFLower" aria-label="下能级 F 过滤"><option value="all">全部</option></select></label>
+          <label class="hf-filter-field" for="atlasMfFUpper"><span>上能级 F′</span><select class="hf-mf-select" id="atlasMfFUpper" aria-label="上能级 F′ 过滤"><option value="all">全部</option></select></label>
+          <span class="hf-trans-hint polarization-label">偏振</span>
+          <div class="hf-pol-seg hf-trans-pol" id="atlasMfPolSeg" role="group" aria-label="偏振选择">
+            <button data-pol="pi" class="active">π</button>
+            <button data-pol="sigmap">σ⁺</button>
+            <button data-pol="sigmam">σ⁻</button>
+          </div>
+          <span class="hf-trans-rule" id="atlasMfRule">Δm<sub>F</sub> = 0</span>
+        </div>
+        <div class="trans-lines-wrap" id="atlasMfDiagram">
+          <div class="trans-empty">选择跃迁后自动显示超精细跃迁图</div>
+        </div>
+        <div class="channel-color-key"><span><i></i>可选通道</span><span><i></i>当前通道</span><small>点击连线，在下方同步查看该通道</small></div>
+      </section>
+      <section class="hf-calc-panel atlas-selection-panel" id="atlasSelectionPanel" aria-labelledby="atlasSelectionTitle">
+        <div class="workspace-panel-head">
+          <h3 id="atlasSelectionTitle" tabindex="-1">所选跃迁 · 数据与性质</h3>
+          <span class="atlas-selection-live" id="atlasSelectionLive" aria-live="polite"></span>
+        </div>
+        <div id="atlasSelectionDetails">
+          <p class="atlas-selection-empty">选择一条跃迁，查看其现有数据、能级性质与出处。</p>
+        </div>
+      </section>
+    </aside>
     </div>
     <section class="rydberg-details" aria-labelledby="rydbergDetailsTitle">
       <div class="rydberg-details-heading">

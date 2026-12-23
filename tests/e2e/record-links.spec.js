@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { CORE_TRANSITIONS } from '../../src/data/catalog.js';
 import { exportCalculationConfig } from '../../src/state/config.js';
-import { goLevelsPage, goRabiPage } from './docs-sidebar.js';
+import { goLevelsPage, goRabiPage, openPolarizationDiagram } from './docs-sidebar.js';
 
 const controls = page => page.locator('#recordLinks');
 const status = page => controls(page).locator('[data-record-link-status]');
@@ -36,6 +36,7 @@ test.beforeEach(async ({ page, context }) => {
 
 test('clock record and optional workpoint open in a new tab with the intended inputs', async ({ page, context }) => {
   await page.locator('#levelDiagram .transition-line[data-id="T3"]').press('Enter');
+  await openPolarizationDiagram(page);
   const coreLink = await copy(page, 'selection');
   expect(new URL(coreLink).pathname).toBe('/171YbDatabase/');
   expect(new URLSearchParams(new URL(coreLink).hash.slice(1)).has('workpoint')).toBe(false);

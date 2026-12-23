@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { CORE_TRANSITIONS, DATASET_MANIFEST, DATASET_VERSION } from '../../src/data/catalog.js';
 import { FORMULA_VERSION } from '../../src/physics/constants.js';
 import { createRecordLink } from '../../src/ui/record-links.js';
-import { goLevelsPage } from './docs-sidebar.js';
+import { goLevelsPage, openPolarizationDiagram } from './docs-sidebar.js';
 
 const transition = (page, id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
 const channel = (page, key) => page.locator(`#hfCGTableBody [data-channel-key="${key}"]`);
@@ -50,6 +50,7 @@ test('a first visitor can skip, then reopen or close the guide without losing a 
   await expect(invite).toBeHidden();
 
   await transition(page, 'T3').press('Enter');
+  await openPolarizationDiagram(page);
   await channel(page, '0.5|0.5|0.5|0.5|0').click();
   await page.locator('#rpCalcP').fill('4');
   await page.locator('#rpCalcW').fill('75');

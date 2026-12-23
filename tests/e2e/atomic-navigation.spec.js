@@ -1,5 +1,5 @@
 import {test, expect} from '@playwright/test';
-import {goIndexPage, sidebarLink} from './docs-sidebar.js';
+import {goIndexPage, sidebarLink, openPolarizationDiagram} from './docs-sidebar.js';
 
 const color = value => value.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
 const luminance = rgb => {
@@ -139,7 +139,10 @@ test('atlas selection carries the same transition, channel and Rabi result acros
   await ready(page);
   const line = page.locator('#levelDiagram .transition-line[data-id="T2"]');
   await line.click();
-  await expect(page).toHaveURL(/#polarizationDiagram$/);
+  await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
+  await expect(page.locator('#atlasSelectionDetails')).toContainText('T2');
+  await expect(page.locator('#atlasMfContext')).toContainText('T2');
+  await openPolarizationDiagram(page);
   await expect(page.locator('[data-page="tools"]')).toBeVisible();
   await expect(page.getByTestId('current-context').locator('strong')).toContainText('T2 ·');
   await expect(page.locator('#toolsContext')).toContainText('T2');

@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {goRabiPage} from './docs-sidebar.js';
+import {goRabiPage, openPolarizationDiagram} from './docs-sidebar.js';
 
 // Kroeze v2 PDF Tables8/10/12/13/14: P=1mW, D=1mm, hence w0=500um.
 // Resolve polarization from the printed sublevels instead of the conflicting q=0 label.
@@ -24,6 +24,7 @@ for(const item of cases)test(`${item.id}: low-state paper channel and forward/in
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
   const line=page.locator(`#levelDiagram .transition-line[data-id="${item.id}"]`);
   await line.press('Enter');
+  await openPolarizationDiagram(page);
   await expect(page).toHaveURL(/#polarizationDiagram$/);
   await expect(line).toHaveAttribute('aria-pressed','true');
   const channel=page.locator(`#hfCGTableBody [data-channel-key="${item.channel}"]`);

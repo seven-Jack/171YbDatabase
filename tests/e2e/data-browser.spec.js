@@ -1,6 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
-import {goRabiPage, goIndexPage, sidebarLink} from './docs-sidebar.js';
+import {goRabiPage, goIndexPage, sidebarLink, openPolarizationDiagram} from './docs-sidebar.js';
 
 const problems=new WeakMap();
 const coreRows=page=>page.locator('table[data-table="core"] tbody tr[data-row-id]');
@@ -14,6 +14,7 @@ const goRabi=page=>goRabiPage(page);
 async function choose(page,id,channel){
   await sidebarLink(page,'[data-page-link="levels"]').click();
   await page.locator(`#levelDiagram .transition-line[data-id="${id}"]`).press('Enter');
+  await openPolarizationDiagram(page);
   if(channel)await page.locator(`#hfCGTableBody [data-channel-key="${channel}"]`).click();
   await goRabi(page);
 }

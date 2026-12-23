@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import {goIndexPage, sidebarLink} from './docs-sidebar.js';
+import {goIndexPage, sidebarLink, openPolarizationDiagram} from './docs-sidebar.js';
 
 const transitionIds = ['T1','T2','T3','T4','T5','T6','T7','NS-65-F32'];
 const lineFor = (page,id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
@@ -15,9 +15,9 @@ async function choose(page,id) {
   const groupBox=await line.boundingBox(),labelBox=await label.boundingBox();
   if(!groupBox||!labelBox)throw new Error(`Transition ${id} has no visible wavelength label`);
   await line.click({position:{x:labelBox.x+labelBox.width/2-groupBox.x,y:labelBox.y+labelBox.height/2-groupBox.y}});
-  await expect(page).toHaveURL(/#polarizationDiagram$/);
   await expect(line).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('#polarizationDiagram')).toBeFocused();
+  await expect(page.locator('#atlasSelectionDetails')).toContainText(id);
+  await openPolarizationDiagram(page);
 }
 
 test.beforeEach(async ({page})=>{
@@ -49,7 +49,7 @@ test('the diagram is the only primary transition selector, with no obsolete cata
   }
 });
 
-test('each visible transition selects the same object and navigates directly to the polarization diagram',async ({page})=>{
+test('each visible transition selects the same object and opens the shared polarization workspace',async ({page})=>{
   for(const id of transitionIds){
     await choose(page,id);
     await expect(page.getByTestId('current-context').locator('strong')).toContainText(`${id} ·`);

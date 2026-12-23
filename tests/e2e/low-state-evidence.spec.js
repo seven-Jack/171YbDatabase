@@ -1,5 +1,5 @@
 import {test, expect} from '@playwright/test';
-import {goLevelsPage} from './docs-sidebar.js';
+import {goLevelsPage, openPolarizationDiagram} from './docs-sidebar.js';
 
 const benchmarks = [
   {id:'T1', key:'0.5|0.5|1.5|1.5|1', calculated:'42.435492', published:'42.44 ± 0.04', table:'表 8'},
@@ -12,6 +12,7 @@ const benchmarks = [
 async function choose(page, item) {
   if (await page.locator('.docs-page[data-page="levels"]').isHidden()) await goLevelsPage(page);
   await page.locator(`#levelDiagram .transition-line[data-id="${item.id}"]`).press('Enter');
+  await openPolarizationDiagram(page);
   await page.locator(`#hfCGTableBody [data-channel-key="${item.key}"]`).click();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', item.id);
 }
@@ -128,6 +129,7 @@ test('switching transitions clears expanded records, retains T3, and keeps T4 an
 
   await goLevelsPage(page);
   await page.locator('#levelDiagram .transition-line[data-id="T3"]').press('Enter');
+  await openPolarizationDiagram(page);
   await page.locator('#hfCGTableBody [data-channel-key="0.5|0.5|0.5|0.5|0"]').click();
   await openEvidence(page);
   await expect(page.getByTestId('evidence-xu')).toHaveCount(1);
@@ -138,6 +140,7 @@ test('switching transitions clears expanded records, retains T3, and keeps T4 an
   for (const id of ['T4','NS-65-F32']) {
     await goLevelsPage(page);
     await page.locator(`#levelDiagram .transition-line[data-id="${id}"]`).press('Enter');
+    await openPolarizationDiagram(page);
     await openEvidence(page);
     await expect(page.getByTestId('evidence-comparison')).toHaveCount(0);
     await expect(page.getByTestId('evidence-xu')).toHaveCount(0);

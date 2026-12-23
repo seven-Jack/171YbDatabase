@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {goRabiPage} from './docs-sidebar.js';
+import {goRabiPage, openPolarizationDiagram} from './docs-sidebar.js';
 
 test('the auxiliary clock operating point displays the current prediction without claiming experimental agreement',async({page},testInfo)=>{
   const errors=[];
@@ -7,6 +7,7 @@ test('the auxiliary clock operating point displays the current prediction withou
   await page.goto('index.html');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
   await page.locator('#levelDiagram .transition-line[data-id="T3"]').press('Enter');
+  await openPolarizationDiagram(page);
   await page.locator('#hfCGTableBody [data-channel-key="0.5|0.5|0.5|0.5|0"]').click();
   await expect(page).toHaveURL(/#rabiResult$/);
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition','T3');

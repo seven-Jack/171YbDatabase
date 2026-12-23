@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {sidebarLink} from './docs-sidebar.js';
+import {sidebarLink, openPolarizationDiagram} from './docs-sidebar.js';
 
 const handbookTables = 'https://physics.nist.gov/PhysRefData/Handbook/Tables/';
 const handbookText = 'https://www.nist.gov/pml/handbook-basic-atomic-spectroscopic-data/basic-atomic-spectroscopic-data-handbook';
@@ -25,7 +25,12 @@ test('the top channel action follows the atlas and preserves an explicitly selec
 
   await page.goBack();
   await expect(page.locator('[data-page="levels"]')).toBeVisible();
-  await page.locator('#levelDiagram .transition-line[data-id="T2"]').click();
+  const line = page.locator('#levelDiagram .transition-line[data-id="T2"]');
+  await line.click();
+  await expect(line).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-page="levels"]')).toBeVisible();
+  await expect(page.locator('#atlasSelectionDetails')).toContainText('T2');
+  await openPolarizationDiagram(page);
   await expect(page).toHaveURL(/#polarizationDiagram$/);
   const channel = page.locator('#hfCGTableBody tr[data-key="0.5|0.5|1.5|0.5|0"] button');
   await channel.click();

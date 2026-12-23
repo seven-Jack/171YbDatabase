@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import {goLevelsPage} from './docs-sidebar.js';
+import {goLevelsPage, openPolarizationDiagram} from './docs-sidebar.js';
 
 const browserErrors = new WeakMap();
 const rowKeys = ['source', 'formula', 'comparison', 'experiment'];
@@ -8,6 +8,7 @@ const rowKeys = ['source', 'formula', 'comparison', 'experiment'];
 async function selectTransition(page, id) {
   if (await page.locator('.docs-page[data-page="levels"]').isHidden()) await goLevelsPage(page);
   await page.locator(`#levelDiagram .transition-line[data-id="${id}"]`).press('Enter');
+  await openPolarizationDiagram(page);
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', id);
 }
 

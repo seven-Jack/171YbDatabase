@@ -81,11 +81,35 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
   function rabiToDisplay(fR_MHz) { return displayRabi(fR_MHz,state.rabiUnit); }
 
   // ---- DOM refs ----
-  const elDiagFLower = document.getElementById('hfDiagFLower');
-  const elDiagFUpper = document.getElementById('hfDiagFUpper');
+  // The same state drives two renderings: the calculation workspace and the
+  // in-place atlas view. Both refresh together so a transition or channel
+  // selected in either place stays consistent.
+  const diagramViews = [
+    {
+      key: 'tools',
+      origin: 'diagram',
+      root: document.getElementById('hfTransLines'),
+      lower: document.getElementById('hfDiagFLower'),
+      upper: document.getElementById('hfDiagFUpper'),
+      pol: document.getElementById('hfTransPolSeg'),
+      rule: document.getElementById('hfTransRule'),
+      controls: 'rabiResult',
+      actionLabel: '选择跃迁线进入 Rabi 计算',
+    },
+    {
+      key: 'atlas',
+      origin: 'atlas-diagram',
+      root: document.getElementById('atlasMfDiagram'),
+      lower: document.getElementById('atlasMfFLower'),
+      upper: document.getElementById('atlasMfFUpper'),
+      pol: document.getElementById('atlasMfPolSeg'),
+      rule: document.getElementById('atlasMfRule'),
+      controls: 'atlasSelectionDetails',
+      actionLabel: '选择跃迁线，在下方查看该通道数据',
+      compact: true,
+    },
+  ].filter(view => view.root);
   const elCGTableBody = document.getElementById('hfCGTableBody');
-  const elTransPolSeg = document.getElementById('hfTransPolSeg');
-  const elTransRule = document.getElementById('hfTransRule');
 
   // ---- Format helpers ----
 
@@ -123,8 +147,17 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       for (const F of Fs) html += `<option value="${F}">F${prime ? '′' : ''} = ${fStr(F)}</option>`;
       return html;
     }
-    if (elDiagFLower) elDiagFLower.innerHTML = opts(lowerFs, false);
-    if (elDiagFUpper) elDiagFUpper.innerHTML = opts(upperFs, true);
+    for (const view of diagramViews) {
+      if (view.lower) view.lower.innerHTML = opts(lowerFs, false);
+      if (view.upper) view.upper.innerHTML = opts(upperFs, true);
+    }
+  }
+
+  function syncFilterControls() {
+    for (const view of diagramViews) {
+      if (view.lower) view.lower.value = String(state.diagF_lower);
+      if (view.upper) view.upper.value = String(state.diagF_upper);
+    }
   }
 
   // ---- Compute all allowed hyperfine channels across all F, F' and polarizations ----
@@ -160,7 +193,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     onChannelSelected?.(origin);
   }
 
-  function appendChannelHit(svg, parent, channel, y1, y2, polarization, laneStep) {
+  function appendChannelHit(view, svg, parent, channel, y1, y2, polarization, laneStep) {
     const key = channelKey(channel);
     const hit = document.createElementNS(svg.namespaceURI, 'line');
     hit.setAttribute('x1', channel._x);
@@ -177,29 +210,33 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     hit.dataset.channelKey = key;
     hit.setAttribute('role', 'button');
     hit.setAttribute('tabindex', '0');
-    hit.setAttribute('aria-controls', 'rabiResult');
+    hit.setAttribute('aria-controls', view.controls);
     hit.setAttribute('aria-pressed', String(!!state.selectedChannel && channelKey(state.selectedChannel) === key));
     hit.setAttribute('aria-label', `${polarization} 跃迁，从 F=${fraction(channel.F)}，mF=${magnetic(channel.m)} 到 F′=${fraction(channel.Fp)}，mF′=${magnetic(channel.mp)}`);
-    const choose = () => selectHFChannel(channel, 'diagram');
+    const choose = () => selectHFChannel(channel, view.origin);
     hit.addEventListener('click', choose);
     hit.addEventListener('keydown', event => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
       if (!event.repeat) choose();
     });
-    hit.addEventListener('mouseenter', event => {
-      const branch = getRydbergPair(state.transition.n).find(transition => transition.Fp === channel.Fp);
-      const model = buildHyperfineTooltipModel(branch ?? state.transition, channel, polarization, isHfInduced());
-      showCompactTooltip(event, model, {target: hit, plot: svg});
-    });
-    hit.addEventListener('mouseleave', scheduleTooltipHide);
+    // Keep the workspace's compact channel preview. The merged atlas rail has
+    // its data panel below the diagram, so it must not cover it with a card.
+    if (view.key === 'tools') {
+      hit.addEventListener('mouseenter', event => {
+        const branch = getRydbergPair(state.transition.n).find(transition => transition.Fp === channel.Fp);
+        const model = buildHyperfineTooltipModel(branch ?? state.transition, channel, polarization, isHfInduced());
+        showCompactTooltip(event, model, {target: hit, plot: svg});
+      });
+      hit.addEventListener('mouseleave', scheduleTooltipHide);
+    }
     parent.appendChild(hit);
   }
 
   // ---- Render hyperfine transition diagram (filtered by selected polarization and F display) ----
   // Hyperfine mixing opens the clock transition with an effective F-reduced matrix element.
-  function renderHfInducedLines() {
-    const elTL = document.getElementById('hfTransLines');
+  function renderHfInducedLines(view) {
+    const elTL = view.root;
     if (!elTL) return;
     if (!state.transition || state.dReduced <= 0) {
       elTL.innerHTML = '<div class="trans-empty">选择跃迁后自动显示超精细跃迁图</div>';
@@ -236,9 +273,11 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
     // ---- SVG layout for F=1/2 ↔ F'=1/2 ----
     const NS = 'http://www.w3.org/2000/svg';
-    const W = 560;
+    const compact = !!view.compact;
+    const W = compact ? 360 : 560;
     const subSpacing = 22;
-    const labelX = 108, lineX1 = 124, lineX2 = 430, mLabelX = 437;
+    const labelX = compact ? 58 : 108, lineX1 = compact ? 68 : 124, lineX2 = compact ? 292 : 430, mLabelX = compact ? 298 : 437;
+    const fLineX1 = compact ? 18 : 40, fLineX2 = compact ? 50 : 88;
     const upperLevels = [{ m: 0.5, y: 50 }, { m: -0.5, y: 50 + subSpacing }];
     const lowerLevels = [{ m: 0.5, y: 180 }, { m: -0.5, y: 180 + subSpacing }];
     const H = 180 + subSpacing + 20;
@@ -254,7 +293,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     function drawFGroup(Fval, centerY, levels, color, fLabel) {
       const g = document.createElementNS(NS, 'g');
       const fLine = document.createElementNS(NS, 'line');
-      fLine.setAttribute('x1', 40); fLine.setAttribute('x2', 88);
+      fLine.setAttribute('x1', fLineX1); fLine.setAttribute('x2', fLineX2);
       fLine.setAttribute('y1', centerY); fLine.setAttribute('y2', centerY);
       fLine.setAttribute('stroke', color);
       fLine.setAttribute('stroke-width', '2.5');
@@ -272,7 +311,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       g.appendChild(fLab);
       levels.forEach(lv => {
         const conn = document.createElementNS(NS, 'line');
-        conn.setAttribute('x1', 88); conn.setAttribute('x2', lineX1);
+        conn.setAttribute('x1', fLineX2); conn.setAttribute('x2', lineX1);
         conn.setAttribute('y1', centerY); conn.setAttribute('y2', lv.y);
         conn.setAttribute('stroke', color);
         conn.setAttribute('stroke-width', '0.6');
@@ -334,7 +373,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     lines.sort((a, b) => a.m - b.m);
 
     // Lane x positions
-    const laneStart = 150, laneEnd = 410;
+    const laneStart = compact ? 78 : 150, laneEnd = compact ? 282 : 410;
     const laneStep = lines.length > 1 ? (laneEnd - laneStart) / (lines.length + 1) : 0;
     lines.forEach((ln, i) => { ln._x = lines.length > 1 ? laneStart + (i + 1) * laneStep : (laneStart + laneEnd) / 2; });
 
@@ -411,7 +450,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       text.textContent = textStr;
       arrowG.appendChild(text);
 
-      appendChannelHit(svg, arrowG, ln, y1, y2, polInfo.label, laneStep);
+      appendChannelHit(view, svg, arrowG, ln, y1, y2, polInfo.label, laneStep);
     });
 
     // Selection highlight / dimming
@@ -428,14 +467,19 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
     svg.appendChild(arrowG);
     svg.setAttribute('role','group');
-    svg.setAttribute('aria-label', `${state.transition.lower} → ${state.transition.upper} ${polInfo.label} 偏振分量图，选择跃迁线进入 Rabi 计算`);
+    svg.setAttribute('aria-label', `${state.transition.lower} → ${state.transition.upper} ${polInfo.label} 偏振分量图，${view.actionLabel}`);
     svg.querySelectorAll('text').forEach(text=>text.setAttribute('font-size',Math.max(13,Number(text.getAttribute('font-size'))||13)));
     elTL.innerHTML = '';
     elTL.appendChild(svg);
   }
 
   function renderTransitionLines() {
-    const elTL = document.getElementById('hfTransLines');
+    syncFilterControls();
+    for (const view of diagramViews) renderTransitionLinesFor(view);
+  }
+
+  function renderTransitionLinesFor(view) {
+    const elTL = view.root;
     if (!elTL) return;
     if (state.transition?.id === 'T4') {
       elTL.innerHTML = `<div class="trans-empty">${T4_E1_UNAVAILABLE}</div>`;
@@ -445,7 +489,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       elTL.innerHTML = '<div class="trans-empty">选择跃迁后自动显示超精细跃迁图</div>';
       return;
     }
-    if (isHfInduced()) { renderHfInducedLines(); return; }
+    if (isHfInduced()) { renderHfInducedLines(view); return; }
     const J = state.J_lower, Jp = state.J_upper;
     if (J === 0 && Jp === 0) {
       elTL.innerHTML = '<div class="trans-empty">J=0 ↔ J′=0：E1 严格禁戒，无超精细跃迁线</div>';
@@ -490,10 +534,12 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
     // ---- Draw SVG hyperfine transition diagram (multiple F manifolds per side) ----
     const NS = 'http://www.w3.org/2000/svg';
-    const W = 560;
+    const compact = !!view.compact;
+    const W = compact ? 360 : 560;
     const subSpacing = 20;
     const manifoldGap = 26;
-    const labelX = 108, lineX1 = 124, lineX2 = 430, mLabelX = 437;
+    const labelX = compact ? 58 : 108, lineX1 = compact ? 68 : 124, lineX2 = compact ? 292 : 430, mLabelX = compact ? 298 : 437;
+    const fLineX1 = compact ? 18 : 40, fLineX2 = compact ? 50 : 88;
 
     function sublevels(Fval, startY) {
       const n = Math.round(2 * Fval + 1);
@@ -543,7 +589,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       const g = document.createElementNS(NS, 'g');
       const centerY = item.centerY;
       const fLine = document.createElementNS(NS, 'line');
-      fLine.setAttribute('x1', 40); fLine.setAttribute('x2', 88);
+      fLine.setAttribute('x1', fLineX1); fLine.setAttribute('x2', fLineX2);
       fLine.setAttribute('y1', centerY); fLine.setAttribute('y2', centerY);
       fLine.setAttribute('stroke', color);
       fLine.setAttribute('stroke-width', '2.5');
@@ -563,7 +609,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
       item.levels.forEach(lv => {
         const conn = document.createElementNS(NS, 'line');
-        conn.setAttribute('x1', 88); conn.setAttribute('x2', lineX1);
+        conn.setAttribute('x1', fLineX2); conn.setAttribute('x2', lineX1);
         conn.setAttribute('y1', centerY); conn.setAttribute('y2', lv.y);
         conn.setAttribute('stroke', color);
         conn.setAttribute('stroke-width', '0.6');
@@ -609,14 +655,16 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     title.setAttribute('font-size', '12');
     title.setAttribute('font-weight', '600');
     title.setAttribute('font-family', 'Noto Serif SC, serif');
-    title.textContent = `${polInfo.label} 偏振 · ${lines.length} 条允许跃迁 · ${polInfo.rule} · 线标 CG 系数`;
+    title.textContent = compact
+      ? `${polInfo.label} 偏振 · ${lines.length} 条允许跃迁 · ${polInfo.rule}`
+      : `${polInfo.label} 偏振 · ${lines.length} 条允许跃迁 · ${polInfo.rule} · 线标 CG 系数`;
     svg.appendChild(title);
 
     // Sort transitions for logical left-to-right ordering: by lower F, then lower mF, then upper F', then upper mF'
     lines.sort((a, b) => a.F - b.F || a.m - b.m || a.Fp - b.Fp || a.mp - b.mp);
 
     // Assign each transition a unique x position — vertical lines, no crossing
-    const laneStart = 140, laneEnd = 420;
+    const laneStart = compact ? 78 : 140, laneEnd = compact ? 282 : 420;
     const laneStep = lines.length > 1 ? (laneEnd - laneStart) / (lines.length + 1) : 0;
     lines.forEach((ln, i) => { ln._x = lines.length > 1 ? laneStart + (i + 1) * laneStep : (laneStart + laneEnd) / 2; });
 
@@ -694,7 +742,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       text.textContent = textStr;
       arrowG.appendChild(text);
 
-      appendChannelHit(svg, arrowG, ln, y1, y2, polInfo.label, laneStep);
+      appendChannelHit(view, svg, arrowG, ln, y1, y2, polInfo.label, laneStep);
     })
 
     // Apply selection highlight / dimming
@@ -711,7 +759,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
     svg.appendChild(arrowG);
     svg.setAttribute('role','group');
-    svg.setAttribute('aria-label', `${state.transition.lower} → ${state.transition.upper} ${polInfo.label} 偏振分量图，选择跃迁线进入 Rabi 计算`);
+    svg.setAttribute('aria-label', `${state.transition.lower} → ${state.transition.upper} ${polInfo.label} 偏振分量图，${view.actionLabel}`);
     svg.querySelectorAll('text').forEach(text=>text.setAttribute('font-size',Math.max(13,Number(text.getAttribute('font-size'))||13)));
     elTL.innerHTML = '';
     elTL.appendChild(svg);
@@ -825,18 +873,20 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
   }
 
   // ---- Event handlers ----
-  if (elDiagFLower) {
-    elDiagFLower.addEventListener('change', e => {
+  for (const view of diagramViews) {
+    view.lower?.addEventListener('change', e => {
       state.diagF_lower = e.target.value==='all'?'all':Number(e.target.value);
       renderTransitionLines();
       store.publish();
     });
-  }
-  if (elDiagFUpper) {
-    elDiagFUpper.addEventListener('change', e => {
+    view.upper?.addEventListener('change', e => {
       state.diagF_upper = e.target.value==='all'?'all':Number(e.target.value);
       renderTransitionLines();
       store.publish();
+    });
+    view.pol?.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (btn) setPolarization(btn.dataset.pol);
     });
   }
 
@@ -850,16 +900,10 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     if (typeof notifyChanged === 'function') notifyChanged();
   }
 
-  if (elTransPolSeg) {
-    elTransPolSeg.addEventListener('click', e => {
-      const btn = e.target.closest('button');
-      if (btn) setPolarization(btn.dataset.pol);
-    });
-  }
-
-
   function syncPolarizationButtons() {
-    syncPolarizationView(document.querySelectorAll('[data-pol]'), elTransRule, state.pol);
+    for (const view of diagramViews) {
+      syncPolarizationView(view.pol ? [...view.pol.querySelectorAll('button')] : [], view.rule, state.pol);
+    }
   }
   function notifyChanged() { store.publish(); }
   const api = Object.freeze({
@@ -874,8 +918,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       if(!t)throw Error('当前数据中不存在待恢复的跃迁');
       loadTransition(t);
       for(const key of ['F_lower','F_upper','diagF_lower','diagF_upper','pol','P_mW','w_um','fR_MHz','selectedChannel','calcMode','powerUnit','rabiUnit','solveFor','calculatorUnits','beamDefinition','beamInput'])if(key in snapshot)state[key]=snapshot[key];
-      if(elDiagFLower)elDiagFLower.value=state.diagF_lower;
-      if(elDiagFUpper)elDiagFUpper.value=state.diagF_upper;
+      syncFilterControls();
       recalc();
     },
     channels: () => computeCGChannels(),

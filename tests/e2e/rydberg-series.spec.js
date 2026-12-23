@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { CORE_TRANSITIONS, RYDBERG_SERIES_TRANSITIONS } from '../../src/data/catalog.js';
 import { exportCalculationConfig } from '../../src/state/config.js';
-import { goLevelsPage, goRabiPage } from './docs-sidebar.js';
+import { goLevelsPage, goRabiPage, openPolarizationDiagram} from './docs-sidebar.js';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 test('This work follows the branch and the actual magnetic channel from the Rabi source link', async ({page}) => {
   await page.locator('#rydbergDiagramSelection .transition-line').press('Enter');
+  await openPolarizationDiagram(page);
   const review = page.getByTestId('evidence-review');
   const details = page.getByTestId('evidence-calculation-record');
   const result = page.locator('#rabiResult');

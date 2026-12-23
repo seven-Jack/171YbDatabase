@@ -24,3 +24,11 @@ export function sidebarLink(page, selector) {
 export const goRabiPage = page => sidebarLink(page, 'a[href="#secRabi"]').click();
 export const goIndexPage = page => sidebarLink(page, 'a[data-section-link][href="#secData"]').click();
 export const goLevelsPage = page => sidebarLink(page, '[data-page-link="levels"]').click();
+// Main-diagram selection now refreshes the atlas rail in place. Workspace tests
+// can still open the existing polarization deep link after that selection.
+export async function openPolarizationDiagram(page) {
+  await page.evaluate(() => {
+    if (location.hash !== '#polarizationDiagram') location.hash = '#polarizationDiagram';
+  });
+  await page.locator('.docs-page[data-page="tools"]').waitFor({state: 'visible'});
+}

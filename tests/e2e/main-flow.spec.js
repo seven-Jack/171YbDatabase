@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import {goLevelsPage, goRabiPage} from './docs-sidebar.js';
+import {goLevelsPage, goRabiPage, openPolarizationDiagram} from './docs-sidebar.js';
 
 const expectedTransitions = ['NS-65-F32', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const lineFor = (page, id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
@@ -12,8 +12,10 @@ async function selectTransition(page, id) {
   // The transparent hit region is a sibling of the text, so target the group
   // at the visible label's center rather than a zero-width SVG line.
   await line.click({position:{x:labelBox.x+labelBox.width/2-groupBox.x,y:labelBox.y+labelBox.height/2-groupBox.y}});
-  await expect(page).toHaveURL(/#polarizationDiagram$/);
   await expect(line).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#atlasSelectionDetails')).toContainText(id);
+  await openPolarizationDiagram(page);
+  await expect(page).toHaveURL(/#polarizationDiagram$/);
 }
 const browserProblems = new WeakMap();
 test.beforeEach(async ({ page }) => {
@@ -93,9 +95,17 @@ test('mobile atlas zoom and touch selection lead from the 556 nm line to its cha
     return {x: mid.x + 3, y: mid.y};
   });
   await page.touchscreen.tap(point.x, point.y);
-  await expect(page).toHaveURL(/#polarizationDiagram$/);
+  await expect(page).not.toHaveURL(/#polarizationDiagram$/);
+  await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
   await expect(lineFor(page, 'T2')).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#hfTransPolSeg [data-pol="sigmap"]').tap();
+  await page.locator('#atlasMfPolSeg [data-pol="sigmap"]').tap();
+  const atlasLine = page.locator('#atlasMfDiagram [role="button"][data-channel-key="0.5|0.5|1.5|1.5|1"]');
+  await atlasLine.scrollIntoViewIfNeeded();
+  const atlasBounds = await atlasLine.boundingBox();
+  await page.touchscreen.tap(atlasBounds.x + atlasBounds.width / 2, atlasBounds.y + atlasBounds.height / 2);
+  await expect(page.locator('#atlasMfContext')).toContainText('σ⁺');
+  await expect(page.locator('#atlasSelectionDetails')).toContainText('F=1/2');
+  await openPolarizationDiagram(page);
   const line = page.locator('#hfTransLines [role="button"][data-channel-key="0.5|0.5|1.5|1.5|1"]');
   await line.scrollIntoViewIfNeeded();
   const bounds = await line.boundingBox();
@@ -369,7 +379,8 @@ test('activating the plotted stroke opens its polarization channels', async ({pa
   });
   if (hasTouch) await page.touchscreen.tap(point.x, point.y);
   else await page.mouse.click(point.x, point.y);
-  await expect(page).toHaveURL(/#polarizationDiagram$/);
+  await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', 'T3');
-  await expect(page.locator('#hfTransLines svg')).toBeInViewport();
+  await expect(page.locator('#atlasMfContext')).toContainText('T3');
+  await expect(page.locator('#atlasMfDiagram svg')).toBeVisible();
 });

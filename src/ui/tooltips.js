@@ -21,6 +21,11 @@ function positionDiagramTooltip() {
   tooltip.style.top=position.top+'px';
 }
 function showTooltip(e, t, isCore, target=null) {
+  // Transition lines select in place and refresh the merged panels; hovering
+  // them must not open a floating card. The guard lives here so the audited
+  // geometry in energy-diagram.js stays byte-identical.
+  const hoverTarget = target || e?.currentTarget || e?.target;
+  if (hoverTarget?.closest?.('.transition-line')) { hideTooltip(); return; }
   clearTimeout(tooltipLeaveTimer);
   hideInfoTooltip();
   workspaceContext=null;
