@@ -655,6 +655,13 @@ html[data-guide-active="true"] #secLevel button.guide-target, html[data-guide-ac
   #secCalc .cg-table tbody td::before { color: #404040; }
 }
 
+/* atomic-navigation.css */
+#docsMenu .docs-menu-items a:hover { color: #404040; }
+@media (max-width: 1023px) {
+  #atlasZoom, #atlasFilters > summary { border-color: #d6d6d6; background: #ffffff; }
+  #atlasZoom[aria-pressed="true"] { background: #edf0f2; }
+}
+
 /* Read the Docs tokens: body #404040 on #fcfcfc, links #2980b9, rules #e1e4e5. */
 :root {
   color-scheme: light;

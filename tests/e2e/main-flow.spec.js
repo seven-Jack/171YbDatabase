@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
-import {goRabiPage} from './docs-sidebar.js';
+import {goLevelsPage, goRabiPage} from './docs-sidebar.js';
 
 const expectedTransitions = ['NS-65-F32', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const lineFor = (page, id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
 async function selectTransition(page, id) {
+  if (await page.locator('.docs-page[data-page="levels"]').isHidden()) await goLevelsPage(page);
   const line = lineFor(page, id), label = line.locator('text').first();
   await label.scrollIntoViewIfNeeded();
   const groupBox = await line.boundingBox(), labelBox = await label.boundingBox();
@@ -155,21 +156,30 @@ test('direct diagram navigation updates the workbench without restyling the orig
       endpoints: ['x1','y1','x2','y2'].map(name => line.getAttribute(name)),
       colour: getComputedStyle(line).stroke,
       width: getComputedStyle(line).strokeWidth,
-      opacity: getComputedStyle(line).opacity,
+      // Hover and selection intentionally change opacity; the geometry,
+      // category colour and stroke width are what must not be restyled.
     })),
   })));
   const diagram = page.locator('.original-diagram-wrap');
-  const canvasBefore = await diagram.evaluate(element => getComputedStyle(element).backgroundImage);
-  expect(canvasBefore).toContain('radial-gradient');
+  const canvasBefore = await diagram.evaluate(element => ({
+    image: getComputedStyle(element).backgroundImage,
+    colour: getComputedStyle(element).backgroundColor,
+  }));
+  expect(canvasBefore.image).toBe('none');
+  expect(canvasBefore.colour).toBe('rgb(246, 248, 250)');
   const before = await snapshot();
   await selectTransition(page, 'NS-65-F32');
   await expect(page.getByTestId('current-context').locator('strong')).toContainText('NS-65-F32 ·');
   await page.locator('#polarizationDiagram').hover();
   await expect.poll(snapshot).toEqual(before);
-  await expect.poll(() => diagram.evaluate(element => getComputedStyle(element).backgroundImage)).toBe(canvasBefore);
+  await expect.poll(() => diagram.evaluate(element => ({
+    image: getComputedStyle(element).backgroundImage,
+    colour: getComputedStyle(element).backgroundColor,
+  }))).toEqual(canvasBefore);
 });
 
 test('invalid beam input has an error, and valid input recovers', async ({ page }) => {
+  await goRabiPage(page);
   const result = page.locator('#rabiResult');
   await expect(result.locator('.result-channel-mode')).toContainText('自动');
   await expect(page.locator('#calcSolveFor')).toHaveValue('rabi');
@@ -188,6 +198,7 @@ test('invalid beam input has an error, and valid input recovers', async ({ page 
 });
 
 test('explicit solve direction supports power and waist inversion', async ({ page }) => {
+  await goRabiPage(page);
   await page.locator('#rpCalcW').fill('50');
   await page.locator('#rpCalcP').fill('1');
   await expect(page.getByTestId('input-error')).toBeHidden();

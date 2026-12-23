@@ -2,7 +2,7 @@ import {test, expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {CORE_TRANSITIONS} from '../../src/data/catalog.js';
 import {rabiHz} from '../../src/physics/rabi.js';
-import {goRabiPage} from './docs-sidebar.js';
+import {goLevelsPage, goRabiPage} from './docs-sidebar.js';
 
 const browserProblems=new WeakMap();
 const t2Dipole=CORE_TRANSITIONS.find(row=>row.id==='T2').d_num/3;
@@ -86,6 +86,7 @@ async function exportCalculation(page){
 }
 
 async function clockPiChannel(page){
+  if (await page.locator('.docs-page[data-page="levels"]').isHidden()) await goLevelsPage(page);
   await page.locator('#levelDiagram .transition-line[data-id="T3"]').press('Enter');
   await page.locator('#hfCGTableBody [data-channel-key="0.5|0.5|0.5|0.5|0"]').click();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition','T3');
@@ -376,7 +377,7 @@ test('current power changes retain a fixed comparison while context changes or i
   await expect(page.locator('#rpReadoutNotice')).toContainText(/零|正|大于/);
   await page.locator('#rpCalcP').fill('4');
   await pinnedCurve(page,testInfo);
-  await page.locator('#levelDiagram .transition-line[data-id="T3"]').press('Enter');
+  await clockPiChannel(page);
   await expect(readoutFor(page)).toHaveAttribute('data-mode','empty');
   await expect(page.getByTestId('evidence-row-experiment')).toHaveAttribute('data-evidence-status','not-closed');
 });

@@ -1,11 +1,15 @@
 import { test, expect } from '@playwright/test';
-import {sidebarLink} from './docs-sidebar.js';
+import {goIndexPage, sidebarLink} from './docs-sidebar.js';
 
 const transitionIds = ['T1','T2','T3','T4','T5','T6','T7','NS-65-F32'];
 const lineFor = (page,id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
 const problems = new WeakMap();
 
 async function choose(page,id) {
+  if (await page.locator('.docs-page[data-page="levels"]').isHidden()) {
+    await sidebarLink(page,'[data-page-link="levels"]').click();
+    await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
+  }
   const line=lineFor(page,id),label=line.locator('text').first();
   await label.scrollIntoViewIfNeeded();
   const groupBox=await line.boundingBox(),labelBox=await label.boundingBox();
@@ -67,7 +71,7 @@ test('effective F, unsupported M2 and calculated Rydberg evidence remain distinc
   await expect(page.locator('#hfTransLines')).toContainText('M2 激发不适用当前单光子 E1 模型');
   await expect(page.locator('#rabiResult strong')).toHaveText('—');
 
-  await sidebarLink(page,'[data-page-link="data"]').click();
+  await goIndexPage(page);
   await page.locator('[data-data-open="R2"]').click();
   await expect(page.locator('#sourcePanel [data-source-field="d_num"]')).toContainText('本工作计算');
   await expect(page.locator('#sourcePanel [data-source-field="wavelength_vac_nm"]')).toContainText('标度估算');
@@ -125,26 +129,29 @@ test('shared-level relations still synchronize the object, channels and selected
 test('one sidebar highlights the current page and the current section on it',async ({page})=>{
   const navigation=page.locator('#docsSidebar');
   const pages=navigation.locator('[data-page-link]');
-  await expect(pages).toHaveText(['图谱与计算','物性数据','原子物理 Wiki','数据检索','方法与来源']);
+  await expect(pages).toHaveText(['原子图谱','原子数据库','计算工具','原子物理 Wiki','方法与文献','关于项目']);
   await expect(navigation.locator('[data-page-link="levels"]')).toHaveAttribute('aria-current','page');
   await expect(navigation.locator('[data-page-link][aria-current]')).toHaveCount(1);
-  const sections=navigation.locator('[data-menu-page="levels"] a[data-section-link]');
-  await expect(sections).toHaveText(['能级与跃迁','偏振与 mF 通道','Rabi 计算']);
-  await expect(sections.nth(0)).toHaveAttribute('aria-current','location');
+  const levelSections=navigation.locator('[data-menu-page="levels"] a[data-section-link]');
+  await expect(levelSections).toHaveText(['能级与跃迁','超精细与 mF 分量','零场 nS 里德堡光谱','偏振与 mF 通道','Rabi 计算']);
+  await expect(levelSections.nth(0)).toHaveAttribute('aria-current','location');
   await choose(page,'T2');
-  await expect(sections.nth(1)).toHaveAttribute('aria-current','location');
+  const toolSections=navigation.locator('[data-menu-page="tools"] a[data-section-link]');
+  await expect(page.locator('[data-page-link="tools"]')).toHaveAttribute('aria-current','page');
+  await expect(toolSections.nth(1)).toHaveAttribute('aria-current','location');
   await expect(navigation.locator('a[data-section-link][aria-current]')).toHaveCount(1);
-  await sidebarLink(page,'a[href="#secRabi"]').click();
-  await expect(sections.nth(2)).toHaveAttribute('aria-current','location');
+  await sidebarLink(page,'[data-menu-page="tools"] a[href="#secRabi"]').click();
+  await expect(toolSections.nth(2)).toHaveAttribute('aria-current','location');
   await expect(navigation.locator('a[data-section-link][aria-current]')).toHaveCount(1);
 });
 
 test('each sidebar page shows alone with breadcrumbs, pager and working back navigation',async ({page})=>{
   const titles={
-    properties:['物性数据','物性数据'],
-    wiki:['原子物理 Wiki','原子寿命与分支比'],
-    data:['数据检索','数据检索'],
-    reference:['方法与来源','方法与来源'],
+    properties:['原子数据库','原子数据库'],
+    tools:['计算工具','计算工具'],
+    wiki:['原子物理 Wiki','原子物理 Wiki'],
+    reference:['方法与文献','方法与文献'],
+    about:['关于项目','关于项目'],
   };
   for (const [id,[label,title]] of Object.entries(titles)) {
     await sidebarLink(page,`[data-page-link="${id}"]`).click();
@@ -156,13 +163,14 @@ test('each sidebar page shows alone with breadcrumbs, pager and working back nav
     await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText(label);
   }
   await expect(page.locator('#docsPager a')).toHaveCount(1);
-  await expect(page.locator('#docsPager a[rel="prev"]')).toContainText('数据检索');
+  await expect(page.locator('#docsPager a[rel="prev"]')).toContainText('方法与文献');
   await page.locator('#docsPager a[rel="prev"]').click();
-  await expect(page.locator('#pageIndex')).toBeVisible();
-  await page.goBack();
   await expect(page.locator('#pageDevelopment')).toBeVisible();
-  await expect(page.locator('#lifetimeRows tr')).toHaveCount(8);
+  await page.goBack();
+  await expect(page.locator('#pageAboutPage')).toBeVisible();
+  await expect(page.locator('#updateDiary')).toBeVisible();
   await expect(page.locator('#developmentUpdateList > li').first()).toContainText('2026-12-04');
+  await expect(page.locator('#developmentUpdateList > li')).toHaveCount(16);
 });
 
 test('physical properties keep values, evidence and applicability boundaries together',async ({page})=>{
@@ -226,11 +234,13 @@ test('page frame uses the DIRAC palette while preserving the current layout',asy
   await expect(page.locator('#docsContent .container')).toHaveCSS('background-color',rgb('#fcfcfc'));
   await expect(sidebar.locator('.docs-sidebar-head')).toHaveCSS('background-color',rgb('#2472a4'));
   await expect(page.locator('#docsSearch')).toHaveCSS('border-radius','10px');
-  await expect(sidebar.locator('[data-menu-page="properties"] > a')).toHaveCSS('color',rgb('#d9d9d9'));
+  await expect(sidebar.locator('[data-menu-page="properties"] .docs-menu-row > a')).toHaveCSS('color',rgb('#d9d9d9'));
   await expect(sidebar.locator('[data-menu-page="levels"]')).toHaveCSS('background-color',rgb('#e3e3e3'));
-  await expect(sidebar.locator('[data-menu-page="levels"] > a')).toHaveCSS('background-color',rgb('#fcfcfc'));
+  await expect(sidebar.locator('[data-menu-page="levels"] .docs-menu-row > a')).toHaveCSS('background-color',rgb('#fcfcfc'));
   await expect(sidebar.locator('[data-menu-page="levels"] a[aria-current="location"]')).toHaveCSS('background-color',rgb('#c9c9c9'));
-  await expect(page.locator('.original-diagram-wrap')).toHaveCSS('color-scheme','dark');
+  await expect(page.locator('.original-diagram-wrap')).toHaveCSS('color-scheme','light');
+  await expect(page.locator('.original-diagram-wrap')).toHaveCSS('background-color',rgb('#f6f8fa'));
+  await expect(page.locator('#atlasViewport')).toHaveCSS('background-color',rgb('#ffffff'));
   await page.emulateMedia({colorScheme:'dark'});
   await expect(page.locator('body')).toHaveCSS('background-color',rgb('#edf0f2'));
   if(mobile){

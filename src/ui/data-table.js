@@ -189,7 +189,7 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
     const visible=tableId==='core'&&coreFilterIds!==null?[...coreFilterIds].map(id=>searchable.get(id)).filter(Boolean):data;
     const sorted=sortTableRows(visible,sortStates[tableId]);
     if (tableId==='rydberg'&&showHistoricalRydberg) sorted.push(...sortTableRows(RYDBERG_TRANSITIONS,sortStates[tableId]));
-    tbody.innerHTML=sorted.slice(0,tableId==='core'?coreLimit:Infinity).map(row=>`<tr${isRyd?' class="ryd-row"':''} data-row-id="${escapeHTML(row.id||'')}">${columns.map(column=>`<td data-column="${column}">${formatCell(row,column,tableId)}</td>`).join('')}</tr>`).join('');
+    tbody.innerHTML=sorted.slice(0,tableId==='core'?coreLimit:Infinity).map(row=>{const rowId=row.id||(tableId==='defects'?`defect-${QUANTUM_DEFECTS.indexOf(row)}`:'');return `<tr${isRyd?' class="ryd-row"':''} data-row-id="${escapeHTML(rowId)}">${columns.map(column=>`<td data-column="${column}">${formatCell(row,column,tableId)}</td>`).join('')}</tr>`;}).join('');
     table.querySelectorAll('th[data-sort]').forEach(header=>{
       const active=sortStates[tableId].col===header.dataset.sort;
       header.classList.toggle('sort-asc',active&&sortStates[tableId].dir==='asc');header.classList.toggle('sort-desc',active&&sortStates[tableId].dir==='desc');
@@ -261,6 +261,11 @@ export function initDataTables({CORE_TRANSITIONS,RYDBERG_TRANSITIONS,RYDBERG_STA
     const panel=document.getElementById('tab-'+button.dataset.tab);if(panel){panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',button.id);panel.hidden=!button.classList.contains('active');}
     bind(button,'click',()=>selectTab(button));
     bind(button,'keydown',event=>{let target;if(event.key==='ArrowRight')target=(index+1)%tabButtons.length;else if(event.key==='ArrowLeft')target=(index+tabButtons.length-1)%tabButtons.length;else if(event.key==='Home')target=0;else if(event.key==='End')target=tabButtons.length-1;else return;event.preventDefault();tabButtons[target].focus();selectTab(tabButtons[target]);});
+  });
+  // Page-level shortcuts and the global search announce the table they need.
+  bind(document,'docs-database-tab',event=>{
+    const button=tabButtons.find(tab=>tab.dataset.tab===event.detail?.tab);
+    if(button&&button.getAttribute('aria-selected')!=='true')button.click();
   });
   const counts={core:CORE_TRANSITIONS.length,rydberg:rydbergRows.length,states:rydbergLevelRows.length,defects:QUANTUM_DEFECTS.length};
   tabButtons.forEach(button=>{const count=button.querySelector('.count');if(count)count.textContent=counts[button.dataset.tab];});

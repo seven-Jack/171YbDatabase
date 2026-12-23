@@ -30,7 +30,7 @@
 .section-nav a[aria-current="location"]::after { box-shadow: none; }
 
 /* One type hierarchy for headings, prose, metadata, and controls. */
-:is(#top,#sectionNav,#secLevel > .section-head,#transitionPicker,#transitionComparison,#currentContext,#secLevel > .object-workspace,#secLevel > .workflow-handoff,#ryd65HyperfineData,#secCalc,#secRabi,#secData,#secReference,#secBibliography,#pageFooter) {
+:is(#top,#sectionNav,#secLevel > .section-head,#transitionPicker,#transitionComparison,#currentContext,.object-workspace,#secLevel > .workflow-handoff,#ryd65HyperfineData,#secCalc,#secRabi,#secData,#secReference,#secBibliography,#pageFooter) {
   font-family: var(--font-ui);
 }
 :is(#secLevel,#secCalc,#secRabi,#secData,#secReference,#secBibliography) > .section-head {
@@ -96,7 +96,7 @@
 #secRabi .rabi-chart-card:has(.chart-toolbar) > :is(h3,.workspace-eyebrow) { padding-right: 124px; }
 #secRabi .calculation-toolbar { gap: 8px 12px; margin-bottom: 16px; }
 #secCalc .hf-trans-toolbar { gap: 12px; }
-#secLevel > .object-workspace { border-radius: var(--ui-radius-panel); padding-inline: var(--ui-panel-space); }
+.object-workspace { border-radius: var(--ui-radius-panel); padding-inline: var(--ui-panel-space); }
 #transitionPicker.explorer-catalog { gap: 12px; }
 
 /* Filled actions and native selects use the same size, border and hover state. */

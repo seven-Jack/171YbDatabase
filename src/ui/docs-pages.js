@@ -1,5 +1,6 @@
-import { CATALOG, ESTIMATE_CONFIG, getSourceRecord } from '../data/catalog.js';
-import { DECAY, getDecayRecord } from '../data/decay.js';
+import { CATALOG, DATASET_VERSION, ESTIMATE_CONFIG, QUANTUM_DEFECTS, REFERENCES, RYDBERG_SERIES_TRANSITIONS, getSourceRecord } from '../data/catalog.js';
+import { DECAY, DECAY_VERSION, getDecayRecord } from '../data/decay.js';
+import { rydbergLevelRows } from '../data/rydberg-series.js';
 import { PROPERTIES, PROPERTIES_VERSION, getPropertySource } from '../data/properties.js';
 import { publicUpdates } from '../data/public-updates.js';
 import { formatDecayBranch, renderDecayDetails, renderDecaySourceMarks } from './decay-details.js';
@@ -163,6 +164,98 @@ export function renderInteractionPage(host=document) {
   if(details)details.innerHTML=`<div class="docs-admonition docs-admonition-warning" role="note"><p class="docs-admonition-title">历史标度模型仍保持隔离</p><p>旧记录把 ${esc(legacy.value_GHz_um6)} GHz·µm⁶ 误映射为 n = ${esc(legacy.n)} 的 ¹⁷¹Yb 通用锚点；Fig. 6 中该 n = 57 曲线属于对比用 Rb。本站不生成 n¹¹ 外推或阻塞半径。</p></div><p class="docs-source-note">${propertySourceMarks(anchor.sourceIds)} · Properties ${esc(PROPERTIES_VERSION)}</p>`;
 }
 
+function factEntries(entries) {
+  return entries.filter(([,value])=>value!==undefined&&value!==null&&value!=='')
+    .map(([term,value])=>`<div><dt>${esc(term)}</dt><dd>${value}</dd></div>`).join('');
+}
+
+const rydbergNs = rydbergLevelRows.map(row=>row.n);
+const rydbergNRange = `${Math.min(...rydbergNs)}–${Math.max(...rydbergNs)}`;
+const branchesPerFp = new Map();
+for (const row of rydbergLevelRows) branchesPerFp.set(row.Fp,(branchesPerFp.get(row.Fp)||0)+1);
+
+/** Real counts and coverage for the database overview, scoped to shipped records. */
+export function renderDatabaseOverview(host=document) {
+  const basics=host.getElementById('databaseBasicsRows');
+  if(basics) basics.innerHTML=[
+    ['核素','¹⁷¹Yb（Ytterbium-171）'],
+    ['核自旋','I = 1/2'],
+    ['电离能',`${ESTIMATE_CONFIG.constants.E_I_EV} eV · ${ESTIMATE_CONFIG.constants.E_I_CM} cm⁻¹`],
+    ['核心能级',`${CATALOG.levels.coreLevelIds.length} 条`],
+    ['核心跃迁',`${CATALOG.transitions.coreTransitionIds.length} 条`],
+    ['零场里德堡 S 系列',`n = ${rydbergNRange} · ${rydbergLevelRows.length} 个态 · ${RYDBERG_SERIES_TRANSITIONS.length} 条跃迁`],
+    ['量子缺陷档案',`${QUANTUM_DEFECTS.length} 条（含审查状态）`],
+    ['数据集版本',DATASET_VERSION]
+  ].map(([term,value])=>`<tr><th scope="row">${esc(term)}</th><td>${esc(value)}</td></tr>`).join('');
+
+  const counts={
+    'core-transitions':CATALOG.transitions.coreTransitionIds.length,
+    'rydberg-transitions':RYDBERG_SERIES_TRANSITIONS.length,
+    'rydberg-states':rydbergLevelRows.length,
+    'quantum-defects':QUANTUM_DEFECTS.length,
+    'core-levels':CATALOG.levels.coreLevelIds.length,
+    'decay-records':DECAY.records.length,
+    'static-polarizabilities':PROPERTIES.staticPolarizabilities.length,
+    'magic-wavelengths':PROPERTIES.magicWavelengths.length,
+    'c6-anchors':PROPERTIES.interactionAnchors.length,
+    'references':REFERENCES.length
+  };
+  for(const [key,value] of Object.entries(counts)) {
+    host.querySelectorAll(`[data-db-count="${key}"]`).forEach(node=>{node.textContent=String(value);});
+  }
+
+  const rydberg=host.getElementById('rydbergPhysicsFacts');
+  if(rydberg) rydberg.innerHTML=factEntries([
+    ['系列与场条件','R017 零场 S 系列；B = 0、E = 0'],
+    ['主量子数范围',`n = ${rydbergNRange}`],
+    ['超精细末态',`F′ = 1/2（${branchesPerFp.get(0.5)||0} 个态）、F′ = 3/2（${branchesPerFp.get(1.5)||0} 个态）`],
+    ['跃迁记录',`${RYDBERG_SERIES_TRANSITIONS.length} 条分支，含真空波长、频率与约化矩阵元`],
+    ['量子缺陷',`${QUANTUM_DEFECTS.length} 条档案；174Yb 对照参数与 171Yb 待核验定义分别标注`],
+    ['建模边界','高 n 态需要多通道 MQDT；当前表是 R017 零场模型，不生成逐态 C₆、阻塞半径或寿命']
+  ]);
+
+  const scope=host.getElementById('databaseScopeFacts');
+  if(scope) scope.innerHTML=factEntries([
+    ['同位素与场条件','除明确标注的 ¹⁷⁴Yb 对照外，数据面向中性 ¹⁷¹Yb；里德堡表为 R017 零场模型。'],
+    ['单位','真空波长 nm；频率 THz 或 GHz；能量 cm⁻¹ 与 eV；极化率 a.u.；C₆/h 为 GHz·µm⁶。'],
+    ['不确定度',`逐量记录；原文未给出时明确写“未给出”，不以估计值补位。当前性质数据版本 ${PROPERTIES_VERSION}。`],
+    ['证据等级','文献原值、汇编、理论、推导与标度估算分别标注；审查状态保留在每条记录中。'],
+    ['来源定位','每条量记录来源编号与 locator；参考文献与数据来源分开编号。'],
+    ['未覆盖','逐态里德堡寿命、MQDT 逐态 C₆、阻塞半径与阻塞误差尚未形成可发布记录。']
+  ]);
+
+  const coverage=host.getElementById('aboutCoverageRows');
+  if(coverage) coverage.innerHTML=[
+    ['原子能级',`${CATALOG.levels.coreLevelIds.length} 条核心能级`],
+    ['跃迁记录',`${CATALOG.transitions.coreTransitionIds.length} 条核心跃迁 · ${RYDBERG_SERIES_TRANSITIONS.length} 条零场里德堡分支`],
+    ['里德堡态参数',`${rydbergLevelRows.length} 个态（n = ${rydbergNRange}）· ${QUANTUM_DEFECTS.length} 条量子缺陷档案`],
+    ['原子物性',`${DECAY.records.length} 条寿命/衰变记录 · ${PROPERTIES.staticPolarizabilities.length} 条静态极化率 · ${PROPERTIES.magicWavelengths.length} 条魔幻波长 · ${PROPERTIES.interactionAnchors.length} 条 C₆ 锚点`],
+    ['计算工具','偏振与 mF 通道、CG 矩阵、Rabi 三向求解、功率曲线与二维参数图'],
+    ['Wiki','2 个专题：原子寿命与分支比、旋磁比与 Zeeman 劈裂'],
+    ['方法与文献',`${REFERENCES.length} 项参考文献与数据来源`]
+  ].map(([area,detail])=>`<tr><th scope="row">${esc(area)}</th><td>${esc(detail)}</td></tr>`).join('');
+
+  const versionRows=host.getElementById('aboutVersionRows');
+  if(versionRows) {
+    // Filled by renderAboutVersions once the build versions are available.
+  }
+}
+
+/** Versions and public-update links for the about page. */
+export function renderAboutVersions(host=document, versions={}) {
+  const list=host.getElementById('aboutVersionRows');
+  if(list) list.innerHTML=factEntries([
+    ['软件',versions.softwareVersion?esc(versions.softwareVersion):null],
+    ['数据集',esc(versions.datasetVersion ?? DATASET_VERSION)],
+    ['公式',versions.formulaVersion?esc(versions.formulaVersion):null],
+    ['性质数据',esc(PROPERTIES_VERSION)],
+    ['衰变数据',esc(DECAY_VERSION)],
+    ['代码基线',versions.appCommit?esc(versions.appCommit.slice(0,8)):'本地开发版'],
+    ['数据 SHA-256',versions.datasetHash?`<span class="mono">${esc(versions.datasetHash)}</span>`:null],
+    ['界面修订',esc(host.documentElement?.dataset.uiRevision||'未标记')]
+  ]);
+}
+
 function writeUpdate(update) {
   const href = new URL(update.reference, 'https://github.com/seven-Jack/171YbDatabase/').href;
   return `<li><time datetime="${esc(update.publishedAt)}">${esc(update.publishedAt.slice(0, 10))}</time>
@@ -184,6 +277,8 @@ export function initDocsPages(versions) {
   renderLifetimePage();
   renderPolarizabilityPage();
   renderInteractionPage();
+  renderDatabaseOverview();
+  renderAboutVersions(document, versions);
   renderDevelopmentPage();
   renderSidebarVersion(document, versions);
 }

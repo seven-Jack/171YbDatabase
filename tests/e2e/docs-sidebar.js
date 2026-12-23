@@ -1,12 +1,12 @@
 // Sidebar links are always in the DOM. On narrow screens the drawer must be opened first,
-// and a section link is only listed under its page once that page is current.
+// and an item in a collapsed group is revealed by opening its owning page group.
 async function reveal(page, selector) {
   const toggle = page.locator('#docsMenuToggle');
   const openDrawer = async () => {
     if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
   };
   await openDrawer();
-  const link = page.locator(`#docsSidebar ${selector}`);
+  const link = page.locator(`#docsSidebar ${selector}`).first();
   if (!await link.isVisible()) {
     const pageId = await link.evaluate(element => element.closest('[data-menu-page]')?.dataset.menuPage);
     await page.locator(`#docsSidebar [data-page-link="${pageId}"]`).click();
@@ -22,4 +22,5 @@ export function sidebarLink(page, selector) {
   };
 }
 export const goRabiPage = page => sidebarLink(page, 'a[href="#secRabi"]').click();
-export const goIndexPage = page => sidebarLink(page, 'a[data-page-link="data"]').click();
+export const goIndexPage = page => sidebarLink(page, 'a[data-section-link][href="#secData"]').click();
+export const goLevelsPage = page => sidebarLink(page, '[data-page-link="levels"]').click();

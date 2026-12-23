@@ -1,36 +1,55 @@
-// Documentation-style shell: one page is visible at a time and every existing
-// in-page anchor still resolves by revealing the page that contains it.
+// Documentation-style shell: one page is visible at a time, each page owns a
+// collapsible two-level sidebar group, and every legacy in-page anchor still
+// resolves by revealing the page that contains it.
 
-export const DOCS_PAGES = Object.freeze([
-  Object.freeze({id:'levels', title:'图谱与计算', href:'#secLevel'}),
-  Object.freeze({id:'properties', title:'物性数据', href:'#pageProperties'}),
-  Object.freeze({id:'wiki', title:'原子物理 Wiki', href:'#pageWiki'}),
-  Object.freeze({id:'data', title:'数据检索', href:'#secData'}),
-  Object.freeze({id:'reference', title:'方法与来源', href:'#pageReference'}),
-]);
+import { DOCS_PAGES, PAGE_IDS } from './nav-config.js';
 
-const pageIds = new Set(DOCS_PAGES.map(page => page.id));
+export { DOCS_PAGES };
+
+const pageIds = new Set(PAGE_IDS);
 const DEFAULT_PAGE = 'levels';
 
-/** Record and workpoint links use query-shaped fragments; they belong to the levels page. */
+/** Record and workpoint links use query-shaped fragments; they belong to the atlas page. */
 export function isRecordFragment(hash = '') {
   return /^#[^#]*=/.test(hash);
+}
+
+function decodedId(hash = '') {
+  try { return decodeURIComponent(hash.slice(1)); } catch { return null; }
 }
 
 /** Resolve the page for a fragment, or null when the fragment names nothing on the site. */
 export function pageForHash(hash, documentRef = globalThis.document) {
   if (!hash || hash === '#' || hash === '#top' || isRecordFragment(hash)) return DEFAULT_PAGE;
-  let id;
-  try { id = decodeURIComponent(hash.slice(1)); } catch { return null; }
+  const id = decodedId(hash);
+  if (!id) return null;
   const target = documentRef?.getElementById(id);
   if (!target) return null;
-  const page = target.closest('[data-page]')?.dataset.page;
+  const page = target.closest?.('.docs-page[data-page]')?.dataset.page;
   return pageIds.has(page) ? page : null;
+}
+
+/** The sidebar section link that owns a fragment, following ancestor anchors. */
+export function sectionLinkForHash(hash, documentRef = globalThis.document) {
+  const id = decodedId(hash);
+  if (!id) return null;
+  const links = [...documentRef.querySelectorAll('#docsSidebar a[data-section-link]')];
+  const byId = new Map(links.map(link => [link.getAttribute('href')?.slice(1), link]));
+  let node = documentRef.getElementById(id);
+  while (node) {
+    const link = node.id ? byId.get(node.id) : null;
+    if (link) return link;
+    node = node.parentElement;
+  }
+  return null;
 }
 
 export function neighbours(pageId) {
   const index = DOCS_PAGES.findIndex(page => page.id === pageId);
-  return {previous: index > 0 ? DOCS_PAGES[index - 1] : null, next: index >= 0 && index < DOCS_PAGES.length - 1 ? DOCS_PAGES[index + 1] : null};
+  return {
+    previous: index > 0 ? DOCS_PAGES[index - 1] : null,
+    next: index >= 0 && index < DOCS_PAGES.length - 1 ? DOCS_PAGES[index + 1] : null,
+  };
 }
 
 export function initDocsNavigation({documentRef = document, view = window, mobileQuery = '(max-width: 1023px)'} = {}) {
@@ -40,13 +59,30 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
   const overlay = documentRef.getElementById('docsOverlay');
   const pager = documentRef.getElementById('docsPager');
   const crumb = documentRef.getElementById('docsBreadcrumbCurrent');
-  const search = documentRef.getElementById('docsSearch');
-  const searchForm = documentRef.getElementById('docsSearchForm');
-  const pages = [...documentRef.querySelectorAll('[data-page]')];
+  const pageCrumb = documentRef.getElementById('docsBreadcrumbPage');
+  const pages = [...documentRef.querySelectorAll('.docs-page[data-page]')];
   const menuItems = [...sidebar.querySelectorAll('[data-menu-page]')];
+  const pageLinks = [...sidebar.querySelectorAll('[data-page-link]')];
+  const sectionLinks = [...sidebar.querySelectorAll('a[data-section-link]')];
   const mobile = view.matchMedia?.(mobileQuery);
   const baseTitle = documentRef.title;
   let current = null;
+
+  const pageIdForLink = link => pageForHash(link.getAttribute('href'), documentRef);
+  const groupButton = item => item.querySelector('[data-group-toggle]');
+  const groupItems = item => item.querySelector('[data-group-items]');
+
+  function setGroupOpen(item, open) {
+    const button = groupButton(item);
+    const list = groupItems(item);
+    if (list) list.hidden = !open;
+    item.dataset.expanded = String(open);
+    button?.setAttribute('aria-expanded', String(open));
+    if (button) {
+      const label = item.querySelector('[data-page-link]')?.textContent?.trim() || '导航分组';
+      button.setAttribute('aria-label', `${open ? '收起' : '展开'}${label}`);
+    }
+  }
 
   function setDrawer(open) {
     root.dataset.docsDrawer = open ? 'open' : 'closed';
@@ -65,36 +101,71 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
     pager.innerHTML = link(previous, 'previous', '上一页') + link(next, 'next', '下一页');
   }
 
+  function markSection(hash, pageId) {
+    const owner = sectionLinkForHash(hash, documentRef);
+    const matched = owner && pageIdForLink(owner) === pageId ? owner : null;
+    for (const link of sectionLinks) {
+      if (link === matched) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    return matched;
+  }
+
+  function renderBreadcrumb(pageId, matched) {
+    const meta = DOCS_PAGES.find(page => page.id === pageId);
+    if (matched) {
+      if (pageCrumb) {
+        pageCrumb.hidden = false;
+        pageCrumb.textContent = meta.title;
+        pageCrumb.href = meta.href;
+      }
+      crumb.textContent = matched.textContent.replace(/\s+/g, ' ').trim();
+      crumb.setAttribute('aria-current', 'location');
+    } else {
+      if (pageCrumb) pageCrumb.hidden = true;
+      crumb.textContent = meta.title;
+      crumb.setAttribute('aria-current', 'page');
+    }
+  }
+
   function show(pageId) {
-    if (pageId === current) return false;
+    const changed = pageId !== current;
     current = pageId;
     for (const page of pages) page.hidden = page.dataset.page !== pageId;
     for (const item of menuItems) {
       const active = item.dataset.menuPage === pageId;
       item.classList.toggle('current', active);
       const link = item.querySelector('[data-page-link]');
-      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+      if (active) {
+        link?.setAttribute('aria-current', 'page');
+        setGroupOpen(item, true);
+      } else {
+        link?.removeAttribute('aria-current');
+      }
     }
     const meta = DOCS_PAGES.find(page => page.id === pageId);
-    crumb.textContent = meta.title;
     root.dataset.docsPage = pageId;
     documentRef.title = pageId === DEFAULT_PAGE ? baseTitle : `${meta.title} · ${baseTitle}`;
     renderPager(pageId);
-    view.dispatchEvent(new CustomEvent('docs-page-change', {detail: {page: pageId}}));
-    // Canvas charts measure their container; let them redraw once visible.
-    view.requestAnimationFrame?.(() => view.dispatchEvent(new Event('resize')));
-    return true;
+    if (changed) {
+      view.dispatchEvent(new CustomEvent('docs-page-change', {detail: {page: pageId}}));
+      // Canvas charts measure their container; let them redraw once visible.
+      view.requestAnimationFrame?.(() => view.dispatchEvent(new Event('resize')));
+    }
+    return changed;
   }
 
   function route({scroll = true, force = false} = {}) {
     const hash = view.location.hash;
     const pageId = pageForHash(hash, documentRef) ?? DEFAULT_PAGE;
     const changed = show(pageId);
+    const matched = markSection(hash, pageId);
+    renderBreadcrumb(pageId, matched);
     if (!scroll) return;
     const known = hash && !isRecordFragment(hash) && pageForHash(hash, documentRef);
     if (known && hash !== '#top') {
       // The browser may already have tried to scroll while the page was hidden.
-      const target = documentRef.getElementById(decodeURIComponent(hash.slice(1)));
+      const target = documentRef.getElementById(decodedId(hash));
       if (changed || force) target?.scrollIntoView({block: 'start', behavior: 'instant'});
     } else if (changed) {
       view.scrollTo({top: 0, behavior: 'instant'});
@@ -107,13 +178,23 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const pageId = pageForHash(link.getAttribute('href'), documentRef);
     if (pageId) show(pageId);
+    const tab = link.closest?.('[data-database-tab]')?.dataset.databaseTab;
+    if (tab) documentRef.dispatchEvent(new CustomEvent('docs-database-tab', {detail: {tab}}));
     if (sidebar.contains(link)) closeDrawer();
   }, true);
+
   // Programmatic focus (e.g. after selecting a transition) also reveals its page.
   documentRef.addEventListener('focusin', event => {
-    const pageId = event.target.closest?.('[data-page]')?.dataset.page;
+    const pageId = event.target.closest?.('.docs-page[data-page]')?.dataset.page;
     if (pageId && pageIds.has(pageId) && pageId !== current) show(pageId);
   });
+
+  for (const item of menuItems) {
+    groupButton(item)?.addEventListener('click', () => {
+      setGroupOpen(item, groupButton(item).getAttribute('aria-expanded') !== 'true');
+    });
+  }
+
   view.addEventListener('hashchange', () => route());
   view.addEventListener('popstate', () => route());
   // pushState does not fire hashchange; channel navigation uses it.
@@ -126,28 +207,14 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
   toggle.addEventListener('click', () => setDrawer(root.dataset.docsDrawer !== 'open'));
   overlay.addEventListener('click', closeDrawer);
   documentRef.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && root.dataset.docsDrawer === 'open') {
+    if (event.key === 'Escape' && root.dataset.docsDrawer === 'open' && !event.defaultPrevented) {
       closeDrawer();
       toggle.focus({preventScroll: true});
     }
   });
   mobile?.addEventListener?.('change', () => setDrawer(false));
 
-  searchForm.addEventListener('submit', event => {
-    event.preventDefault();
-    const target = documentRef.getElementById('dataSearch');
-    if (!target) return;
-    const core = documentRef.getElementById('data-tab-core');
-    if (core?.getAttribute('aria-selected') === 'false') core.click();
-    view.history.pushState(null, '', '#secData');
-    target.value = search.value;
-    target.dispatchEvent(new Event('input', {bubbles: true}));
-    closeDrawer();
-    target.focus({preventScroll: true});
-    documentRef.getElementById('secData').scrollIntoView({block: 'start', behavior: 'instant'});
-  });
-
   setDrawer(false);
   route();
-  return Object.freeze({show, route, get current() { return current; }});
+  return Object.freeze({show, route, closeDrawer, get current() { return current; }});
 }

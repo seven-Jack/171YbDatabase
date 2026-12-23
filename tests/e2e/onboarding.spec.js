@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { CORE_TRANSITIONS, DATASET_MANIFEST, DATASET_VERSION } from '../../src/data/catalog.js';
 import { FORMULA_VERSION } from '../../src/physics/constants.js';
 import { createRecordLink } from '../../src/ui/record-links.js';
+import { goLevelsPage } from './docs-sidebar.js';
 
 const transition = (page, id) => page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
 const channel = (page, key) => page.locator(`#hfCGTableBody [data-channel-key="${key}"]`);
@@ -39,7 +40,7 @@ test('a first visitor can skip, then reopen or close the guide without losing a 
   const card = page.locator('#guideCard');
   const actions = page.locator('#top .hero-actions');
   const open = actions.getByRole('button', { name: '新手向导' });
-  await expect(actions.locator('a, button')).toHaveText(['打开能级图', '检索数据', '新手向导']);
+  await expect(actions.locator('a, button')).toHaveText(['打开能级图', '检索数据库', '新手向导']);
   await expect(invite).toBeVisible();
   await expect(card).toBeHidden();
   await invite.locator('[data-guide-skip]').click();
@@ -53,6 +54,7 @@ test('a first visitor can skip, then reopen or close the guide without losing a 
   await page.locator('#rpCalcP').fill('4');
   await page.locator('#rpCalcW').fill('75');
   const result = await page.locator('#rabiResult strong').innerText();
+  await goLevelsPage(page);
   await open.click();
   await expectStep(page, 1);
   await card.locator('[data-guide-close]').click();
@@ -77,6 +79,7 @@ test('the 556 nm guide advances through both diagrams to the real Rabi result', 
   await expectTargetInView(page, transition(page, 'T2').locator('text').first());
   await transition(page, 'T3').press('Enter');
   await expectStep(page, 1);
+  await goLevelsPage(page);
 
   const line = transition(page, 'T2');
   const label = line.locator('text').first();

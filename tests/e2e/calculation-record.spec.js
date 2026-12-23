@@ -1,12 +1,13 @@
 import {test, expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {EVIDENCE_VERSION} from '../../src/data/evidence.js';
-import {goRabiPage} from './docs-sidebar.js';
+import {goLevelsPage, goRabiPage} from './docs-sidebar.js';
 
 const problems = new WeakMap();
 const unit = field => `.rp-calc-unit[data-field="${field}"]`;
 
 async function choose(page, id, channel) {
+  if (await page.locator('.docs-page[data-page="levels"]').isHidden()) await goLevelsPage(page);
   await page.locator(`#levelDiagram .transition-line[data-id="${id}"]`).press('Enter');
   if (channel) await page.locator(`#hfCGTableBody [data-channel-key="${channel}"]`).click();
   await goRabiPage(page);

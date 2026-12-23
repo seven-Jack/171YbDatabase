@@ -19,6 +19,13 @@ export function initWorkflowNavigation(calculator) {
   searchLinks.forEach(link => link.addEventListener('click', focusSearch));
   const sections = links.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
   let frame = null;
+  const currentPage = () => document.documentElement.dataset.docsPage;
+  const pageOf = section => section.closest('.docs-page[data-page]')?.dataset.page;
+  const belongsToCurrentPage = link => {
+    const group = link.closest('[data-menu-page]')?.dataset.menuPage;
+    const target = document.querySelector(link.getAttribute('href'));
+    return group === currentPage() && pageOf(target) === currentPage();
+  };
   const updateLocation = () => {
     frame = null;
     const anchorInset = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
@@ -26,12 +33,16 @@ export function initWorkflowNavigation(calculator) {
     const visible = sections.filter(section => section.getClientRects().length);
     // Match the browser's anchor snap line. Each section adds scroll-margin-top to the
     // document scroll padding so its heading clears the stacked sticky toolbars.
-    const active = visible.filter(section => {
+    const reached = visible.filter(section => {
       const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
       return section.getBoundingClientRect().top <= anchorInset + margin + 2;
-    }).at(-1) || visible[0];
+    }).at(-1);
+    // At the top of an unanchored document the hero precedes the first section;
+    // keep that first section identified without inventing a location elsewhere.
+    const active = reached ?? ((!location.hash || location.hash === '#top')
+      ? visible.find(section => pageOf(section) === currentPage()) : null);
     for (const link of links) {
-      if (active && link.getAttribute('href') === `#${active.id}`) link.setAttribute('aria-current', 'location');
+      if (active && belongsToCurrentPage(link) && link.getAttribute('href') === `#${active.id}`) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
   };

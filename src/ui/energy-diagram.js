@@ -147,10 +147,12 @@ return (function() {
   // Each column gets a series label (large, serif) + parity tag (small, mono)
   function addColumnHeader(x, seriesName, parityText, color) {
     const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'diagram-column-header');
     g.setAttribute('text-anchor', 'middle');
 
     // Series label (top line)
     const s = document.createElementNS(NS, 'text');
+    s.setAttribute('class', 'diagram-column-title');
     s.setAttribute('x', x);
     s.setAttribute('y', 18);
     s.setAttribute('text-anchor', 'middle');
@@ -164,10 +166,11 @@ return (function() {
 
     // Parity tag (second line, smaller)
     const p = document.createElementNS(NS, 'text');
+    p.setAttribute('class', 'diagram-column-parity');
     p.setAttribute('x', x);
     p.setAttribute('y', 34);
     p.setAttribute('text-anchor', 'middle');
-    p.setAttribute('fill', '#7d88a0');
+    p.setAttribute('fill', '#64748b');
     p.setAttribute('font-size', '9.5');
     p.setAttribute('font-family', 'Times New Roman, SimSun, Songti SC, serif');
     p.setAttribute('letter-spacing', '1.5');
@@ -176,28 +179,30 @@ return (function() {
 
     // Thin horizontal rule under header
     const rule = document.createElementNS(NS, 'line');
+    rule.setAttribute('class', 'diagram-column-rule');
     rule.setAttribute('x1', x - 55);
     rule.setAttribute('y1', 42);
     rule.setAttribute('x2', x + 55);
     rule.setAttribute('y2', 42);
-    rule.setAttribute('stroke', '#26314d');
+    rule.setAttribute('stroke', '#cbd5e1');
     rule.setAttribute('stroke-width', '1');
     g.appendChild(rule);
 
     svg.appendChild(g);
   }
 
-  addColumnHeader(colOddL, '¹P 系列', 'odd  ·  奇宇称', '#a78bfa');
-  addColumnHeader(colEven, 'even  偶宇称', 'S · D  组态', '#e8edf7');
-  addColumnHeader(colOddR, '³P 系列', 'odd  ·  奇宇称', '#7aa2ff');
+  addColumnHeader(colOddL, '¹P 系列', 'odd  ·  奇宇称', '#6d28d9');
+  addColumnHeader(colEven, 'even  偶宇称', 'S · D  组态', '#1f2937');
+  addColumnHeader(colOddR, '³P 系列', 'odd  ·  奇宇称', '#1d4ed8');
 
   // Energy axis (two-segment nonlinear: low-E stretched, high-E compressed)
   const axisX = 48;
   const axisGroup = document.createElementNS(NS, 'g');
+  axisGroup.setAttribute('class', 'diagram-axis');
   const axisLine = document.createElementNS(NS, 'line');
   axisLine.setAttribute('x1', axisX); axisLine.setAttribute('y1', padTop);
   axisLine.setAttribute('x2', axisX); axisLine.setAttribute('y2', H - padBottom);
-  axisLine.setAttribute('stroke', '#26314d');
+  axisLine.setAttribute('stroke', '#cbd5e1');
   axisLine.setAttribute('stroke-width', '1');
   axisGroup.appendChild(axisLine);
 
@@ -207,12 +212,13 @@ return (function() {
     const tick = document.createElementNS(NS, 'line');
     tick.setAttribute('x1', axisX - 4); tick.setAttribute('y1', y);
     tick.setAttribute('x2', axisX + 4); tick.setAttribute('y2', y);
-    tick.setAttribute('stroke', '#5a6580');
+    tick.setAttribute('stroke', '#94a3b8');
     axisGroup.appendChild(tick);
     const lab = document.createElementNS(NS, 'text');
+    lab.setAttribute('class', 'diagram-axis-label');
     lab.setAttribute('x', axisX - 7); lab.setAttribute('y', y + 4);
     lab.setAttribute('text-anchor', 'end');
-    lab.setAttribute('fill', '#7d88a0');
+    lab.setAttribute('fill', '#475569');
     lab.setAttribute('font-size', '10');
     lab.setAttribute('font-family', 'Times New Roman, SimSun, Songti SC, serif');
     lab.textContent = eV.toFixed(1) + ' eV';
@@ -227,7 +233,7 @@ return (function() {
     zig.setAttribute('y1', breakY - 3 + (i % 2) * 6);
     zig.setAttribute('x2', axisX + 3 + i * 1.5);
     zig.setAttribute('y2', breakY - 3 + ((i + 1) % 2) * 6);
-    zig.setAttribute('stroke', '#5a6580');
+    zig.setAttribute('stroke', '#94a3b8');
     zig.setAttribute('stroke-width', '1');
     axisGroup.appendChild(zig);
   }
@@ -239,12 +245,13 @@ return (function() {
     const tick = document.createElementNS(NS, 'line');
     tick.setAttribute('x1', axisX - 4); tick.setAttribute('y1', y);
     tick.setAttribute('x2', axisX + 4); tick.setAttribute('y2', y);
-    tick.setAttribute('stroke', '#5a6580');
+    tick.setAttribute('stroke', '#94a3b8');
     axisGroup.appendChild(tick);
     const lab = document.createElementNS(NS, 'text');
+    lab.setAttribute('class', 'diagram-axis-label');
     lab.setAttribute('x', axisX - 7); lab.setAttribute('y', y + 4);
     lab.setAttribute('text-anchor', 'end');
-    lab.setAttribute('fill', '#7d88a0');
+    lab.setAttribute('fill', '#475569');
     lab.setAttribute('font-size', '10');
     lab.setAttribute('font-family', 'Times New Roman, SimSun, Songti SC, serif');
     lab.textContent = eV.toFixed(eV === E_I_EV ? 3 : 0) + (eV === E_I_EV ? ' IP' : ' eV');
@@ -252,10 +259,11 @@ return (function() {
   });
 
   const axisTit = document.createElementNS(NS, 'text');
+  axisTit.setAttribute('class', 'diagram-axis-label');
   axisTit.setAttribute('x', axisX - 7);
   axisTit.setAttribute('y', padTop - 6);
   axisTit.setAttribute('text-anchor', 'end');
-  axisTit.setAttribute('fill', '#5a6580');
+  axisTit.setAttribute('fill', '#475569');
   axisTit.setAttribute('font-size', '10');
   axisTit.setAttribute('font-family', 'Times New Roman, SimSun, Songti SC, serif');
   axisTit.textContent = 'Energy';
@@ -272,11 +280,12 @@ return (function() {
     (colEven + colOddR) / 2
   ].forEach(xd => {
     const div = document.createElementNS(NS, 'line');
+    div.setAttribute('class', 'diagram-column-divider');
     div.setAttribute('x1', xd);
     div.setAttribute('y1', divY1);
     div.setAttribute('x2', xd);
     div.setAttribute('y2', divY2);
-    div.setAttribute('stroke', '#1e2740');
+    div.setAttribute('stroke', '#e2e8f0');
     div.setAttribute('stroke-width', '1');
     div.setAttribute('stroke-dasharray', '2 5');
     svg.appendChild(div);
@@ -288,25 +297,28 @@ return (function() {
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'core-level');
     g.setAttribute('data-term', level.term);
+    g.setAttribute('data-level-type', opts.group ? 'rydberg' : level.type || 'core');
 
     const lw = levelW;
 
     const line = document.createElementNS(NS, 'line');
+    line.setAttribute('class', 'core-level-stroke');
     line.setAttribute('x1', x - lw/2); line.setAttribute('y1', y);
     line.setAttribute('x2', x + lw/2); line.setAttribute('y2', y);
-    const lineColor = opts.color ?? (level.type === 'singlet' ? '#e8edf7' : '#7aa2ff');
+    const lineColor = opts.color ?? (level.type === 'singlet' ? '#1f2937' : '#1d4ed8');
     line.setAttribute('stroke', lineColor);
     line.setAttribute('stroke-width', '3');
     line.setAttribute('stroke-linecap', 'butt');
     g.appendChild(line);
 
     const glow = document.createElementNS(NS, 'line');
+    glow.setAttribute('class', 'core-level-glow');
     glow.setAttribute('x1', x - lw/2); glow.setAttribute('y1', y);
     glow.setAttribute('x2', x + lw/2); glow.setAttribute('y2', y);
     glow.setAttribute('stroke', lineColor);
-    glow.setAttribute('stroke-width', '8');
+    glow.setAttribute('stroke-width', '7');
     glow.setAttribute('stroke-linecap', 'butt');
-    glow.setAttribute('opacity', '0.18');
+    glow.setAttribute('opacity', '0.10');
     g.appendChild(glow);
 
     // Transparent thick hit zone for easy clicking
@@ -335,6 +347,7 @@ return (function() {
     }
 
     const label = document.createElementNS(NS, 'text');
+    label.setAttribute('class', 'core-level-label');
     label.setAttribute('font-family', 'Noto Serif SC, Georgia, serif');
     label.setAttribute('font-style', 'italic');
     label.setAttribute('font-weight', '600');
@@ -360,10 +373,11 @@ return (function() {
     // Optional: configuration text on the level line (e.g. "6s6p" right-aligned on ³P₂)
     if (opts.configOnLine) {
       const cfgLabel = document.createElementNS(NS, 'text');
+      cfgLabel.setAttribute('class', 'core-level-config');
       cfgLabel.setAttribute('x', x + lw/2);
       cfgLabel.setAttribute('y', y - 8);
       cfgLabel.setAttribute('text-anchor', 'end');
-      cfgLabel.setAttribute('fill', '#7d88a0');
+      cfgLabel.setAttribute('fill', '#64748b');
       cfgLabel.setAttribute('font-size', '10');
       cfgLabel.setAttribute('font-family', 'Times New Roman, SimSun, Songti SC, serif');
       cfgLabel.textContent = opts.configOnLine;
@@ -616,6 +630,7 @@ return (function() {
     labelGroup.setAttribute('transform', 'translate(' + _midX + ',' + _midY + ') rotate(' + labelAngle + ')');
 
     const wlLabel = document.createElementNS(NS, 'text');
+    wlLabel.setAttribute('class', 'wavelength-label');
     wlLabel.setAttribute('x', 0);
     wlLabel.setAttribute('y', 4);
     wlLabel.setAttribute('text-anchor', 'middle');
@@ -623,7 +638,7 @@ return (function() {
     wlLabel.setAttribute('font-size', '11.5');
     wlLabel.setAttribute('font-family', 'Times New Roman, SimSun, Songti SC, serif');
     wlLabel.setAttribute('font-weight', '600');
-    wlLabel.setAttribute('style', 'paint-order: stroke; stroke: rgba(10,14,22,0.9); stroke-width: 3px; stroke-linejoin: round;');
+    wlLabel.setAttribute('style', 'paint-order: stroke; stroke: rgba(255,255,255,0.96); stroke-width: 4px; stroke-linejoin: round;');
     wlLabel.textContent = _textStr;
     labelGroup.appendChild(wlLabel);
 

@@ -39,10 +39,14 @@ const releaseInputs = new Map([
   [r017DatasetVersion, r017InputHashes],
   [rydbergSeriesVersion, rydbergSeriesInputHashes],
   ['2026.11.18.1', reviewedMetadataInputHashes],
+  // The light-canvas atlas revision changes renderer markup and presentation
+  // attributes only; physical inputs, calculation code and frozen snapshots
+  // retain their reviewed fingerprints.
   ['2026.11.18.2', {
     ...reviewedMetadataInputHashes,
     'data/dataset.json': 'c13dfc5e67faccdfe622d80c413df340d786e21ff78ec377fd8f08a03626f968',
     'data/sources.json': 'b06a82487f282d92fc88b8816fdb31ca16f5541e6ff46eaea1b0c649890bbda4',
+    'src/ui/energy-diagram.js': 'a3bb1c982f428edf9094abe69fef6f3559e602b119e552cea81e336ecade7b33',
   }],
 ]);
 const common = ['scripts/literature-audit.mjs', 'scripts/local-evidence.mjs', 'scripts/paper-paths.mjs'];

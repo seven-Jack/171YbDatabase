@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { CORE_TRANSITIONS } from '../../src/data/catalog.js';
 import { exportCalculationConfig } from '../../src/state/config.js';
+import { goLevelsPage, goRabiPage } from './docs-sidebar.js';
 
 const controls = page => page.locator('#recordLinks');
 const status = page => controls(page).locator('[data-record-link-status]');
@@ -58,6 +59,7 @@ test('clock record and optional workpoint open in a new tab with the intended in
 
 test('a Rydberg workpoint preserves a display filter for the other F′ branch', async ({ page, context }) => {
   await page.locator('#rydbergN').fill('66');
+  await goRabiPage(page);
   await page.locator('#hfDiagFUpper').selectOption('0.5');
   await expect(page.locator('#rabiResult')).toContainText('NS-66-F32');
 
@@ -78,12 +80,16 @@ test('restoring the same Rydberg workpoint clears invalid n and ν drafts', asyn
   await n.fill('66');
   await expect(page.locator('#rabiResult')).toContainText('NS-66-F32');
   const savedNu = await nu.inputValue();
+  await goRabiPage(page);
   const link = await copy(page, 'workpoint');
 
+  await goLevelsPage(page);
   await n.fill('28');
   await n.press('Enter');
+  await goLevelsPage(page);
   await nu.fill('0');
   await nu.press('Enter');
+  await goRabiPage(page);
   await page.locator('#rpCalcP').fill('4');
   await expect(n).toHaveValue('28');
   await expect(nu).toHaveValue('0');
@@ -104,6 +110,7 @@ test('series and legacy R2 links distinguish both F′ choices and show older da
   await n.fill('29');
   await n.press('Tab');
   await page.locator('#rydbergFp').selectOption('0.5');
+  await goRabiPage(page);
   const seriesLink = new URL(await copy(page, 'selection'));
   const opened = await context.newPage();
   await opened.goto(seriesLink.href);
@@ -143,6 +150,7 @@ test('series and legacy R2 links distinguish both F′ choices and show older da
 });
 
 test('manifest and adopted data file are served with the cited hash and manual copy works', async ({ page }) => {
+  await goRabiPage(page);
   const citation = await copy(page, 'citation');
   const drawer = controls(page);
   const manifestUrl = await drawer.locator('[data-dataset-manifest]').getAttribute('href');

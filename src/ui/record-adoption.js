@@ -67,6 +67,6 @@ export function recordCitation(recordId, Fp, versions = DATASET_MANIFEST) {
       '核查文件 references/audits/rydberg-sources.md');
   }
   const fieldScope = isZeroField(adoption.conditions) ? 'B=E=0，模型物理不确定度未建立' : '';
-  return [`¹⁷¹Yb 跃迁数据图谱，${recordId}${Number.isFinite(citedFp) ? '，F′='+citedFp*2+'/2' : ''}。数据版本 ${versions.datasetVersion}`,
+  return [`¹⁷¹Yb 原子物理数据库，${recordId}${Number.isFinite(citedFp) ? '，F′='+citedFp*2+'/2' : ''}。数据版本 ${versions.datasetVersion}`,
     `${adoption.label} · ${adoption.scope}`, adoption.batchId, fieldScope,...citations].filter(Boolean).join('。');
 }

@@ -34,6 +34,8 @@ import { initDocsNavigation } from './ui/docs-navigation.js';
 import { initLifetimeArticle } from './wiki/lifetime.js';
 import { initGyromagneticArticle } from './wiki/gyromagnetic.js';
 import { initDocsPages } from './ui/docs-pages.js';
+import { initGlobalSearch } from './ui/global-search.js';
+import { initToolsContext } from './ui/tools-context.js';
 
 export function start() {
   // Reveal the page that owns the initial fragment before modules measure layout.
@@ -64,6 +66,7 @@ export function start() {
   initTransitionKnowledge({transitions:CORE_TRANSITIONS,calculator});
   initWorkflowNavigation(calculator);
   initSelectionContext({calculator});
+  initToolsContext({calculator});
   const closeLevelDetails=()=>{
     document.getElementById('hfsPanel').classList.remove('active');
     document.querySelectorAll('.core-level-group').forEach(g=>g.classList.remove('selected'));
@@ -190,6 +193,7 @@ export function start() {
   versionState.textContent=WORKTREE_DIRTY?'含本地未提交改动':'工作区无未提交改动';
   versionState.dataset.dirty=String(WORKTREE_DIRTY);
   initDocsPages(versions);
+  initGlobalSearch({navigation:docs});
   if(initialTargetMissing)docs.route({force:true});
   initRecordLinks({host:document.getElementById('recordLinks'),calculator,charts,versions});
   onboarding=initOnboarding({calculator});

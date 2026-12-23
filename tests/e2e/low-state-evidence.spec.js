@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {goLevelsPage} from './docs-sidebar.js';
 
 const benchmarks = [
   {id:'T1', key:'0.5|0.5|1.5|1.5|1', calculated:'42.435492', published:'42.44 ± 0.04', table:'表 8'},
@@ -9,6 +10,7 @@ const benchmarks = [
 ];
 
 async function choose(page, item) {
+  if (await page.locator('.docs-page[data-page="levels"]').isHidden()) await goLevelsPage(page);
   await page.locator(`#levelDiagram .transition-line[data-id="${item.id}"]`).press('Enter');
   await page.locator(`#hfCGTableBody [data-channel-key="${item.key}"]`).click();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', item.id);
@@ -124,6 +126,7 @@ test('switching transitions clears expanded records, retains T3, and keeps T4 an
   await expect(page.getByTestId('evidence-atomic-support')).not.toHaveAttribute('open','');
   await expect(page.getByTestId('evidence-review')).not.toContainText('42.44');
 
+  await goLevelsPage(page);
   await page.locator('#levelDiagram .transition-line[data-id="T3"]').press('Enter');
   await page.locator('#hfCGTableBody [data-channel-key="0.5|0.5|0.5|0.5|0"]').click();
   await openEvidence(page);
@@ -133,6 +136,7 @@ test('switching transitions clears expanded records, retains T3, and keeps T4 an
   await expect(page.getByTestId('evidence-primary-source')).toContainText('internal-t3-20260908');
 
   for (const id of ['T4','NS-65-F32']) {
+    await goLevelsPage(page);
     await page.locator(`#levelDiagram .transition-line[data-id="${id}"]`).press('Enter');
     await openEvidence(page);
     await expect(page.getByTestId('evidence-comparison')).toHaveCount(0);

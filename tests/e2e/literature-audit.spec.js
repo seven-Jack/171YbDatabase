@@ -87,7 +87,7 @@ test('browser adopts T2 literature dipole while retaining clock and wavelength s
 });
 
 test('state table shows R017 levels and keeps suppressed predictions in historical context',async({page})=>{
-  await sidebarLink(page, '[data-page-link="data"]').click();
+  await sidebarLink(page, 'a[data-section-link][href="#secData"]').click();
   await page.locator('#data-tab-states').click();
   await expect(page.locator('#data-tab-states .count')).toHaveText('144');
   const current=page.locator('table[data-table="states"]');

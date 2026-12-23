@@ -130,11 +130,23 @@ export function initOnboarding({ calculator }) {
     }
   }
 
+  // A guide step can point at a control on another documentation page. Reveal
+  // the owning page through the same sidebar route used by readers, then move
+  // to the target; this keeps the tour coherent after a transition selection
+  // has entered the calculation workspace.
+  function revealPage(target) {
+    const page = target?.closest?.('.docs-page[data-page]');
+    if (!page?.hidden) return;
+    const pageLink = document.querySelector(`#docsSidebar [data-page-link="${page.dataset.page}"]`);
+    pageLink?.click();
+  }
+
   function locate() {
     const state = calculator.getState();
     const target = step === 1 ? filterButtons()[0] || find(lineSelector) :
       step === 2 ? diagramStep(state).target : workpointTarget(state);
     if (!target) return;
+    revealPage(target);
     const filters = target.closest('#atlasFilters');
     if (filters) filters.open = true;
     const anchor = target.matches(lineSelector) ? target.querySelector('text') || target : target;
@@ -190,7 +202,9 @@ export function initOnboarding({ calculator }) {
       feedback = '刚选了另一条跃迁。';
     }
     render();
-    if (!feedback) locate();
+    // Selecting a non-example line enters the calculation workspace. Bring the
+    // reader back to the highlighted 556 nm line so the tour stays actionable.
+    locate();
   }
 
   function handleChannelSelection(origin) {

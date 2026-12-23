@@ -6,6 +6,7 @@ test('Kroeze T2 benchmark passes through channel selection and all three calcula
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto('index.html');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
+  await goRabiPage(page);
   const channel=page.locator('#hfCGTableBody [data-channel-key="0.5|0.5|1.5|1.5|1"]');
   await channel.click();
   await expect(page).toHaveURL(/#rabiResult$/);

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { CORE_TRANSITIONS, RYDBERG_SERIES_TRANSITIONS } from '../../src/data/catalog.js';
 import { exportCalculationConfig } from '../../src/state/config.js';
+import { goLevelsPage, goRabiPage } from './docs-sidebar.js';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
@@ -36,6 +37,7 @@ test('This work follows the branch and the actual magnetic channel from the Rabi
   await expect(review).toContainText('λ = 301.892033 nm');
   await details.locator('summary').click();
   await expect(details.getByRole('link', {name:/第 364 行/})).toBeVisible();
+  await goLevelsPage(page);
   await page.locator('#rydbergN').fill('29');
   await expect(review).toContainText('ν = 24.5448869845');
   await expect(review).not.toContainText('60.1761270465');
@@ -75,11 +77,13 @@ test('switches n in the paired matrix display and uses the chosen R017 channel f
   await expect(page.locator('#rabiResult')).toContainText('NS-29-F12');
   expect(Number(await page.locator('#rpCalcR').inputValue())).not.toBeCloseTo(frequency, 6);
 
+  await goLevelsPage(page);
   await page.locator('#rydbergSeriesTable summary').click();
   await expect(page.locator('#rydbergAllRows tr')).toHaveCount(144);
   await page.getByLabel('搜索光谱').fill('100');
   await expect(page.locator('#rydbergAllRows tr')).toHaveCount(2);
   await page.locator('#rydbergAllRows button[data-rydberg-id="NS-100-F32"]').click();
+  await goRabiPage(page);
   await expect(n).toHaveValue('100');
   await expect(f).toHaveValue('1.5');
   await expect(page.locator('#rydbergNu')).toHaveValue('95.561161693');
@@ -118,6 +122,7 @@ test('n and ν synchronize immediately, using only entries in the current F′',
   await expect(line).toHaveAttribute('data-id', 'NS-85-F32');
   await expect(page.locator('#rabiResult')).toContainText('NS-85-F32');
 
+  await goLevelsPage(page);
   await f.selectOption('0.5');
   await expect(n).toHaveValue('85');
   await expect(nu).toHaveValue('79.7246383569');
@@ -150,6 +155,7 @@ test('n and ν synchronize immediately, using only entries in the current F′',
   await expect(nu).toHaveValue('94.6698383275');
   await expect(line).toHaveAttribute('data-id', 'NS-100-F12');
 
+  await goLevelsPage(page);
   await nu.fill('24.5448869845');
   await expect(n).toHaveValue('29');
   await expect(line).toHaveAttribute('data-id', 'NS-29-F12');
@@ -204,6 +210,7 @@ test('typing a complete n or ν lands on the polarization diagram for the chosen
   await expectDiagramInView();
   await expect(context).toHaveAttribute('data-selection-transition', 'NS-100-F12');
 
+  await goLevelsPage(page);
   await openBranches.click();
   await nu.fill('');
   const digits = String(target.nu);
@@ -217,6 +224,7 @@ test('typing a complete n or ν lands on the polarization diagram for the chosen
   await expect(fp).toHaveValue('0.5');
   await expect(context).toHaveAttribute('data-selection-transition', target.id);
 
+  await goLevelsPage(page);
   await openBranches.click();
   await nu.press('Enter');
   await expectDiagramInView();
@@ -275,6 +283,7 @@ test('restores legacy R2 and round-trips the new selected branch', async ({ page
   await expect(page.locator('#rydbergN')).toHaveValue('65');
   await expect(page.locator('#rydbergNu')).toHaveValue('60.561073029');
   await expect(page.locator('#rydbergLegacyContext')).toBeHidden();
+  await goRabiPage(page);
   const pending = page.waitForEvent('download');
   await page.locator('#configExport').click();
   const downloaded = await pending;
@@ -283,17 +292,20 @@ test('restores legacy R2 and round-trips the new selected branch', async ({ page
   expect(saved.selection.F_upper).toBe(1.5);
   expect(saved.matrixElement.reduced_ea0).toBeCloseTo(-0.003490253670468963, 15);
   expect(saved.result.frequency_Hz).toBeGreaterThan(0);
+  await goLevelsPage(page);
   await page.locator('#rydbergFp').selectOption('0.5');
   await upload(saved);
   await expect(line).toHaveAttribute('data-id', 'NS-65-F32');
   const result = page.locator('#rabiResult');
   await expect(result).toContainText('NS-65-F32');
 
+  await goLevelsPage(page);
   const nu = page.locator('#rydbergNu');
   await nu.fill('0');
   await nu.press('Enter');
   await expect(nu).toHaveAttribute('aria-invalid', 'true');
   const beforePowerChange = await result.innerText();
+  await goRabiPage(page);
   await page.locator('#rpCalcP').fill('5');
   await expect(result).not.toHaveText(beforePowerChange);
   await expect(nu).toHaveValue('0');

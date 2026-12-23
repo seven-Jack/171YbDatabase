@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {goRabiPage} from './docs-sidebar.js';
 
 const axes = page=>page.locator('#rpCurveCanvas,#rpHeatCanvas').evaluateAll(nodes=>
   nodes.map(node=>['xMin','xMax','yMin','yMax'].map(key=>node.dataset[key])));
@@ -14,6 +15,7 @@ async function exportPlot(page,kind,format){
 test('paper figure settings and stable axes and colour limits preserve the physical working point',async({page})=>{
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
+  await goRabiPage(page);
   await page.locator('.chart-presentation > summary').click();
   const originalAxes=await axes(page);
   const originalP=await page.locator('#rpCalcP').inputValue();
@@ -65,6 +67,7 @@ test('paper figure settings and stable axes and colour limits preserve the physi
 test('model probes support keyboard-only selection on both figures',async({page})=>{
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
+  await goRabiPage(page);
   for(const kind of ['Curve','Heat']){
     const canvas=page.locator('#rp'+kind+'Canvas'),reading=page.locator('#rp'+kind+'Readout');
     await canvas.focus();

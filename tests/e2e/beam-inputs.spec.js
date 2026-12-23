@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import {goRabiPage} from './docs-sidebar.js';
+import {goLevelsPage, goRabiPage} from './docs-sidebar.js';
 
 // Physical comparisons use mW, Hz and µm regardless of the selected display unit.
 const unitScales = {
@@ -31,6 +31,7 @@ async function openDefinitions(page) {
 }
 
 async function selectTransition(page, id) {
+  if (await page.locator('.docs-page[data-page="levels"]').isHidden()) await goLevelsPage(page);
   const line = page.locator(`#levelDiagram .transition-line[data-id="${id}"]`);
   const label = line.locator('text').first();
   await label.scrollIntoViewIfNeeded();

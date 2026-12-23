@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
-import {goIndexPage, sidebarLink} from './docs-sidebar.js';
+import {goIndexPage, goRabiPage, sidebarLink} from './docs-sidebar.js';
 
 test('formula dialog closes with Escape and returns focus', async ({page})=>{
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready','true');
+  await goRabiPage(page);
   const trigger=page.locator('#rabiFormulaOpen');
   await trigger.click();
   await expect(page.locator('#rabiFormulaDialog')).toBeVisible();
@@ -38,7 +39,7 @@ test('navigation search restores the core tab and keeps keyboard focus below the
   await goIndexPage(page);
   await page.locator('#data-tab-states').click();
   await sidebarLink(page,'[data-page-link="levels"]').click();
-  await sidebarLink(page,'[data-page-link="data"]').press('Enter');
+  await sidebarLink(page,'a[data-section-link][href="#secData"]').press('Enter');
   const search=page.locator('#dataSearch');
   await expect(search).toBeFocused();
   await expect(page.locator('#data-tab-core')).toHaveAttribute('aria-selected','true');
@@ -46,6 +47,6 @@ test('navigation search restores the core tab and keeps keyboard focus below the
   expect(inputBox.y).toBeGreaterThanOrEqual(topBox?topBox.y+topBox.height:0);
   await expect(page.locator('#pageIndex')).toBeVisible();
   await expect(page.locator('#secLevel')).toBeHidden();
-  await sidebarLink(page,'[data-page-link="levels"]').click();
+  await goRabiPage(page);
   await expect(page.locator('#hfCGTableBody .channel-select').first()).toHaveAccessibleName(/F=.*mF=.*F′=.*mF′=.*[πσ]/);
 });
