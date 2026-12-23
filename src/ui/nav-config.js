@@ -17,10 +17,10 @@ export const NAV_GROUPS = Object.freeze([
   Object.freeze({
     id:'levels', title:'原子图谱', href:'#pageLevels',
     items:Object.freeze([
-      Object.freeze({label:'能级与跃迁', href:'#secLevel'}),
-      Object.freeze({label:'超精细与 mF 分量', href:'#ryd65HyperfineData'}),
-      Object.freeze({label:'零场 nS 里德堡光谱', href:'#rydbergSeriesTable'}),
-      Object.freeze({label:'偏振与 mF 通道', href:'#secCalc', page:'tools'}),
+      Object.freeze({label:'能级图', href:'#secLevel'}),
+      Object.freeze({label:'超精细结构', href:'#ryd65HyperfineData'}),
+      Object.freeze({label:'里德堡光谱', href:'#rydbergSeriesTable'}),
+      Object.freeze({label:'mF 通道', href:'#secCalc', page:'tools'}),
       Object.freeze({label:'Rabi 计算', href:'#secRabi', page:'tools'}),
     ]),
   }),
@@ -37,8 +37,8 @@ export const NAV_GROUPS = Object.freeze([
   Object.freeze({
     id:'tools', title:'计算工具', href:'#pageTools',
     items:Object.freeze([
-      Object.freeze({label:'当前计算对象', href:'#toolsContext'}),
-      Object.freeze({label:'偏振与 mF 通道', href:'#secCalc'}),
+      Object.freeze({label:'当前对象', href:'#toolsContext'}),
+      Object.freeze({label:'mF 通道', href:'#secCalc'}),
       Object.freeze({label:'Rabi 计算', href:'#secRabi'}),
     ]),
   }),
@@ -46,16 +46,16 @@ export const NAV_GROUPS = Object.freeze([
     id:'wiki', title:'原子物理 Wiki', href:'#pageWiki',
     items:Object.freeze([
       Object.freeze({label:'专题索引', href:'#wikiTopics'}),
-      Object.freeze({label:'原子寿命与分支比', href:'#wikiLifetime'}),
-      Object.freeze({label:'旋磁比与 Zeeman 劈裂', href:'#wikiGyromagnetic'}),
+      Object.freeze({label:'寿命与分支比', href:'#wikiLifetime'}),
+      Object.freeze({label:'旋磁比', href:'#wikiGyromagnetic'}),
     ]),
   }),
   Object.freeze({
     id:'reference', title:'方法与文献', href:'#pageReference',
     items:Object.freeze([
       Object.freeze({label:'方法与约定', href:'#secReference'}),
-      Object.freeze({label:'适用范围与不确定度', href:'#pageScope'}),
-      Object.freeze({label:'来源与参考文献', href:'#secBibliography'}),
+      Object.freeze({label:'适用范围', href:'#pageScope'}),
+      Object.freeze({label:'参考文献', href:'#secBibliography'}),
     ]),
   }),
   Object.freeze({

@@ -133,7 +133,7 @@ test('one sidebar highlights the current page and the current section on it',asy
   await expect(navigation.locator('[data-page-link="levels"]')).toHaveAttribute('aria-current','page');
   await expect(navigation.locator('[data-page-link][aria-current]')).toHaveCount(1);
   const levelSections=navigation.locator('[data-menu-page="levels"] a[data-section-link]');
-  await expect(levelSections).toHaveText(['能级与跃迁','超精细与 mF 分量','零场 nS 里德堡光谱','偏振与 mF 通道','Rabi 计算']);
+  await expect(levelSections).toHaveText(['能级图','超精细结构','里德堡光谱','mF 通道','Rabi 计算']);
   await expect(levelSections.nth(0)).toHaveAttribute('aria-current','location');
   await choose(page,'T2');
   const toolSections=navigation.locator('[data-menu-page="tools"] a[data-section-link]');
@@ -235,7 +235,7 @@ test('page frame uses the DIRAC palette while preserving the current layout',asy
   await expect(sidebar.locator('.docs-sidebar-head')).toHaveCSS('background-color',rgb('#2472a4'));
   await expect(page.locator('#docsSearch')).toHaveCSS('border-radius','10px');
   await expect(sidebar.locator('[data-menu-page="properties"] .docs-menu-row > a')).toHaveCSS('color',rgb('#d9d9d9'));
-  await expect(sidebar.locator('[data-menu-page="levels"]')).toHaveCSS('background-color',rgb('#e3e3e3'));
+  await expect(sidebar.locator('[data-menu-page="levels"]')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
   await expect(sidebar.locator('[data-menu-page="levels"] .docs-menu-row > a')).toHaveCSS('background-color',rgb('#fcfcfc'));
   await expect(sidebar.locator('[data-menu-page="levels"] a[aria-current="location"]')).toHaveCSS('background-color',rgb('#c9c9c9'));
   await expect(page.locator('.original-diagram-wrap')).toHaveCSS('color-scheme','light');

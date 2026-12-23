@@ -116,13 +116,17 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
     if (matched) {
       if (pageCrumb) {
         pageCrumb.hidden = false;
+        if (pageCrumb.parentElement) pageCrumb.parentElement.hidden = false;
         pageCrumb.textContent = meta.title;
         pageCrumb.href = meta.href;
       }
       crumb.textContent = matched.textContent.replace(/\s+/g, ' ').trim();
       crumb.setAttribute('aria-current', 'location');
     } else {
-      if (pageCrumb) pageCrumb.hidden = true;
+      if (pageCrumb) {
+        pageCrumb.hidden = true;
+        if (pageCrumb.parentElement) pageCrumb.parentElement.hidden = true;
+      }
       crumb.textContent = meta.title;
       crumb.setAttribute('aria-current', 'page');
     }

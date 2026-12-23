@@ -4,7 +4,7 @@ import { sidebarLink } from './docs-sidebar.js';
 test('Wiki articles support direct links, illustrate branching, and link back to the data', async ({page}) => {
   await page.goto('./#wikiRate');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
-  await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText('原子寿命与分支比');
+  await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText('寿命与分支比');
   await expect(page.locator('#wikiRate math').first()).toBeVisible();
   await expect(page.locator('#wikiEq4')).toHaveCount(1);
   await expect(page.locator('#wikiRatePartial')).toHaveText('1.92 × 10⁶ s⁻¹');
@@ -65,7 +65,7 @@ test('D1 waiting time, predicted rates and cascade remain distinct', async ({pag
 test('gyromagnetic-ratio module derives g factors and reproduces 171Yb Zeeman coefficients', async ({page}) => {
   await page.goto('./#wikiGyromagnetic');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
-  await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText('旋磁比与 Zeeman 劈裂');
+  await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText('旋磁比');
   await expect(page.locator('#wikiGyromagneticTitle')).toBeVisible();
   await expect(page.locator('#wikiGyromagnetic math')).toHaveCount(5);
   await expect(page.locator('#wikiGyroLSExample')).toHaveText('g_J = 1.501160');

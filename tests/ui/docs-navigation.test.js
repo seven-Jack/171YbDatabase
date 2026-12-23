@@ -43,7 +43,7 @@ test('existing anchors resolve to the page that now holds them', () => {
     ['#pageTools', 'tools'], ['#toolsContext', 'tools'], ['#secCalc', 'tools'], ['#polarizationDiagram', 'tools'], ['#rabiResult', 'tools'], ['#secRabi', 'tools'],
     ['#pageWiki', 'wiki'], ['#wikiTopics', 'wiki'], ['#wikiLifetime', 'wiki'], ['#wikiGyromagnetic', 'wiki'],
     ['#pageDevelopment', 'reference'], ['#pageReference', 'reference'], ['#secReference', 'reference'], ['#secBibliography', 'reference'], ['#pageScope', 'reference'],
-    ['#pageAboutPage', 'about'], ['#pageAbout', 'about'], ['#aboutIntro', 'about'], ['#aboutGuide', 'about'], ['#aboutCoverage', 'about'], ['#updateDiary', 'about'],
+    ['#pageAboutPage', 'about'], ['#pageAbout', 'about'], ['#aboutIntro', 'about'], ['#aboutGuide', 'about'], ['#aboutCoverage', 'about'], ['#updateDiary', 'about'], ['#siteUpdates', 'about'], ['#siteUpdateHistory', 'about'],
   ]) assert.equal(pageForHash(hash, doc), page, hash);
 });
 

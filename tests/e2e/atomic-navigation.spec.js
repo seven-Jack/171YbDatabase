@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import {goIndexPage, sidebarLink, openPolarizationDiagram} from './docs-sidebar.js';
+import {NAV_GROUPS} from '../../src/ui/nav-config.js';
 
 const color = value => value.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
 const luminance = rgb => {
@@ -48,6 +49,21 @@ test('the sidebar exposes six two-level groups, collapses independently and keep
   await expect(navigation.locator('[data-page-link="properties"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText('原子数据库');
   await expect(page.locator('#docsPager a[rel="next"]')).toContainText('计算工具');
+});
+
+test('every TOC entry opens its declared page and target', async ({page}) => {
+  await page.goto('./');
+  await ready(page);
+  for (const group of NAV_GROUPS) {
+    for (const item of group.items) {
+      const destination = item.page ?? group.id;
+      await sidebarLink(page, `[data-menu-page="${group.id}"] a[href="${item.href}"]`).click();
+      await expect(page.locator(`.docs-page[data-page="${destination}"]`)).toBeVisible();
+      await expect(page.locator(item.href)).toBeInViewport();
+      expect(new URL(page.url()).hash).toBe(item.href);
+    }
+  }
+  await expect(page.locator('.docs-page:visible')).toHaveCount(1);
 });
 
 test('global search groups real records and supports keyboard, suggestions and no-result states', async ({page}) => {

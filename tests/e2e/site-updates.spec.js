@@ -1,56 +1,62 @@
 import {expect, test} from '@playwright/test';
-import {goIndexPage} from './docs-sidebar.js';
+import {goIndexPage, sidebarLink} from './docs-sidebar.js';
 
-test('homepage shows the latest update and expands a scrollable history in order', async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('yb171.onboarding.556.v1', 'skipped'));
+const LATEST = '2026-12-04 · 里德堡跃迁 · 默认展示从 6 条扩展为 144 条 R017 零场分支';
+const LATEST_ENTRY = '里德堡跃迁 · 默认展示从 6 条扩展为 144 条 R017 零场分支';
+
+async function ready(page) {
   await page.goto('./');
-  const trigger = page.locator('#siteUpdates > summary');
-  const latest = '2026-12-04 · 里德堡跃迁 · 默认展示从 6 条扩展为 144 条 R017 零场分支';
-  const diaryLabel = `更新日记 · ${latest}`;
-  await expect(trigger.locator('.site-updates-latest')).toHaveText(diaryLabel);
-  await expect(trigger).toHaveText(`${diaryLabel}⌄`);
-  await expect(trigger).toHaveAccessibleName(diaryLabel);
-  await expect(trigger.locator('.site-updates-latest')).toHaveCSS('white-space', 'nowrap');
-  const subtitle = await page.locator('#top .subtitle').boundingBox();
-  expect((await trigger.boundingBox()).y).toBeGreaterThanOrEqual(subtitle.y + subtitle.height - 1);
+  await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
+}
 
-  const history = page.getByRole('region', {name: '网页更新记录', includeHidden: true});
-  await expect(history).toBeHidden();
-  const below = page.locator('#top .hero-actions');
-  const belowTop = (await below.boundingBox()).y;
-  await trigger.press('Enter');
-  await expect(history).toBeVisible();
-  await expect(history).toHaveCSS('position', 'absolute');
-  expect((await below.boundingBox()).y).toBeCloseTo(belowTop, 0);
-  expect(await history.evaluate(region => {
-    const x = region.getBoundingClientRect().left + 16;
-    const y = document.querySelector('#top .hero-actions').getBoundingClientRect().top + 10;
-    return region.contains(document.elementFromPoint(x, y));
-  })).toBe(true);
-  const recent = page.locator('#recentUpdateList > li');
-  const older = page.locator('#olderUpdateList > li');
-  await expect(recent).toHaveCount(10);
-  await expect(older).toHaveCount(6);
-  await expect(recent.first().getByRole('link')).toHaveText(latest);
-  await expect(recent.first().getByRole('link')).toHaveAttribute('href', /\/pull\/24$/);
-  await expect(recent.first().locator('p')).toContainText('零电场、零磁场');
-  const dates = await history.locator('time').evaluateAll(nodes => nodes.map(node => Date.parse(node.dateTime)));
+test('the homepage keeps no update log and About owns the complete, unique diary', async ({page}) => {
+  await ready(page);
+  await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
+  await expect(page.locator('#siteUpdates > summary, #recentUpdateList, #olderUpdateList, #siteUpdateHistory > ol')).toHaveCount(0);
+  await expect(page.locator('#top .site-updates, #top .hero-art, #top .meta-card, #top .header-right')).toHaveCount(0);
+  await expect(page.locator('#top .header-facts')).toBeVisible();
+
+  await sidebarLink(page, '[data-page-link="about"]').click();
+  await expect(page.locator('.docs-page[data-page="about"]')).toBeVisible();
+  const diary = page.locator('#updateDiary');
+  await expect(diary).toBeVisible();
+  await expect(page.locator('#updateDiary')).toHaveCount(1);
+  await expect(page.locator('#siteUpdates')).toHaveCount(1);
+  await expect(page.locator('#siteUpdates')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#aboutVersionRows > div')).not.toHaveCount(0);
+
+  const entries = page.locator('#developmentUpdateList > li');
+  await expect(entries).toHaveCount(16);
+  await expect(entries.first().locator('a')).toHaveText(LATEST_ENTRY);
+  await expect(entries.first().locator('a')).toHaveAttribute('href', /\/pull\/24$/);
+  await expect(entries.first().locator('p')).toContainText('零电场、零磁场');
+  const dates = await entries.locator('time').evaluateAll(nodes => nodes.map(node => Date.parse(node.dateTime)));
   expect(dates).toEqual([...dates].sort((a, b) => b - a));
-  await history.evaluate(region => { region.scrollTop = region.scrollHeight; });
-  await expect.poll(() => history.evaluate(region => region.scrollTop)).toBeGreaterThan(0);
-  await expect(older.last()).toBeInViewport();
+});
 
-  await history.press('Escape');
-  await expect(history).toBeHidden();
-  await expect(trigger).toBeFocused();
-  await trigger.click();
-  await expect(history).toBeVisible();
-  await page.locator('#top h1').click();
-  await expect(history).toBeHidden();
+test('legacy log anchors, footer entry and back/forward all land on the About diary', async ({page}) => {
+  for (const hash of ['#siteUpdates', '#siteUpdateHistory']) {
+    await page.goto(`./${hash}`);
+    await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
+    await expect(page.locator('.docs-page[data-page="about"]')).toBeVisible();
+    await expect(page.locator('#updateDiary')).toBeInViewport();
+    await expect(page.locator('#developmentUpdateList > li')).toHaveCount(16);
+    await expect(page.locator('#docsBreadcrumbCurrent')).toHaveText('版本与更新');
+  }
+
+  await ready(page);
   await goIndexPage(page);
   await page.locator('#data-tab-rydberg').click();
-  await expect(page.locator('[data-public-update="r017-all-transitions"]')).toHaveText(latest);
-  await page.getByRole('link', {name: '查看更新记录'}).click();
-  await expect(page.locator('#updateDiary')).toBeVisible();
+  await expect(page.locator('[data-public-update="r017-all-transitions"]')).toContainText(LATEST);
+  await page.locator('.footer-bottom a[href="#updateDiary"]').click();
+  await expect(page.locator('.docs-page[data-page="about"]')).toBeVisible();
+  await expect(page.locator('#updateDiary')).toBeInViewport();
+  await expect(page.locator('#developmentUpdateList > li')).toHaveCount(16);
+
+  await page.goBack();
+  await expect(page.locator('.docs-page[data-page="properties"]')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('.docs-page[data-page="about"]')).toBeVisible();
+  await expect(page.locator('#updateDiary')).toBeInViewport();
   await expect(page.locator('#developmentUpdateList > li')).toHaveCount(16);
 });

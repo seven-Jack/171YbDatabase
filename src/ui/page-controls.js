@@ -1,62 +1,18 @@
 import {publicUpdates} from '../data/public-updates.js';
 
-function writeUpdateSummary(element, update) {
-  const date = document.createElement('time');
-  date.dateTime = update.publishedAt;
-  date.textContent = update.publishedAt.slice(0, 10);
-  element.replaceChildren(date, ` · ${update.area} · ${update.summary}`);
-}
-
-function initSiteUpdates() {
-  const updates = document.getElementById('siteUpdates');
-  if (!updates) return;
-  const summary = updates.querySelector('summary');
-  const latest = summary.querySelector('.site-updates-latest');
-  writeUpdateSummary(latest, publicUpdates[0]);
-  latest.prepend('更新日记 · ');
-  summary.setAttribute('aria-label', latest.textContent);
-  const recent = document.getElementById('recentUpdateList');
-  const older = document.getElementById('olderUpdateList');
-
-  publicUpdates.forEach((update, index) => {
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = new URL(update.reference, 'https://github.com/seven-Jack/171YbDatabase/');
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    writeUpdateSummary(link, update);
-    item.append(link);
-    if (update.detail) {
-      const detail = document.createElement('p');
-      detail.textContent = update.detail;
-      item.append(detail);
-    }
-    (index < 10 ? recent : older).append(item);
-  });
-
+function fillPublicUpdateLabels() {
   document.querySelectorAll('[data-public-update]').forEach(element => {
     const update = publicUpdates.find(record => record.id === element.dataset.publicUpdate);
-    if (update) writeUpdateSummary(element, update);
+    if (!update) return;
+    const date = document.createElement('time');
+    date.dateTime = update.publishedAt;
+    date.textContent = update.publishedAt.slice(0, 10);
+    element.replaceChildren(date, ` · ${update.area} · ${update.summary}`);
   });
-  const openLink = document.querySelector('[data-open-site-updates]');
-  openLink?.addEventListener('click', () => {
-    updates.open = true;
-    summary.focus({preventScroll: true});
-  });
-  document.addEventListener('click', event => {
-    if (updates.open && !updates.contains(event.target) && !openLink?.contains(event.target)) updates.open = false;
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !updates.open) return;
-    const focusWasInside = updates.contains(document.activeElement);
-    updates.open = false;
-    if (focusWasInside) summary.focus({preventScroll: true});
-  });
-  updates.hidden = false;
 }
 
 export function initPageControls(HYPERFINE_DATA) {
-  initSiteUpdates();
+  fillPublicUpdateLabels();
   document.querySelectorAll("[data-hfs-a]").forEach(el=>{el.textContent=String(HYPERFINE_DATA[el.dataset.hfsA].A);});
   // Background changes are independent of the selected line palette and physics.
   const opticalStage = document.querySelector('.diagram-wrap[data-canvas-theme]');
