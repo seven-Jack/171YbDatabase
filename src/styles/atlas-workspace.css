@@ -257,6 +257,12 @@
     align-items: start;
     row-gap: 0;
   }
+  /* Lift the coefficient table one header row so its first F→F′ group lines up
+     with the mF diagram frame; the sticky header sits beside the toolbar. */
+  .atlas-merged-layout .atlas-cg-scroll {
+    position: relative;
+    top: -48px;
+  }
 }
 .atlas-mf-panel .workspace-panel-head,
 .atlas-mf-coefficients .workspace-panel-head,
