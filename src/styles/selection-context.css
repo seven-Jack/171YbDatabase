@@ -40,7 +40,7 @@
   .selection-context-channel { grid-column: 1 / -1; grid-row: 2; }
 }
 @media(max-width:600px) {
-  .selection-context { padding: 0 10px; }
+  .selection-context { padding: 1px 10px; }
   .selection-context-trigger { grid-template-columns: minmax(0,1fr) max-content 16px; padding: 6px 0; gap: 2px 8px; }
   .selection-context-caption { display: none; }
   .selection-context-transition { white-space: normal; }

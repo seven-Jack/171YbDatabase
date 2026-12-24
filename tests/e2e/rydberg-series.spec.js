@@ -47,7 +47,8 @@ test('This work follows the branch and the actual magnetic channel from the Rabi
 
 test('switches n in the paired matrix display and uses the chosen R017 channel for Rabi', async ({ page }) => {
   const n = page.locator('#rydbergN');
-  const f = page.locator('#rydbergFp');
+  const fp12 = page.locator('#atlasMfFpSeg [data-fp="0.5"]');
+  const fp32 = page.locator('#atlasMfFpSeg [data-fp="1.5"]');
   const line = page.locator('#rydbergDiagramSelection .transition-line');
   const dipoles = page.locator('#ryd65BranchRows tr');
   const lowGeometry = () => page.locator('#levelDiagram > .transition-line .trans-main-line').evaluateAll(lines =>
@@ -72,7 +73,8 @@ test('switches n in the paired matrix display and uses the chosen R017 channel f
   const frequency = Number(await page.locator('#rpCalcR').inputValue());
   await page.locator('#hfCGTableBody button[data-channel-key="0.5|0.5|0.5|-0.5|-1"]').click();
   await expect(line).toHaveAttribute('data-id', 'NS-29-F12');
-  await expect(f).toHaveValue('0.5');
+  await expect(fp12).toHaveAttribute('aria-pressed', 'true');
+  await expect(fp32).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#rydbergNu')).toHaveValue('24.5448869845');
   await expect(page.locator('#hfCGTableBody tr')).toHaveCount(10);
   await expect(page.locator('#rabiResult')).toContainText('NS-29-F12');
@@ -86,7 +88,8 @@ test('switches n in the paired matrix display and uses the chosen R017 channel f
   await page.locator('#rydbergAllRows button[data-rydberg-id="NS-100-F32"]').click();
   await goRabiPage(page);
   await expect(n).toHaveValue('100');
-  await expect(f).toHaveValue('1.5');
+  await expect(fp32).toHaveAttribute('aria-pressed', 'true');
+  await expect(fp12).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#rydbergNu')).toHaveValue('95.561161693');
   await expect(line).toHaveAttribute('data-id', 'NS-100-F32');
   await expect(page.getByRole('region', {name:'100S 矩阵元表'})).toBeVisible();
@@ -101,7 +104,7 @@ test('switches n in the paired matrix display and uses the chosen R017 channel f
 test('n and ν synchronize immediately, using only entries in the current F′', async ({ page }) => {
   const n = page.locator('#rydbergN');
   const nu = page.locator('#rydbergNu');
-  const f = page.locator('#rydbergFp');
+  const fp12 = page.locator('#atlasMfFpSeg [data-fp="0.5"]');
   const options = page.locator('#rydbergNuChoices option');
   const line = page.locator('#rydbergDiagramSelection .transition-line');
   const message = page.locator('#rydbergInputMessage');
@@ -125,7 +128,8 @@ test('n and ν synchronize immediately, using only entries in the current F′',
   await expect(page.locator('#rabiResult')).toContainText('NS-85-F32');
 
   await goLevelsPage(page);
-  await f.selectOption('0.5');
+  await fp12.click();
+  await expect(fp12).toHaveAttribute('aria-pressed', 'true');
   await expect(n).toHaveValue('85');
   await expect(nu).toHaveValue('79.7246383569');
   await expect(line).toHaveAttribute('data-id', 'NS-85-F12');
@@ -136,6 +140,7 @@ test('n and ν synchronize immediately, using only entries in the current F′',
   await nu.press('Enter');
   await expect(nu).toHaveAttribute('aria-invalid', 'true');
   await expect(message).toContainText('已收录的 ν');
+  await expect(message).toContainText('F′=1/2');
   await expect(n).toHaveValue('85');
   await expect(line).toHaveAttribute('data-id', 'NS-85-F12');
   await expect(page.locator('#rabiResult')).toContainText('NS-85-F12');
@@ -169,7 +174,7 @@ test('the sole classification row highlights only R017 lines with the 里德堡 
   const filters = page.locator('#atlasFilters');
   if (!(await filters.evaluate(el => el.open))) await filters.locator('summary').click();
   await expect(filters.locator('.original-filter-group')).toHaveCount(1);
-  await expect(filters.locator('.original-filter-label')).toHaveText('凸显分类');
+  await expect(filters.locator('.original-filter-label')).toHaveText('跃迁分类');
   await expect(filters.getByText('类别', {exact: true})).toHaveCount(0);
   await expect(filters.getByRole('button', {name: '未分级', exact: true})).toHaveCount(0);
   const rydberg = filters.getByRole('button', {name: '里德堡', exact: true});
@@ -208,7 +213,7 @@ test('the compact branch form still validates n and ν and opens the chosen bran
   const form = page.locator('#rydbergSelection');
   const n = page.locator('#rydbergN');
   const nu = page.locator('#rydbergNu');
-  const fp = page.locator('#rydbergFp');
+  const fp12 = page.locator('#atlasMfFpSeg [data-fp="0.5"]');
   const heading = page.getByRole('heading', {name:'偏振分量图', exact:true});
   const pi = page.locator('#hfTransPolSeg [data-pol="pi"]');
   const context = page.locator('#selectionContext');
@@ -217,6 +222,9 @@ test('the compact branch form still validates n and ν and opens the chosen bran
   const atlasBounds = await page.locator('#levelDiagram').boundingBox();
   expect(formBounds.y + formBounds.height).toBeLessThanOrEqual(atlasBounds.y);
   await expect(form).not.toContainText(/Yb.*B\s*=\s*E|输入\s*n\s*或/);
+  await expect(page.locator('#rydbergFp')).toHaveCount(0);
+  await expect(form.locator('select')).toHaveCount(0);
+  await expect(form).not.toContainText('末态 F′');
   await expect(n).toHaveAccessibleName('主量子数 n');
   await expect(nu).toHaveAccessibleName('有效主量子数 ν');
   await expect(nu).toHaveAttribute('aria-describedby', 'rydbergInputMessage');
@@ -235,8 +243,11 @@ test('the compact branch form still validates n and ν and opens the chosen bran
     await expect(page.locator('#hfTransLines svg')).toBeInViewport();
   }
 
+  await n.fill('85');
+  await expect(page.locator('#atlasMfFpGroup')).toBeVisible();
+  await fp12.click();
+  await expect(fp12).toHaveAttribute('aria-pressed', 'true');
   await openBranches.click();
-  await fp.selectOption('0.5');
   await n.fill('');
   await n.pressSequentially('10');
   await expect(n).toBeFocused();
@@ -256,7 +267,7 @@ test('the compact branch form still validates n and ν and opens the chosen bran
   await nu.pressSequentially(digits.slice(prefix.length));
   await expectDiagramInView();
   await expect(n).toHaveValue('85');
-  await expect(fp).toHaveValue('0.5');
+  await expect(fp12).toHaveAttribute('aria-pressed', 'true');
   await expect(context).toHaveAttribute('data-selection-transition', target.id);
 
   await goLevelsPage(page);
@@ -314,7 +325,7 @@ test('restores legacy R2 and round-trips the new selected branch', async ({ page
   await expect(line).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#hfCGTableBody tr')).toHaveCount(10);
 
-  await page.locator('#rydbergFp').selectOption('1.5');
+  await page.locator('#atlasMfFpSeg [data-fp="1.5"]').click();
   await expect(page.locator('#rydbergN')).toHaveValue('65');
   await expect(page.locator('#rydbergNu')).toHaveValue('60.561073029');
   await expect(page.locator('#rydbergLegacyContext')).toBeHidden();
@@ -328,7 +339,7 @@ test('restores legacy R2 and round-trips the new selected branch', async ({ page
   expect(saved.matrixElement.reduced_ea0).toBeCloseTo(-0.003490253670468963, 15);
   expect(saved.result.frequency_Hz).toBeGreaterThan(0);
   await goLevelsPage(page);
-  await page.locator('#rydbergFp').selectOption('0.5');
+  await page.locator('#atlasMfFpSeg [data-fp="0.5"]').click();
   await upload(saved);
   await expect(line).toHaveAttribute('data-id', 'NS-65-F32');
   const result = page.locator('#rabiResult');

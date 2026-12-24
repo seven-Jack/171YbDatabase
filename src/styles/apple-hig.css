@@ -188,7 +188,22 @@ button, input, select, textarea, summary, a { -webkit-tap-highlight-color: trans
   font-weight: 600;
 }
 .docs-menu a:focus-visible { outline-color: var(--manual-blue); outline-offset: -2px; }
-.docs-sidebar-foot { padding: 16px 12px 4px; color: var(--manual-sidebar-text); font-size: 11px; }
+.docs-sidebar-foot {
+  position: fixed;
+  z-index: 210;
+  left: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: var(--docs-sidebar-width);
+  margin: 0;
+  padding: 10px 24px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid color-mix(in srgb, var(--manual-sidebar-text) 16%, transparent);
+  background: var(--docs-side-bg);
+  color: var(--manual-sidebar-text);
+  font: 400 11px/1.5 var(--font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+}
 
 /* Workspace and navigation toolbar. */
 .docs-content-wrap { margin-left: var(--docs-sidebar-width); min-height: 100vh; background: var(--apple-bg); }
@@ -244,17 +259,17 @@ html[data-docs-page="levels"] {
 
 .selection-context {
   z-index: 52;
-  padding: 0 14px;
-  border: 1px solid var(--apple-separator);
+  padding: 1px 14px;
+  border: 0;
   border-radius: 13px;
   background: color-mix(in srgb, var(--apple-surface) 82%, transparent);
   color: var(--apple-label);
-  box-shadow: inset 3px 0 0 0 var(--apple-separator-strong), 0 1px 2px rgba(0, 0, 0, .05), 0 10px 28px rgba(0, 0, 0, .07);
+  box-shadow: inset 0 0 0 3px var(--apple-separator-strong), 0 1px 2px rgba(0, 0, 0, .05), 0 10px 28px rgba(0, 0, 0, .07);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
 }
 .selection-context[data-selection-mode="explicit"] {
-  box-shadow: inset 3px 0 0 0 var(--apple-blue), 0 1px 2px rgba(0, 0, 0, .05), 0 10px 28px rgba(0, 0, 0, .07);
+  box-shadow: inset 0 0 0 3px var(--apple-blue), 0 1px 2px rgba(0, 0, 0, .05), 0 10px 28px rgba(0, 0, 0, .07);
 }
 #selectionContext { margin-block-end: 0.8rem; }
 #rydbergSelection + .atlas-merged-layout { margin-block-start: 14px; }
@@ -660,7 +675,18 @@ html[data-docs-page="levels"] {
   .docs-menu-toggle span, .docs-menu-toggle span::before, .docs-menu-toggle span::after { width: 20px; height: 1.5px; border-radius: 2px; }
   .docs-menu-toggle:focus-visible { outline-color: var(--manual-paper); outline-offset: -3px; }
   .docs-content-wrap { margin-left: 0; }
-  .docs-content-wrap .container { width: 100%; padding: 0 20px 40px; }
+  .docs-content-wrap .container { width: 100%; padding: 0 20px calc(56px + env(safe-area-inset-bottom)); }
+  .docs-sidebar-foot {
+    width: auto;
+    max-width: min(86vw, 320px);
+    padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+    border-top: 0;
+    border-radius: 0 10px 0 0;
+    background: color-mix(in srgb, var(--docs-side-bg) 90%, transparent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
+  }
   .docs-breadcrumbs {
     position: static;
     min-height: 44px;
@@ -675,7 +701,7 @@ html[data-docs-page="levels"] {
 
 @media (max-width: 640px) {
   body, button, input, select, textarea { font-size: 16px; }
-  .docs-content-wrap .container { padding: 0 16px 32px; }
+  .docs-content-wrap .container { padding: 0 16px calc(56px + env(safe-area-inset-bottom)); }
   .docs-breadcrumbs { margin: 0 -16px; padding: 0 16px; font-size: 13px; }
   .docs-brand, .docs-search input, .docs-menu a { min-height: 44px; }
   .docs-menu > li.current > a,
@@ -687,7 +713,7 @@ html[data-docs-page="levels"] {
   .section-title { font-size: 28px; }
   #secLevel .diagram-click-guide { font-size: 15px; }
   #secLevel .docs-related { margin-block-start: 48px; }
-  .selection-context { padding: 0 10px; border-radius: 12px; }
+  .selection-context { padding: 1px 10px; border-radius: 12px; }
   #selectionContext:not([hidden]) + .atlas-merged-layout { margin-block-start: 25px; }
   .rydberg-selection { padding: 16px; }
   #docsContent :is(input[type="number"], input[type="text"], input[type="search"], select, textarea):not(.chart-axis-max):not(.docs-search input),
@@ -728,10 +754,11 @@ html[data-docs-page="levels"] {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .docs-sidebar, .docs-topbar, .docs-breadcrumbs, .selection-context {
+  .docs-sidebar, .docs-topbar, .docs-breadcrumbs, .selection-context, .docs-sidebar-foot {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+  .docs-sidebar-foot { background: var(--docs-side-bg); }
   .docs-breadcrumbs, .selection-context { background: var(--apple-surface); }
   #rydbergSelection :is(#rydbergN, #rydbergNu) { background-color: var(--apple-fill); }
   .docs-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -745,6 +772,7 @@ html[data-docs-page="levels"] {
 
 @media print {
   :root { --apple-bg: #fff; --apple-surface: #fff; --apple-label: #000; --apple-label-2: #222; }
+  .docs-sidebar-foot { display: none; }
   .docs-content-wrap .container { width: 100%; max-width: none; padding: 0; }
   .docs-breadcrumbs { position: static; margin: 0 0 20px; padding: 0; background: #fff; }
   .original-diagram-wrap { break-inside: avoid; }

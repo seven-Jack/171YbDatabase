@@ -72,8 +72,6 @@
         <li><a href="#secLevel" data-section-link>能级图</a></li>
         <li><a href="#ryd65HyperfineData" data-section-link>超精细结构</a></li>
         <li><a href="#rydbergSeriesTable" data-section-link>里德堡光谱</a></li>
-        <li><a href="#secCalc" data-section-link>m<sub>F</sub> 通道</a></li>
-        <li><a href="#secRabi" data-section-link>Rabi 计算</a></li>
       </ul>
     </li>
     <li class="docs-menu-group" data-menu-page="properties" data-expanded="false">
@@ -95,7 +93,7 @@
         <button type="button" class="docs-group-toggle" data-group-toggle aria-expanded="false" aria-controls="docsGroupTools" aria-label="展开计算工具"><span aria-hidden="true"></span></button>
       </div>
       <ul class="docs-menu-items" id="docsGroupTools" data-group-items hidden>
-        <li><a href="#toolsContext" data-section-link>当前对象</a></li>
+        <li><a href="#toolsContextSection" data-section-link>当前对象</a></li>
         <li><a href="#secCalc" data-section-link>m<sub>F</sub> 通道</a></li>
         <li><a href="#secRabi" data-section-link>Rabi 计算</a></li>
       </ul>
@@ -135,9 +133,9 @@
       </ul>
     </li>
   </ul>
-  <p class="docs-sidebar-foot">© 太一量生 · 研发-理论部</p>
   </div>
 </nav>
+<p class="docs-sidebar-foot" id="docsSidebarFoot">© 太一量生 · 研发-理论部</p>
 <div class="docs-overlay" id="docsOverlay" hidden></div>
 <div class="docs-content-wrap" id="docsContent">
 <header class="docs-topbar" id="docsTopbar">
@@ -190,7 +188,6 @@
         <label>有效主量子数 ν <input id="rydbergNu" type="number" inputmode="decimal" step="any" list="rydbergNuChoices" aria-describedby="rydbergInputMessage" required></label>
         <datalist id="rydbergNuChoices"></datalist>
       </div>
-      <label>末态 F′ <select id="rydbergFp"><option value="0.5">1/2</option><option value="1.5" selected>3/2</option></select></label>
       <span id="rydbergInputMessage" role="status"></span>
     </form>
     <div class="atlas-merged-layout">
@@ -203,7 +200,7 @@
           <summary>筛选<span id="atlasFilterState"></span></summary>
           <div class="original-filter-bar">
             <div class="original-filter-group">
-              <span class="original-filter-label">凸显分类</span>
+              <span class="original-filter-label">跃迁分类</span>
               <button type="button" class="original-f-btn active" data-fstrength="all" aria-pressed="true">全部</button>
               <button type="button" class="original-f-btn" data-fstrength="strong" aria-pressed="false">强</button>
               <button type="button" class="original-f-btn" data-fstrength="weak" aria-pressed="false">弱</button>
@@ -214,10 +211,9 @@
         </details>
         <button type="button" id="atlasZoom" aria-pressed="false" aria-controls="atlasViewport">放大图谱</button>
       </div>
-      <p id="atlasSpectrumNote">线色为波长近似色，灰线为 UV / IR 示意。</p>
       <p id="atlasPanHint" hidden>拖动查看全图，轻点波长或跃迁线选择。</p>
       <div id="atlasViewport" role="region" aria-label="能级图谱">
-        <svg class="original-diagram-svg" id="levelDiagram" viewBox="-8 0 820 760" preserveAspectRatio="xMidYMid meet" aria-describedby="atlasSpectrumNote"></svg>
+        <svg class="original-diagram-svg" id="levelDiagram" viewBox="-8 0 820 760" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
     </div>
     </div>
@@ -233,6 +229,13 @@
             <button data-pol="pi" class="active">π</button>
             <button data-pol="sigmap">σ⁺</button>
             <button data-pol="sigmam">σ⁻</button>
+          </div>
+          <div class="hf-fp-field" id="atlasMfFpGroup" hidden>
+            <span class="hf-trans-hint" id="atlasMfFpLabel">末态 F′</span>
+            <div class="hf-pol-seg hf-trans-fp" id="atlasMfFpSeg" role="group" aria-label="末态 F′选择">
+              <button type="button" data-fp="0.5" aria-pressed="false">1/2</button>
+              <button type="button" data-fp="1.5" aria-pressed="false">3/2</button>
+            </div>
           </div>
           <span class="hf-trans-rule" id="atlasMfRule">Δm<sub>F</sub> = 0</span>
         </div>

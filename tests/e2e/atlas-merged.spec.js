@@ -57,7 +57,10 @@ test('the selection strip comes before the branch form and diagram in visual, DO
   await expect(strip.getByRole('button')).toBeFocused();
   await page.keyboard.press('Escape');
   const diagramControl = main.locator('#atlasFilters > summary:visible, [data-fstrength="all"]:visible');
-  for (const control of [form.locator('#rydbergN'), form.locator('#rydbergNu'), form.locator('#rydbergFp'), diagramControl.first()]) {
+  await expect(form.locator('#rydbergFp')).toHaveCount(0);
+  await expect(form.locator('select')).toHaveCount(0);
+  await expect(form).not.toContainText('末态 F′');
+  for (const control of [form.locator('#rydbergN'), form.locator('#rydbergNu'), diagramControl.first()]) {
     await page.keyboard.press('Tab');
     await expect(control).toBeFocused();
   }
@@ -139,10 +142,14 @@ test('the selection strip sticks below the live header and leaves atlas deep lin
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   const summary = page.locator('#ryd65HyperfineData > summary');
+  const details = page.locator('#ryd65HyperfineData');
   await summary.evaluate(el => el.scrollIntoView({ block: 'start' }));
   await expectUncovered(summary);
+  await expect(details).toHaveAttribute('open', '');
   await summary.click();
-  await expect(page.locator('#ryd65HyperfineData')).toHaveAttribute('open', '');
+  await expect(details).not.toHaveAttribute('open', '');
+  await summary.click();
+  await expect(details).toHaveAttribute('open', '');
 
   // Once the atlas boundary scrolls up, the strip moves out with its section.
   await page.locator('#pageFooter').evaluate(el => {
@@ -448,7 +455,10 @@ test('the merged view drops the F-pair row but keeps its mF interactions and the
   // T2 still draws both upper hyperfine branches without the F-pair row.
   await expect(page.locator('#atlasMfDiagram')).toContainText('F′=3/2');
   await expect(page.locator('#atlasMfDiagram')).toContainText('F′=1/2');
-  await expect(page.locator('#rydbergFp')).toHaveCount(1);
+  await expect(page.locator('#rydbergFp')).toHaveCount(0);
+  await expect(page.locator('#atlasMfFpGroup')).toBeHidden();
+  await expect(page.locator('#atlasMfFpSeg button:visible')).toHaveCount(0);
+  await expect(page.locator('#atlasMfDiagram .hf-mf-group[role="button"]')).toHaveCount(0);
 
   await page.evaluate(() => { location.hash = '#polarizationDiagram'; });
   await expect(page.locator('.docs-page[data-page="tools"]')).toBeVisible();
@@ -503,7 +513,7 @@ test('atlas angular factors follow the current F pair and match the full tools t
 
   await pick(page, 'NS-65-F32');
   await checkPair(1.5, 6, 10);
-  await page.locator('#rydbergFp').selectOption('0.5');
+  await page.locator('#atlasMfFpSeg [data-fp="0.5"]').click();
   await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F12');
   await checkPair(0.5, 4, 10);
   await page.goto('./#secCalc');
@@ -517,6 +527,107 @@ test('atlas angular factors follow the current F pair and match the full tools t
   await expect(rows.locator('tr[data-key]')).toHaveCount(0);
   await expect(rows).toContainText('尚未收录按 F 分辨的超精细诱导 E1 矩阵元');
   expect(errors).toEqual([]);
+});
+
+test('the mF module owns the Rydberg F′ selector and switches the diagram, coefficients and branch context', async ({ page }) => {
+  const form = page.locator('#rydbergSelection');
+  const group = page.locator('#atlasMfFpGroup');
+  const seg = page.locator('#atlasMfFpSeg');
+  const fp12 = seg.locator('[data-fp="0.5"]');
+  const fp32 = seg.locator('[data-fp="1.5"]');
+  const strip = page.locator('#selectionContext');
+  const rows = page.locator('#atlasMfCoefficientRows');
+  const graph = page.locator('#atlasMfDiagram');
+  const n = page.locator('#rydbergN');
+  const nu = page.locator('#rydbergNu');
+
+  await expect(page.locator('#rydbergFp')).toHaveCount(0);
+  await expect(form.locator('select')).toHaveCount(0);
+  await expect(form).not.toContainText('末态 F′');
+
+  await pick(page, 'T2');
+  await expect(group).toBeHidden();
+  await expect(seg.locator('button:visible')).toHaveCount(0);
+  await expect(graph.locator('.hf-mf-group[role="button"]')).toHaveCount(0);
+  await expect(graph.locator('.hf-mf-group.is-static .hf-mf-f-label').first())
+    .toHaveCSS('fill', 'rgb(71, 85, 105)');
+
+  await pick(page, 'NS-65-F32');
+  await expect(group).toBeVisible();
+  await expect(page.locator('#atlasMfFpLabel')).toHaveText('末态 F′');
+  await expect(seg).toHaveAttribute('aria-label', '末态 F′选择');
+  await expect(fp12).toHaveText('1/2');
+  await expect(fp32).toHaveText('3/2');
+  await expect(fp32).toHaveAttribute('aria-pressed', 'true');
+  await expect(fp12).toHaveAttribute('aria-pressed', 'false');
+  await expect(fp32).toHaveClass(/\bactive\b/);
+  await expect(fp12).not.toHaveClass(/\bactive\b/);
+
+  const readTable = () => rows.locator('tr[data-key]').evaluateAll(items =>
+    items.map(item => [item.dataset.key, ...Array.from(item.cells).map(cell => cell.textContent.trim())]));
+  const keysOf = table => table.map(([key]) => key.split('|')[2]);
+  const table32 = await readTable();
+  expect(table32).toHaveLength(6);
+  expect(keysOf(table32).every(Fp => Fp === '1.5')).toBe(true);
+  expect(await graph.locator('.hf-trans-cg[data-key]').count()).toBeGreaterThan(0);
+
+  const upper32 = graph.locator('.hf-mf-group[aria-label="末态 F′=3/2"]');
+  const upper12 = graph.locator('.hf-mf-group[aria-label="末态 F′=1/2"]');
+  await expect(upper32).toHaveCount(1);
+  await expect(upper12).toHaveCount(1);
+  await expect(upper32).toHaveAttribute('role', 'button');
+  await expect(upper32).toHaveAttribute('aria-pressed', 'true');
+  await expect(upper32).toHaveAttribute('aria-controls', /atlasMfCoefficientRows/);
+  await expect(upper12).toHaveAttribute('aria-pressed', 'false');
+  await expect(upper32.locator('.hf-mf-f-label')).toHaveCSS('fill', 'rgb(29, 78, 216)');
+  await expect(upper12.locator('.hf-mf-f-label')).toHaveCSS('fill', 'rgb(31, 41, 55)');
+  await expect(upper12.locator('.hf-mf-f-label')).toHaveCSS('cursor', 'pointer');
+  await expect(upper32.locator('.hf-mf-hit')).toHaveCSS('fill', 'rgba(29, 78, 216, 0.08)');
+
+  // The whole upper F′ group, including its F′ label, switches branches.
+  await upper12.locator('.hf-mf-f-label').click();
+  await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F12');
+  await expect(fp12).toHaveAttribute('aria-pressed', 'true');
+  await expect(fp32).toHaveAttribute('aria-pressed', 'false');
+  await expect(n).toHaveValue('65');
+  await expect(nu).toHaveValue('60.1761270465');
+  await expect(page.locator('#rydbergPairRows button[data-rydberg-id="NS-65-F12"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#rydbergPairRows button[data-rydberg-id="NS-65-F32"]')).toHaveAttribute('aria-pressed', 'false');
+  const table12 = await readTable();
+  expect(table12).toHaveLength(4);
+  expect(keysOf(table12).every(Fp => Fp === '0.5')).toBe(true);
+  expect(table12).not.toEqual(table32);
+  await expect(graph.locator('.hf-mf-group[aria-label="末态 F′=1/2"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(graph.locator('.hf-mf-group[aria-label="末态 F′=3/2"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(graph.locator('.hf-mf-group[aria-label="末态 F′=1/2"] .hf-mf-f-label'))
+    .toHaveCSS('fill', 'rgb(29, 78, 216)');
+
+  // The segmented control switches back with a pointer and from the keyboard.
+  await fp32.click();
+  await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F32');
+  await expect(fp32).toHaveAttribute('aria-pressed', 'true');
+  await expect(fp12).toHaveAttribute('aria-pressed', 'false');
+  await expect(n).toHaveValue('65');
+  await expect(nu).toHaveValue('60.561073029');
+  expect(await readTable()).toEqual(table32);
+  await fp12.focus();
+  await page.keyboard.press('Enter');
+  await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F12');
+  await expect(fp12).toHaveAttribute('aria-pressed', 'true');
+  expect(await readTable()).toEqual(table12);
+
+  // The upper F′ group is operable with Enter and Space for keyboard users.
+  await upper32.focus();
+  await page.keyboard.press('Enter');
+  await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F32');
+  await expect(fp32).toHaveAttribute('aria-pressed', 'true');
+  expect(await readTable()).toEqual(table32);
+
+  await graph.locator('.hf-mf-group[aria-label="末态 F′=1/2"]').focus();
+  await page.keyboard.press('Space');
+  await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F12');
+  await expect(fp12).toHaveAttribute('aria-pressed', 'true');
+  expect(await readTable()).toEqual(table12);
 });
 
 test('wide desktop aligns the main diagram with data and the mF diagram with its coefficient table', async ({ page }, testInfo) => {

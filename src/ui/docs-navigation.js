@@ -1,6 +1,7 @@
 // Documentation-style shell: one page is visible at a time, each page owns a
 // collapsible two-level sidebar group, and every legacy in-page anchor still
-// resolves by revealing the page that contains it.
+// resolves by revealing the page that contains it. This module owns the single
+// source of truth for section highlighting and breadcrumbs.
 
 import { DOCS_PAGES, PAGE_IDS } from './nav-config.js';
 
@@ -8,6 +9,7 @@ export { DOCS_PAGES };
 
 const pageIds = new Set(PAGE_IDS);
 const DEFAULT_PAGE = 'levels';
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 
 /** Record and workpoint links use query-shaped fragments; they belong to the atlas page. */
 export function isRecordFragment(hash = '') {
@@ -16,6 +18,12 @@ export function isRecordFragment(hash = '') {
 
 function decodedId(hash = '') {
   try { return decodeURIComponent(hash.slice(1)); } catch { return null; }
+}
+
+function targetForHash(hash, documentRef = globalThis.document) {
+  if (!hash || hash === '#' || hash === '#top' || isRecordFragment(hash)) return null;
+  const id = decodedId(hash);
+  return id ? documentRef?.getElementById(id) ?? null : null;
 }
 
 /** Resolve the page for a fragment, or null when the fragment names nothing on the site. */
@@ -66,11 +74,35 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
   const sectionLinks = [...sidebar.querySelectorAll('a[data-section-link]')];
   const mobile = view.matchMedia?.(mobileQuery);
   const baseTitle = documentRef.title;
+  const scheduleFrame = callback => view.requestAnimationFrame?.(callback) ?? view.setTimeout?.(callback, 0);
+  const cancelFrame = id => view.cancelAnimationFrame?.(id) ?? view.clearTimeout?.(id);
   let current = null;
+  let activeLink = null;
+  let pinned = false;
+  let pinnedLink = null;
+  let clickScrollHash = null;
+  let spyFrame = null;
 
   const pageIdForLink = link => pageForHash(link.getAttribute('href'), documentRef);
+  const targetForLink = link => {
+    const id = link?.getAttribute('href')?.slice(1);
+    return id ? documentRef.getElementById(id) : null;
+  };
+  const pageOfNode = node => node?.closest?.('.docs-page[data-page]')?.dataset.page;
   const groupButton = item => item.querySelector('[data-group-toggle]');
   const groupItems = item => item.querySelector('[data-group-items]');
+
+  /** Open the target <details> and every ancestor <details> before scrolling. */
+  function openDetails(target) {
+    let opened = false;
+    for (let node = target; node; node = node.parentElement) {
+      if (node.tagName?.toLowerCase() === 'details' && !node.open) {
+        node.open = true;
+        opened = true;
+      }
+    }
+    return opened;
+  }
 
   function setGroupOpen(item, open) {
     const button = groupButton(item);
@@ -101,18 +133,9 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
     pager.innerHTML = link(previous, 'previous', '上一页') + link(next, 'next', '下一页');
   }
 
-  function markSection(hash, pageId) {
-    const owner = sectionLinkForHash(hash, documentRef);
-    const matched = owner && pageIdForLink(owner) === pageId ? owner : null;
-    for (const link of sectionLinks) {
-      if (link === matched) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
-    return matched;
-  }
-
   function renderBreadcrumb(pageId, matched) {
     const meta = DOCS_PAGES.find(page => page.id === pageId);
+    if (!meta) return;
     if (matched) {
       if (pageCrumb) {
         pageCrumb.hidden = false;
@@ -130,6 +153,18 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
       crumb.textContent = meta.title;
       crumb.setAttribute('aria-current', 'page');
     }
+  }
+
+  /** Single writer for sidebar section highlight and the matching breadcrumb segment. */
+  function applyActiveLink(link, pageId = current) {
+    const matched = link && pageIdForLink(link) === pageId ? link : null;
+    activeLink = matched;
+    for (const item of sectionLinks) {
+      if (item === matched) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    }
+    renderBreadcrumb(pageId, matched);
+    return matched;
   }
 
   function show(pageId) {
@@ -159,29 +194,88 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
     return changed;
   }
 
-  function route({scroll = true, force = false} = {}) {
+  /** Read the real sections on the visible page and choose the one at the snap line. */
+  function activeLinkForScroll() {
+    if (pinned) return pinnedLink && documentRef.contains(pinnedLink) ? pinnedLink : null;
+    const pageId = current;
+    const candidates = sectionLinks
+      .filter(link => pageIdForLink(link) === pageId)
+      .map(link => ({link, target: targetForLink(link)}))
+      .filter(({target}) => target && target.getClientRects().length && pageOfNode(target) === pageId);
+    if (!candidates.length) return null;
+    const scrollPadding = Number.parseFloat(view.getComputedStyle(root).scrollPaddingTop) || 0;
+    const ordered = [...candidates].sort((a, b) => {
+      const delta = a.target.getBoundingClientRect().top - b.target.getBoundingClientRect().top;
+      if (delta) return delta;
+      return a.target.compareDocumentPosition(b.target) & 4 ? -1 : 1;
+    });
+    const reached = ordered.filter(({target}) => {
+      const margin = Number.parseFloat(view.getComputedStyle(target).scrollMarginTop) || 0;
+      return target.getBoundingClientRect().top <= scrollPadding + margin + 2;
+    });
+    if (reached.length) return reached.at(-1).link;
     const hash = view.location.hash;
-    const pageId = pageForHash(hash, documentRef) ?? DEFAULT_PAGE;
-    const changed = show(pageId);
-    const matched = markSection(hash, pageId);
-    renderBreadcrumb(pageId, matched);
-    if (!scroll) return;
-    const known = hash && !isRecordFragment(hash) && pageForHash(hash, documentRef);
-    if (known && hash !== '#top') {
-      // The browser may already have tried to scroll while the page was hidden.
-      const target = documentRef.getElementById(decodedId(hash));
-      if (changed || force) target?.scrollIntoView({block: 'start', behavior: 'instant'});
-    } else if (changed) {
-      view.scrollTo({top: 0, behavior: 'instant'});
-    }
+    if (!hash || hash === '#' || hash === '#top') return ordered[0].link;
+    const docHeight = Math.max(root.scrollHeight, documentRef.body?.scrollHeight || 0);
+    if (view.scrollY > 0 && view.scrollY + view.innerHeight >= docHeight - 2) return ordered.at(-1).link;
+    return null;
   }
 
-  // Reveal the owning page before the default jump, so the browser can scroll to it.
+  function updateScrollSpy() {
+    spyFrame = null;
+    if (!current) return;
+    const link = activeLinkForScroll();
+    if (link !== activeLink) applyActiveLink(link, current);
+  }
+
+  function scheduleScrollSpy() {
+    if (spyFrame !== null) return;
+    spyFrame = scheduleFrame(() => { spyFrame = null; updateScrollSpy(); });
+  }
+
+  function route({scroll = true, force = false} = {}) {
+    const hash = view.location.hash;
+    const scrolledByClick = clickScrollHash === hash;
+    if (!scrolledByClick) clickScrollHash = null;
+    const pageId = pageForHash(hash, documentRef) ?? DEFAULT_PAGE;
+    const changed = show(pageId);
+    const target = targetForHash(hash, documentRef);
+    if (target) openDetails(target);
+    const matched = applyActiveLink(sectionLinkForHash(hash, documentRef), pageId);
+    const explicitHash = hash && hash !== '#' && hash !== '#top' && !isRecordFragment(hash);
+    if (explicitHash) { pinned = true; pinnedLink = matched; }
+    else { pinned = false; pinnedLink = null; }
+    if (!scroll) return;
+    if (target) {
+      // The page is visible and target details are open; align below the sticky bars.
+      // Click handling already scrolled synchronously so an in-page guide can
+      // reposition afterward without this deferred hashchange moving it back.
+      if (!scrolledByClick) target.scrollIntoView({block: 'start', behavior: 'instant'});
+    } else if (changed || force) {
+      view.scrollTo({top: 0, behavior: 'instant'});
+    }
+    scheduleScrollSpy();
+  }
+
+  // Reveal the owning page and open disclosure sections before the default jump.
   documentRef.addEventListener('click', event => {
     const link = event.target.closest?.('a[href^="#"]');
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const pageId = pageForHash(link.getAttribute('href'), documentRef);
-    if (pageId) show(pageId);
+    const hash = link.getAttribute('href');
+    const pageId = pageForHash(hash, documentRef);
+    if (pageId) {
+      show(pageId);
+      const target = targetForHash(hash, documentRef);
+      if (target) openDetails(target);
+      const sidebarLink = sidebar.contains(link) && link.matches('a[data-section-link]');
+      const matched = applyActiveLink(sidebarLink ? link : sectionLinkForHash(hash, documentRef), pageId);
+      const explicitHash = hash && hash !== '#' && hash !== '#top' && !isRecordFragment(hash);
+      if (explicitHash) { pinned = true; pinnedLink = matched; }
+      if (target) {
+        target.scrollIntoView({block: 'start', behavior: 'instant'});
+        clickScrollHash = hash;
+      }
+    }
     const tab = link.closest?.('[data-database-tab]')?.dataset.databaseTab;
     if (tab) documentRef.dispatchEvent(new CustomEvent('docs-database-tab', {detail: {tab}}));
     if (sidebar.contains(link)) closeDrawer();
@@ -193,6 +287,24 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
     if (pageId && pageIds.has(pageId) && pageId !== current) show(pageId);
   });
 
+  // Explicit navigation pins the requested item (including a page link with no
+  // section highlight); the next user scroll releases it to the live section spy.
+  const releasePin = () => { pinned = false; pinnedLink = null; };
+  view.addEventListener('wheel', releasePin, {passive: true});
+  view.addEventListener('touchstart', releasePin, {passive: true});
+  documentRef.addEventListener('scroll', scheduleScrollSpy, {passive: true});
+  view.addEventListener('scroll', scheduleScrollSpy, {passive: true});
+  view.addEventListener('resize', scheduleScrollSpy);
+  view.addEventListener('docs-page-change', scheduleScrollSpy);
+  documentRef.addEventListener('toggle', scheduleScrollSpy, true);
+  documentRef.addEventListener('pointerdown', event => {
+    if (!event.target.closest?.('#docsSidebar a[data-section-link]')) releasePin();
+  }, true);
+  const resizeObserver = typeof view.ResizeObserver === 'undefined' ? null : new view.ResizeObserver(scheduleScrollSpy);
+  for (const link of sectionLinks) {
+    const target = targetForLink(link);
+    if (target) resizeObserver?.observe(target);
+  }
   for (const item of menuItems) {
     groupButton(item)?.addEventListener('click', () => {
       setGroupOpen(item, groupButton(item).getAttribute('aria-expanded') !== 'true');
@@ -200,7 +312,10 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
   }
 
   view.addEventListener('hashchange', () => route());
-  view.addEventListener('popstate', () => route());
+  view.addEventListener('popstate', () => {
+    if (clickScrollHash !== view.location.hash) clickScrollHash = null;
+    route();
+  });
   // pushState does not fire hashchange; channel navigation uses it.
   const pushState = view.history.pushState.bind(view.history);
   view.history.pushState = function (state, title, url) {
@@ -211,6 +326,7 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
   toggle.addEventListener('click', () => setDrawer(root.dataset.docsDrawer !== 'open'));
   overlay.addEventListener('click', closeDrawer);
   documentRef.addEventListener('keydown', event => {
+    if (SCROLL_KEYS.has(event.key) && !event.target.closest?.('input, textarea, select, [contenteditable]')) releasePin();
     if (event.key === 'Escape' && root.dataset.docsDrawer === 'open' && !event.defaultPrevented) {
       closeDrawer();
       toggle.focus({preventScroll: true});
@@ -220,5 +336,21 @@ export function initDocsNavigation({documentRef = document, view = window, mobil
 
   setDrawer(false);
   route();
-  return Object.freeze({show, route, closeDrawer, get current() { return current; }});
+  updateScrollSpy();
+  return Object.freeze({
+    show, route, closeDrawer,
+    openDetails, updateScrollSpy,
+    get current() { return current; },
+    destroy() {
+      view.removeEventListener('wheel', releasePin);
+      view.removeEventListener('touchstart', releasePin);
+      documentRef.removeEventListener('scroll', scheduleScrollSpy);
+      view.removeEventListener('scroll', scheduleScrollSpy);
+      view.removeEventListener('resize', scheduleScrollSpy);
+      view.removeEventListener('docs-page-change', scheduleScrollSpy);
+      documentRef.removeEventListener('toggle', scheduleScrollSpy, true);
+      resizeObserver?.disconnect();
+      if (spyFrame !== null) cancelFrame(spyFrame);
+    },
+  });
 }

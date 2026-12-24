@@ -62,7 +62,7 @@ test('pending 3P2 and 65S do not inherit other-state fractions, and measured par
   await expect(card).toContainText('0.0918 s⁻¹');
   await expect(card).toContainText('ΔF=2');
   await close(page);
-  await open(page,'6s65s · F′=1/2, 3/2');
+  await open(page,'6s65s ³S₁');
   await expect(panel(page)).toContainText('R017 零场模型');
   await expect(panel(page).locator('[data-mf-f="0.5"] .hfs-mf-state')).toHaveCount(2);
   await expect(panel(page).locator('[data-mf-f="1.5"] .hfs-mf-state')).toHaveCount(4);

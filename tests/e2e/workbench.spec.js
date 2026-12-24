@@ -133,7 +133,8 @@ test('one sidebar highlights the current page and the current section on it',asy
   await expect(navigation.locator('[data-page-link="levels"]')).toHaveAttribute('aria-current','page');
   await expect(navigation.locator('[data-page-link][aria-current]')).toHaveCount(1);
   const levelSections=navigation.locator('[data-menu-page="levels"] a[data-section-link]');
-  await expect(levelSections).toHaveText(['能级图','超精细结构','里德堡光谱','mF 通道','Rabi 计算']);
+  await expect(levelSections).toHaveText(['能级图','超精细结构','里德堡光谱']);
+  await expect(navigation.locator('[data-menu-page="levels"] a[href="#secCalc"], [data-menu-page="levels"] a[href="#secRabi"]')).toHaveCount(0);
   await expect(levelSections.nth(0)).toHaveAttribute('aria-current','location');
   await choose(page,'T2');
   const toolSections=navigation.locator('[data-menu-page="tools"] a[data-section-link]');

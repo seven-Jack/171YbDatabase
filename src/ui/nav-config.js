@@ -20,8 +20,6 @@ export const NAV_GROUPS = Object.freeze([
       Object.freeze({label:'能级图', href:'#secLevel'}),
       Object.freeze({label:'超精细结构', href:'#ryd65HyperfineData'}),
       Object.freeze({label:'里德堡光谱', href:'#rydbergSeriesTable'}),
-      Object.freeze({label:'mF 通道', href:'#secCalc', page:'tools'}),
-      Object.freeze({label:'Rabi 计算', href:'#secRabi', page:'tools'}),
     ]),
   }),
   Object.freeze({
@@ -37,7 +35,7 @@ export const NAV_GROUPS = Object.freeze([
   Object.freeze({
     id:'tools', title:'计算工具', href:'#pageTools',
     items:Object.freeze([
-      Object.freeze({label:'当前对象', href:'#toolsContext'}),
+      Object.freeze({label:'当前对象', href:'#toolsContextSection'}),
       Object.freeze({label:'mF 通道', href:'#secCalc'}),
       Object.freeze({label:'Rabi 计算', href:'#secRabi'}),
     ]),

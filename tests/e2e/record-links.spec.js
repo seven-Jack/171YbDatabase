@@ -71,7 +71,8 @@ test('a Rydberg workpoint preserves a display filter for the other F′ branch',
 
   await expect(status(opened)).toContainText('已恢复工作点');
   await expect(opened.locator('#hfDiagFUpper')).toHaveValue('0.5');
-  await expect(opened.locator('#rydbergFp')).toHaveValue('1.5');
+  await expect(opened.locator('#rydbergFp')).toHaveCount(0);
+  await expect(opened.locator('#atlasMfFpSeg [data-fp="1.5"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(opened.locator('#rabiResult')).toContainText('NS-66-F32');
 });
 
@@ -110,7 +111,8 @@ test('series and legacy R2 links distinguish both F′ choices and show older da
   const n = page.locator('#rydbergN');
   await n.fill('29');
   await n.press('Tab');
-  await page.locator('#rydbergFp').selectOption('0.5');
+  await page.locator('#atlasMfFpSeg [data-fp="0.5"]').click();
+  await expect(page.locator('#atlasMfFpSeg [data-fp="0.5"]')).toHaveAttribute('aria-pressed', 'true');
   await goRabiPage(page);
   const seriesLink = new URL(await copy(page, 'selection'));
   const opened = await context.newPage();
@@ -118,8 +120,18 @@ test('series and legacy R2 links distinguish both F′ choices and show older da
   await ready(opened);
   await expect(opened.locator('#selectionContext')).toHaveAttribute('data-selection-transition', 'NS-29-F12');
   await expect(opened.locator('#rydbergN')).toHaveValue('29');
-  await expect(opened.locator('#rydbergFp')).toHaveValue('0.5');
+  await expect(opened.locator('#rydbergNu')).toHaveValue('24.5448869845');
+  await expect(opened.locator('#rydbergFp')).toHaveCount(0);
+  await expect(opened.locator('#atlasMfFpSeg [data-fp="0.5"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(opened.locator('#atlasMfFpSeg [data-fp="1.5"]')).toHaveAttribute('aria-pressed', 'false');
+  await expect(opened.locator('#atlasMfCoefficientRows tr[data-key]')).toHaveCount(4);
   await expect(opened.locator('#rydbergLegacyContext')).toBeHidden();
+  await opened.reload();
+  await ready(opened);
+  await expect(opened.locator('#selectionContext')).toHaveAttribute('data-selection-transition', 'NS-29-F12');
+  await expect(opened.locator('#rydbergN')).toHaveValue('29');
+  await expect(opened.locator('#rydbergNu')).toHaveValue('24.5448869845');
+  await expect(opened.locator('#atlasMfFpSeg [data-fp="0.5"]')).toHaveAttribute('aria-pressed', 'true');
 
   const config = exportCalculationConfig({
     transition: CORE_TRANSITIONS.find(transition => transition.id === 'R2'),
@@ -140,7 +152,9 @@ test('series and legacy R2 links distinguish both F′ choices and show older da
   await expect(status(opened)).toContainText(/2026\.11\.10\.2.*与当前.*不同/);
   await expect(opened.locator('#selectionContext')).toHaveAttribute('data-selection-transition', 'R2');
   await expect(opened.locator('#rydbergLegacyContext')).toBeVisible();
-  await expect(opened.locator('#rydbergFp')).toHaveValue('1.5');
+  await expect(opened.locator('#atlasMfFpGroup')).toBeVisible();
+  await expect(opened.locator('#atlasMfFpSeg [data-fp="1.5"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(opened.locator('#rydbergFp')).toHaveCount(0);
   await expect(opened.locator('#rabiResult')).toContainText('R2');
 
   fields.set('record', '../../index.html');

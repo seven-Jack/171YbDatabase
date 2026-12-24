@@ -62,7 +62,7 @@ a:hover { color: var(--docs-rtd-blue-hover); }
 .docs-menu > li > ul a:hover { background: var(--docs-side-current-hover); color: #404040; }
 .docs-menu > li > ul a[aria-current="location"] { background: var(--docs-side-l2-current); color: #404040; font-weight: 700; border-right: none; }
 .docs-menu a:focus-visible { outline: 2px solid var(--docs-side-caption); outline-offset: -2px; }
-.docs-sidebar-foot { margin: 0; padding: 14px 1.618em 2em; color: var(--docs-side-muted); font-size: 12px; }
+.docs-sidebar-foot { margin: 0; padding: 14px 1.618em calc(2em + env(safe-area-inset-bottom)); color: var(--docs-side-muted); font-size: 12px; }
 
 /* ---- Content column ---- */
 .docs-content-wrap { margin-left: var(--docs-sidebar-width); min-height: 100vh; background: var(--docs-content-bg); }
@@ -147,7 +147,7 @@ a:hover { color: var(--docs-rtd-blue-hover); }
   .docs-facts > div { grid-template-columns: minmax(0,1fr); gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .docs-sidebar { transition: none; } }
-@media print { .docs-sidebar, .docs-topbar, .docs-pager { display: none; } .docs-content-wrap { margin-left: 0; } }
+@media print { .docs-sidebar, .docs-topbar, .docs-pager, .docs-sidebar-foot { display: none; } .docs-content-wrap { margin-left: 0; } }
 
 /* Decay cards reuse the hover-card markup at reading size on the lifetime page. */
 #pageLifetime .diagram-decay-detail { margin: 6px 0 0; padding: 10px 14px; border: 1px solid var(--docs-border); border-radius: 4px; background: #fff; }

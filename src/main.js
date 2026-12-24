@@ -59,6 +59,7 @@ export function start() {
   const result=document.getElementById('rabiResult');
   const enterRabiResult=createChannelNavigation({destination:result});
   let onboarding;
+  let chooseRydbergFp;
   const calculator=initHyperfineCalculator(data,tooltips,{onChannelSelected(origin){
     tooltips.hideTooltip();
     if (onboarding?.handleChannelSelection(origin === 'atlas-table' ? 'table' : origin)) return;
@@ -66,7 +67,7 @@ export function start() {
     // calculation workspace still enters the Rabi result as before.
     if (origin === 'atlas-diagram' || origin === 'atlas-table') return;
     enterRabiResult();
-  }});
+  }, chooseFp(Fp){ chooseRydbergFp?.(Fp); }});
   const charts=initRabiCharts(calculator,tooltips);
   preventNumberInputWheelChanges(document.getElementById('secRabi'));
   const tables=initDataTables(data,tooltips);
@@ -92,6 +93,7 @@ export function start() {
   let diagramNavigation;
   const selectionId=initRydbergSelection({transitions:catalog.RYDBERG_SERIES_TRANSITIONS,calculator,
     draw:drawRydbergSelection,onDraw:()=>diagramNavigation?.refresh(),
+    setFpChooser(chooser){ chooseRydbergFp=chooser; },
     enterPolarizationDiagram:createChannelNavigation({destination:polarizationDiagram,hideTooltip:tooltips.hideTooltip})});
   diagramNavigation=initDiagramNavigation({svg:levelDiagram,transitions:atlasTransitions,calculator,selectionId,
     destination:document.getElementById('atlasMfPanel'),navigate:false,

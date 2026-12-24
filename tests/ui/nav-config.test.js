@@ -37,10 +37,25 @@ test('the shipped sidebar renders exactly the configured two-level structure', (
   assert.equal((html.match(/data-group-toggle/g) ?? []).length, PAGE_IDS.length);
 });
 
-test('cross-page atlas shortcuts still declare their destination page', () => {
+test('each sidebar group lists only its own unique section links', () => {
   const levels = NAV_GROUPS.find(group => group.id === 'levels');
-  assert.deepEqual(levels.items.slice(-2).map(item => [item.href, item.page]), [
-    ['#secCalc', 'tools'],
-    ['#secRabi', 'tools'],
+  const tools = NAV_GROUPS.find(group => group.id === 'tools');
+  assert.deepEqual(levels.items.map(item => [item.label, item.href]), [
+    ['能级图', '#secLevel'],
+    ['超精细结构', '#ryd65HyperfineData'],
+    ['里德堡光谱', '#rydbergSeriesTable'],
   ]);
+  assert.deepEqual(tools.items.map(item => [item.label, item.href]), [
+    ['当前对象', '#toolsContextSection'],
+    ['mF 通道', '#secCalc'],
+    ['Rabi 计算', '#secRabi'],
+  ]);
+  const hrefs = NAV_GROUPS.flatMap(group => group.items.map(item => item.href));
+  assert.equal(new Set(hrefs).size, hrefs.length, 'every sidebar section href is unique');
+  for (const group of NAV_GROUPS) {
+    for (const item of group.items) assert.equal(item.page ?? group.id, group.id, `${group.id}: ${item.href}`);
+  }
+  const levelsHtml = html.match(/data-menu-page="levels"[\s\S]*?<\/ul>\s*<\/li>/)?.[0] ?? '';
+  assert.match(levelsHtml, /href="#secLevel"/);
+  assert.doesNotMatch(levelsHtml, /href="#secCalc"|href="#secRabi"/);
 });

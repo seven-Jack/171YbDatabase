@@ -41,7 +41,7 @@ export function syncPolarizationView(buttons, rule, pol) {
   if (rule) rule.innerHTML = ruleMap[pol];
 }
 
-export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC_DATA,HYPERFINE_DATA,RYDBERG_QC_TRANSITIONS=[],RYDBERG_SERIES_TRANSITIONS=[]}, {showCompactTooltip,scheduleTooltipHide}, {onChannelSelected}={}) {
+export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC_DATA,HYPERFINE_DATA,RYDBERG_QC_TRANSITIONS=[],RYDBERG_SERIES_TRANSITIONS=[]}, {showCompactTooltip,scheduleTooltipHide}, {onChannelSelected, chooseFp}={}) {
   // ---- State ----
   const store = createCalculatorStore({
     transition: null, // { id, lower, upper, ... }
@@ -70,6 +70,11 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
   const state=store.editor;
 
   function computeHfChannels(allPol) { return angularHfChannels(state, allPol); }
+  function selectedRydbergPair() {
+    if (state.transition?.n !== undefined) return getRydbergPair(state.transition.n);
+    if (state.transition?.id === 'R2') return getRydbergPair(65);
+    return [];
+  }
   function computeCGChannels() {
     const pair = getRydbergPair(state.transition?.n);
     return pair.length
@@ -103,6 +108,8 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       lower: document.getElementById('atlasMfFLower'),
       upper: document.getElementById('atlasMfFUpper'),
       pol: document.getElementById('atlasMfPolSeg'),
+      fpGroup: document.getElementById('atlasMfFpGroup'),
+      fp: document.getElementById('atlasMfFpSeg'),
       rule: document.getElementById('atlasMfRule'),
       controls: 'atlasMfCoefficientRows atlasSelectionDetails',
       actionLabel: '选择跃迁线，同步查看角向因子和通道数据',
@@ -169,6 +176,23 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     for (const view of diagramViews) {
       if (view.lower) view.lower.value = String(state.diagF_lower);
       if (view.upper) view.upper.value = String(state.diagF_upper);
+    }
+  }
+
+  function syncFpControl() {
+    const pair = selectedRydbergPair();
+    for (const view of diagramViews) {
+      if (!view.fpGroup || !view.fp) continue;
+      const show = pair.length > 1;
+      view.fpGroup.hidden = !show;
+      const buttons = [...view.fp.querySelectorAll('button[data-fp]')];
+      for (const button of buttons) {
+        const Fp = Number(button.dataset.fp);
+        const selected = show && Fp === state.F_upper;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+        button.disabled = !show || !pair.some(branch => branch.Fp === Fp);
+      }
     }
   }
 
@@ -590,11 +614,44 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
-    function drawGroup(item, fLabel, color) {
+    const branchPair = selectedRydbergPair();
+    const fpSelectable = view.key === 'atlas' && branchPair.length > 1 && typeof chooseFp === 'function';
+
+    function drawGroup(item, fLabel, color, { interactive = false, selected = false } = {}) {
       const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', `hf-mf-group ${interactive ? 'is-selectable' : 'is-static'}${selected ? ' is-selected' : ''}`);
       const centerY = item.centerY;
 
+      const levelYs = item.levels.map(lv => lv.y);
+      if (interactive) {
+        const hit = document.createElementNS(NS, 'rect');
+        hit.setAttribute('class', 'hf-mf-hit');
+        hit.setAttribute('x', '6');
+        hit.setAttribute('y', String(Math.min(...levelYs) - 10));
+        hit.setAttribute('width', String(W - 12));
+        hit.setAttribute('height', String(Math.max(...levelYs) - Math.min(...levelYs) + 20));
+        hit.setAttribute('rx', '6');
+        hit.setAttribute('fill', 'transparent');
+        hit.setAttribute('pointer-events', 'all');
+        g.appendChild(hit);
+        g.setAttribute('role', 'button');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', `末态 ${fLabel}`);
+        g.setAttribute('aria-pressed', String(selected));
+        g.setAttribute('aria-controls', view.controls);
+        const activate = () => {
+          if (state.F_upper !== item.F) chooseFp(item.F);
+        };
+        g.addEventListener('click', activate);
+        g.addEventListener('keydown', event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          if (!event.repeat) activate();
+        });
+      }
+
       const fLab = document.createElementNS(NS, 'text');
+      fLab.setAttribute('class', 'hf-mf-f-label');
       fLab.setAttribute('x', labelX);
       fLab.setAttribute('y', centerY + 4);
       fLab.setAttribute('text-anchor', 'end');
@@ -607,6 +664,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
       item.levels.forEach(lv => {
         const conn = document.createElementNS(NS, 'line');
+        conn.setAttribute('class', 'hf-mf-connector');
         conn.setAttribute('x1', labelX + 4); conn.setAttribute('x2', lineX1);
         conn.setAttribute('y1', centerY); conn.setAttribute('y2', lv.y);
         conn.setAttribute('stroke', color);
@@ -615,6 +673,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
         g.appendChild(conn);
 
         const line = document.createElementNS(NS, 'line');
+        line.setAttribute('class', 'hf-mf-level-line');
         line.setAttribute('x1', lineX1); line.setAttribute('x2', lineX2);
         line.setAttribute('y1', lv.y); line.setAttribute('y2', lv.y);
         line.setAttribute('stroke', color);
@@ -624,6 +683,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
         g.appendChild(line);
 
         const mLab = document.createElementNS(NS, 'text');
+        mLab.setAttribute('class', 'hf-mf-mlabel');
         mLab.setAttribute('x', mLabelX);
         mLab.setAttribute('y', lv.y + 3);
         mLab.setAttribute('fill', 'var(--text-1)');
@@ -637,7 +697,10 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
 
     const upColor = '#6d28d9';
     const lowColor = '#1d4ed8';
-    upperLayout2.items.forEach(it => svg.appendChild(drawGroup(it, `F′=${fStr(it.F)}`, upColor)));
+    upperLayout2.items.forEach(it => svg.appendChild(drawGroup(it, `F′=${fStr(it.F)}`, upColor, {
+      interactive: fpSelectable,
+      selected: fpSelectable && it.F === state.F_upper,
+    })));
     lowerLayout2.items.forEach(it => svg.appendChild(drawGroup(it, `F=${fStr(it.F)}`, lowColor)));
 
     const upY = {}, lowY = {};
@@ -818,6 +881,7 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
   // ---- Full recalc & render ----
   function recalc() {
     syncPolarizationButtons();
+    syncFpControl();
     // Matrix elements (effective dipole; drives Rabi-P viz via state.dEff)
     const { dEff } = computeDEff();
     state.dEff = dEff;
@@ -900,6 +964,12 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
     view.pol?.addEventListener('click', e => {
       const btn = e.target.closest('button');
       if (btn) setPolarization(btn.dataset.pol);
+    });
+    view.fp?.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-fp]');
+      if (!btn || btn.disabled || typeof chooseFp !== 'function') return;
+      const Fp = Number(btn.dataset.fp);
+      if (state.F_upper !== Fp) chooseFp(Fp);
     });
   }
 

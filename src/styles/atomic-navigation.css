@@ -13,8 +13,7 @@
 /* ---- Fixed sidebar header, scrolling menu ---- */
 .docs-sidebar { overflow: hidden; }
 .docs-sidebar-head { position: relative; z-index: 30; flex: 0 0 auto; }
-.docs-sidebar-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 8px; }
-.docs-sidebar-scroll .docs-sidebar-foot { padding-bottom: 8px; }
+.docs-sidebar-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px calc(52px + env(safe-area-inset-bottom)); }
 
 /* ---- Global search ---- */
 .docs-search input { padding-right: 42px; }
@@ -344,7 +343,6 @@
   filter: drop-shadow(0 0 0 2px #ffffff) drop-shadow(0 0 4px #1d4ed8);
 }
 #secLevel .original-filter-label { color: var(--atlas-ink-soft); }
-#atlasSpectrumNote { margin: 0 0 8px; color: var(--atlas-ink-soft); font-size: 12px; }
 .original-f-btn {
   border-color: #cbd5e1;
   background: #ffffff;

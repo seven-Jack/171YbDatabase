@@ -221,7 +221,10 @@ test('the main plot keeps wavelength ink and non-color cues when changing select
   await page.goto('./#secLevel');
   await ready(page);
   const svg = page.locator('#levelDiagram');
-  await expect(svg).toHaveAccessibleDescription(/灰线为 UV \/ IR 示意/);
+  await expect(page.locator('#atlasSpectrumNote')).toHaveCount(0);
+  await expect(svg).not.toHaveAttribute('aria-describedby', /.+/);
+  await expect(page.locator('#secLevel')).not.toContainText('线色为波长近似色');
+  await expect(svg).toHaveAccessibleName(/能级与跃迁图/);
   const readInk = () => svg.locator('.transition-line').evaluateAll(lines => Object.fromEntries(lines.map(line => {
     const segment = getComputedStyle(line.querySelector('.trans-main-line'));
     const label = line.querySelector('.wavelength-label');

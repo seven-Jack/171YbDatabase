@@ -69,7 +69,9 @@ test('65S search distinguishes adopted and archived records, exports scopes and 
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition',current);
   await row.locator('[data-data-open]').click();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition','NS-65-F12');
-  await expect(page.locator('#rydbergFp')).toHaveValue('0.5');
+  await expect(page.locator('#rydbergFp')).toHaveCount(0);
+  await expect(page.locator('#atlasMfFpSeg [data-fp="0.5"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#atlasMfFpSeg [data-fp="1.5"]')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#rydbergDiagramSelection .transition-line')).toHaveAttribute('data-id','NS-65-F12');
   await expect(page.locator('#sourcePanel')).toContainText('delivery_20261111T085031Z');
   await goIndexPage(page); // opening a row moves to the channel view on the levels page

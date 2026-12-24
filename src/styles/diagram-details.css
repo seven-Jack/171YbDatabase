@@ -120,7 +120,6 @@
 }
 
 .rydberg-selection input,
-.rydberg-selection select,
 .rydberg-search input,
 .rydberg-table button {
   color: var(--text-0);

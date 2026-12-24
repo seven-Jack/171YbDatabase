@@ -270,6 +270,12 @@
   gap: 6px;
   margin-bottom: 10px;
 }
+.atlas-mf-panel .hf-fp-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.atlas-mf-panel .hf-fp-field[hidden] { display: none; }
 .atlas-mf-panel .hf-trans-rule {
   margin-left: 0;
 }
@@ -540,6 +546,34 @@
   stroke-width: 3.4;
   filter: drop-shadow(0 0 2px rgba(29, 78, 216, .45));
 }
+/* Upper F′ manifolds double as branch switches: the whole row including its
+   label is a button, with hover/focus/selected states distinct from read-only
+   groups on fixed-F′ transitions. */
+.atlas-mf-panel .hf-mf-group { cursor: default; outline: none; }
+.atlas-mf-panel .hf-mf-group.is-static .hf-mf-f-label { fill: var(--atlas-ink-soft); }
+.atlas-mf-panel .hf-mf-group[role="button"] { cursor: pointer; }
+.atlas-mf-panel .hf-mf-group[role="button"] .hf-mf-f-label { fill: var(--atlas-ink); }
+.atlas-mf-panel .hf-mf-group[role="button"] .hf-mf-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.5;
+  transition: fill .15s, stroke .15s;
+}
+.atlas-mf-panel .hf-mf-group[role="button"]:not(.is-selected):hover .hf-mf-hit {
+  fill: rgba(29, 78, 216, .05);
+  stroke: rgba(29, 78, 216, .3);
+}
+.atlas-mf-panel .hf-mf-group[role="button"]:focus-visible .hf-mf-hit {
+  stroke: var(--atlas-blue);
+  stroke-width: 2;
+}
+.atlas-mf-panel .hf-mf-group[role="button"].is-selected .hf-mf-hit {
+  fill: rgba(29, 78, 216, .08);
+  stroke: rgba(29, 78, 216, .55);
+}
+.atlas-mf-panel .hf-mf-group[role="button"].is-selected .hf-mf-f-label { fill: var(--atlas-blue); }
+.atlas-mf-panel .hf-mf-group[role="button"].is-selected .hf-mf-level-line { stroke-width: 2.2; opacity: 1; }
+.atlas-mf-panel .hf-mf-group[role="button"].is-selected .hf-mf-connector { opacity: .55; }
 .atlas-mf-panel .hf-trans-arrow.dimmed { opacity: .28; }
 .atlas-mf-panel .hf-trans-cg.selected { fill: var(--atlas-blue); }
 .atlas-mf-panel .hf-trans-cg.dimmed { opacity: .28; }

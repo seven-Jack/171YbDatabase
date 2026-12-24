@@ -97,8 +97,8 @@ export function buildSearchIndex() {
     '偏振 mF 超精细 通道 CG Clebsch Gordan 矩阵 选择定则 π σ');
   tool('Rabi 计算', '由矩阵元、功率与束腰求解 Rabi 频率，并绘制功率曲线与二维参数图。', '#secRabi',
     'Rabi 拉比 频率 功率 束腰 计算 求解 热图 曲线');
-  tool('里德堡 nS 选择', '按主量子数 n、有效主量子数 ν 或 F′ 定位 R017 零场分支。', '#rydbergSelection',
-    '里德堡 nS 选择 n nu F′ R017 零场');
+  tool('里德堡 nS 选择', '按主量子数 n 或有效主量子数 ν 定位 R017 零场分支；末态 F′ 在 mF 分量模块切换。', '#rydbergSelection',
+    '里德堡 nS 选择 n nu 末态 F′ R017 零场');
 
   const method = (title, meta, href, keywords) => entries.push(entry('reference', 'reference', title, meta, href, {keywords}));
   method('方法与约定', '态名称、选择定则、超精细常数和里德堡建模约定。', '#secReference',

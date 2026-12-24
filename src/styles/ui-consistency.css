@@ -195,7 +195,7 @@ body .selection-context-chevron::before { content: ""; width: 6px; height: 6px; 
   #transitionPicker.explorer-catalog { gap: 12px; }
   #transitionPicker .explorer-card > .explorer-compare { min-height: 40px; }
   #atlasFilters .original-filter-group .original-f-btn { min-width: 44px; min-height: 44px; }
-  .rydberg-selection :is(input,select),
+  .rydberg-selection input,
   .rydberg-search input,
   .rydberg-table button,
   .rydberg-details summary { min-height: 44px; box-sizing: border-box; }
