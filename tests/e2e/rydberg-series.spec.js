@@ -184,7 +184,7 @@ test('the sole classification row highlights only R017 lines with the 里德堡 
   await page.locator('[data-fstrength="strong"]').click();
   await expect(line).toHaveCSS('pointer-events', 'none');
   await page.locator('#rydbergN').evaluate(input => {
-    // Verify redraw while the filter is active, without triggering the focus-driven tools jump.
+    // Verify redraw while the filter is active, without focusing the input.
     input.value = '85';
     input.dispatchEvent(new Event('input', {bubbles: true}));
   });
@@ -233,18 +233,6 @@ test('the compact branch form still validates n and ν and opens the chosen bran
   await expect(nu).toHaveAttribute('aria-describedby', 'rydbergInputMessage');
   expect(await form.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   if (hasTouch) expect((await nu.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  async function expectDiagramInView() {
-    await expect(page).toHaveURL(/#polarizationDiagram$/);
-    await expect(heading).toBeFocused();
-    await expect(heading).toBeInViewport({ratio:1});
-    await expect(context).toBeHidden();
-    await expect.poll(async () => {
-      const [title, sticky] = await Promise.all([heading.boundingBox(), page.locator('#docsTopbar:visible, .docs-breadcrumbs').first().boundingBox()]);
-      return title.y >= sticky.y + sticky.height;
-    }).toBe(true);
-    await expect(pi).toBeInViewport({ratio:1});
-    await expect(page.locator('#hfTransLines svg')).toBeInViewport();
-  }
 
   await n.fill('85');
   await expect(page.locator('#atlasMfFpGroup')).toBeVisible();
@@ -265,7 +253,11 @@ test('the compact branch form still validates n and ν and opens the chosen bran
   await expect(page.locator('#atlasMfFpSeg [data-fp="0.5"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#atlasMfCoefficientRows tr[data-key]')).toHaveCount(4);
   await n.press('Enter');
-  await expectDiagramInView();
+  await expect(n).toBeFocused();
+  await expect(page).toHaveURL(/#rydbergSelection$/);
+  await expect(page).not.toHaveURL(/#polarizationDiagram/);
+  await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
+  await expect(n).toBeInViewport();
   await expect(context).toHaveAttribute('data-selection-transition', 'NS-100-F12');
 
   await goLevelsPage(page);
@@ -284,7 +276,11 @@ test('the compact branch form still validates n and ν and opens the chosen bran
   await expect(fp12).toHaveAttribute('aria-pressed', 'true');
   await expect(context).toHaveAttribute('data-selection-transition', target.id);
   await nu.press('Enter');
-  await expectDiagramInView();
+  await expect(nu).toBeFocused();
+  await expect(page).toHaveURL(/#rydbergSelection$/);
+  await expect(page).not.toHaveURL(/#polarizationDiagram/);
+  await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
+  await expect(nu).toBeInViewport();
   await expect(n).toHaveValue('85');
   await expect(fp12).toHaveAttribute('aria-pressed', 'true');
   await expect(context).toHaveAttribute('data-selection-transition', target.id);
@@ -293,7 +289,12 @@ test('the compact branch form still validates n and ν and opens the chosen bran
   await openBranches.click();
   await nu.fill(String(target.nu));
   await nu.press('Enter');
-  await expectDiagramInView();
+  await expect(nu).toBeFocused();
+  await expect(page).not.toHaveURL(/#polarizationDiagram/);
+  await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
+  await openPolarizationDiagram(page);
+  await expect(heading).toBeVisible();
+  await expect(pi).toBeInViewport({ratio:1});
   await pi.click();
   const line = page.locator('#hfTransLines [role="button"][data-channel-key="0.5|0.5|0.5|0.5|0"]');
   // The stroked SVG line can have zero geometric width; click its center on screen.
@@ -324,6 +325,95 @@ test('superseded, invalid and cancelled inputs keep the editor in place', async 
   await expect(nu).toHaveValue(saved);
   await expect(nu).toBeFocused();
   await expect(page).toHaveURL(/#rydbergSelection$/);
+});
+
+test('valid n and ν stay on the Rydberg branch after Enter, submit, and blur', async ({ page }) => {
+  const n = page.locator('#rydbergN');
+  const nu = page.locator('#rydbergNu');
+  const form = page.locator('#rydbergSelection');
+  const line = page.locator('#rydbergDiagramSelection .transition-line');
+  const context = page.locator('#selectionContext');
+  const rows = page.locator('#atlasMfCoefficientRows tr[data-key]');
+  const fp12 = page.locator('#atlasMfFpSeg [data-fp="0.5"]');
+  const levels = page.locator('.docs-page[data-page="levels"]');
+  const tools = page.locator('.docs-page[data-page="tools"]');
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  const expectOnRydbergBranch = async input => {
+    await expect(page).not.toHaveURL(/#polarizationDiagram/);
+    await expect(levels).toBeVisible();
+    await expect(tools).toBeHidden();
+    await expect(input).toBeInViewport();
+  };
+  const expectBranch = async (id, nValue, nuValue, rowCount) => {
+    await expect(line).toHaveAttribute('data-id', id);
+    await expect(n).toHaveValue(String(nValue));
+    await expect(nu).toHaveValue(String(nuValue));
+    await expect(context).toHaveAttribute('data-selection-transition', id);
+    await expect(rows).toHaveCount(rowCount);
+  };
+
+  await page.locator('#rydbergPairRows button[data-rydberg-id="NS-65-F32"]').click();
+  await expectBranch('NS-65-F32', 65, '60.561073029', 6);
+
+  // n + Enter applies the branch and keeps focus, scroll position and the atlas page.
+  await n.scrollIntoViewIfNeeded();
+  await n.click();
+  await page.keyboard.type('85');
+  await expectBranch('NS-85-F32', 85, '80.561101041', 6);
+  const afterTypingN = await scrollY();
+  await n.press('Enter');
+  await expect(n).toBeFocused();
+  await expectOnRydbergBranch(n);
+  expect(await scrollY()).toBe(afterTypingN);
+  await expectBranch('NS-85-F32', 85, '80.561101041', 6);
+
+  // n + blur also applies in place without jumping or scrolling.
+  await page.locator('#rydbergSelection strong').click();
+  await n.click();
+  await page.keyboard.type('66');
+  await expectBranch('NS-66-F32', 66, '61.561069356', 6);
+  const beforeNBlur = await scrollY();
+  await page.locator('#rydbergSelection strong').click();
+  await expect(n).not.toBeFocused();
+  await expectOnRydbergBranch(n);
+  expect(await scrollY()).toBe(beforeNBlur);
+  await expectBranch('NS-66-F32', 66, '61.561069356', 6);
+
+  // Switch to F′=1/2, then apply a valid ν with Enter.
+  await fp12.click();
+  await expectBranch('NS-66-F12', 66, '61.1559441426', 4);
+  await nu.click();
+  await page.keyboard.type('24.5448869845');
+  await expectBranch('NS-29-F12', 29, '24.5448869845', 4);
+  const afterTypingNu = await scrollY();
+  await nu.press('Enter');
+  await expect(nu).toBeFocused();
+  await expectOnRydbergBranch(nu);
+  expect(await scrollY()).toBe(afterTypingNu);
+  await expectBranch('NS-29-F12', 29, '24.5448869845', 4);
+  await expect(fp12).toHaveAttribute('aria-pressed', 'true');
+
+  // ν + blur applies in place as well.
+  await page.locator('#rydbergSelection strong').click();
+  await nu.click();
+  await page.keyboard.type('94.6698383275');
+  await expectBranch('NS-100-F12', 100, '94.6698383275', 4);
+  const beforeNuBlur = await scrollY();
+  await page.locator('#rydbergSelection strong').click();
+  await expect(nu).not.toBeFocused();
+  await expectOnRydbergBranch(nu);
+  expect(await scrollY()).toBe(beforeNuBlur);
+  await expectBranch('NS-100-F12', 100, '94.6698383275', 4);
+
+  // Programmatic form submission also stays on the Rydberg branch.
+  await n.click();
+  await page.keyboard.type('65');
+  await expectBranch('NS-65-F12', 65, '60.1761270465', 4);
+  const beforeSubmit = await scrollY();
+  await form.evaluate(element => element.requestSubmit());
+  await expectOnRydbergBranch(n);
+  expect(await scrollY()).toBe(beforeSubmit);
+  await expectBranch('NS-65-F12', 65, '60.1761270465', 4);
 });
 
 test('restores legacy R2 and round-trips the new selected branch', async ({ page }) => {

@@ -5,7 +5,7 @@ const display = transition => [
   transition.wavelength_vac_nm.toFixed(6), transition.d_num.toExponential(6)
 ];
 
-export function initRydbergSelection({ transitions, calculator, draw, onDraw, enterPolarizationDiagram, setFpChooser }) {
+export function initRydbergSelection({ transitions, calculator, draw, onDraw, setFpChooser }) {
   const form = document.getElementById('rydbergSelection');
   const nInput = document.getElementById('rydbergN');
   const nuInput = document.getElementById('rydbergNu');
@@ -102,7 +102,8 @@ export function initRydbergSelection({ transitions, calculator, draw, onDraw, en
     else input.removeAttribute('aria-invalid');
   }
   function commitInput(input) {
-    if (readControl(input, true)) enterPolarizationDiagram();
+    // Enter and form submit validate in place; the reader stays on the Rydberg branch.
+    readControl(input, true);
   }
   for (const input of [nInput, nuInput]) {
     input.addEventListener('focus', () => {

@@ -89,13 +89,11 @@ export function start() {
     tooltips.hideTooltip();
   });
   levelDiagram.setAttribute('tabindex','-1');
-  const polarizationDiagram=document.getElementById('polarizationDiagram');
   const enterChannels=createChannelNavigation({destination:document.getElementById('secCalc'),hideTooltip:tooltips.hideTooltip});
   let diagramNavigation;
   const selectionId=initRydbergSelection({transitions:catalog.RYDBERG_SERIES_TRANSITIONS,calculator,
     draw:drawRydbergSelection,onDraw:()=>diagramNavigation?.refresh(),
-    setFpChooser(chooser){ chooseRydbergFp=chooser; },
-    enterPolarizationDiagram:createChannelNavigation({destination:polarizationDiagram,hideTooltip:tooltips.hideTooltip})});
+    setFpChooser(chooser){ chooseRydbergFp=chooser; }});
   diagramNavigation=initDiagramNavigation({svg:levelDiagram,transitions:atlasTransitions,calculator,selectionId,
     destination:document.getElementById('atlasMfPanel'),navigate:false,
     groupLabel:'¹⁷¹Yb 能级与跃迁图，选择跃迁线，同步查看 mF 分量图、系数、数据与性质。',
