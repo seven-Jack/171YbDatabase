@@ -70,6 +70,7 @@ export function start() {
   }, chooseFp(Fp){ chooseRydbergFp?.(Fp); }});
   const charts=initRabiCharts(calculator,tooltips);
   preventNumberInputWheelChanges(document.getElementById('secRabi'));
+  preventNumberInputWheelChanges(document.getElementById('rydbergSelection'));
   const tables=initDataTables(data,tooltips);
   initSourcePanel(calculator,CORE_TRANSITIONS);
   initAtlasSelection({calculator});

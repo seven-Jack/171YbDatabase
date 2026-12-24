@@ -24,8 +24,6 @@ export function initRydbergSelection({ transitions, calculator, draw, onDraw, en
   const byF = Map.groupBy(transitions, transition => transition.Fp);
   const lookup = (n, Fp) => byN.get(n)?.find(row => row.Fp === Fp);
   let active;
-  let jumpTimer;
-  const cancelJump = () => clearTimeout(jumpTimer);
 
   function row(transition, pair = false) {
     const f = rydbergFLabel(transition.Fp);
@@ -104,26 +102,25 @@ export function initRydbergSelection({ transitions, calculator, draw, onDraw, en
     else input.removeAttribute('aria-invalid');
   }
   function commitInput(input) {
-    cancelJump();
     if (readControl(input, true)) enterPolarizationDiagram();
   }
   for (const input of [nInput, nuInput]) {
-    input.addEventListener('input', event => {
-      cancelJump();
-      if (event.isComposing || !readControl(input, false)) return;
-      // Allow another digit or a correction before moving keyboard focus.
-      jumpTimer = setTimeout(() => {
-        if (document.activeElement === input) enterPolarizationDiagram();
-      }, 500);
+    input.addEventListener('focus', () => {
+      input.value = '';
+      input.removeAttribute('aria-invalid');
+      inputMessage.textContent = '';
     });
-    input.addEventListener('blur', cancelJump);
-    input.addEventListener('change', () => readControl(input, true));
+    input.addEventListener('input', event => {
+      if (event.isComposing) return;
+      readControl(input, false);
+    });
+    input.addEventListener('blur', () => {
+      // Empty or unrecorded drafts fall back to the active branch without moving.
+      if (!readControl(input, false)) syncControls(active);
+    });
     input.addEventListener('keydown', event => {
       if (event.isComposing) return;
-      if (event.key === 'Escape') {
-        cancelJump();
-        syncControls(active);
-      }
+      if (event.key === 'Escape') syncControls(active);
       if (event.key === 'Enter') {
         event.preventDefault();
         commitInput(input);
@@ -153,7 +150,6 @@ export function initRydbergSelection({ transitions, calculator, draw, onDraw, en
   calculator.onChange(state => {
     const calculationChanged = state.transition !== calculationTransition;
     calculationTransition = state.transition;
-    if (calculationChanged) cancelJump();
     legacyContext.hidden = calculationTransition?.id !== 'R2';
     const selected = byId.get(selectionId(state));
     if (!legacyContext.hidden && selected) {

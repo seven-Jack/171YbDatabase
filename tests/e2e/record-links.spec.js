@@ -88,15 +88,19 @@ test('restoring the same Rydberg workpoint clears invalid n and ν drafts', asyn
   await goLevelsPage(page);
   await n.fill('28');
   await n.press('Enter');
+  await expect(n).toHaveAttribute('aria-invalid', 'true');
   await goLevelsPage(page);
+  await expect(n).toHaveValue('66');
+  await expect(n).not.toHaveAttribute('aria-invalid', 'true');
   await nu.fill('0');
   await nu.press('Enter');
-  await goRabiPage(page);
-  await page.locator('#rpCalcP').fill('4');
-  await expect(n).toHaveValue('28');
-  await expect(nu).toHaveValue('0');
-  await expect(n).toHaveAttribute('aria-invalid', 'true');
   await expect(nu).toHaveAttribute('aria-invalid', 'true');
+  await goRabiPage(page);
+  await expect(nu).toHaveValue(savedNu);
+  await expect(nu).not.toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#rpCalcP').fill('4');
+  await expect(n).toHaveValue('66');
+  await expect(page.locator('#rydbergInputMessage')).toBeEmpty();
 
   await page.evaluate(href => { location.hash = new URL(href).hash; }, link);
   await expect(status(page)).toContainText('已恢复工作点');
