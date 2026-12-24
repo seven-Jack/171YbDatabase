@@ -466,7 +466,7 @@ test('the merged view drops the F-pair row but keeps its mF interactions and the
   await expect(page.locator('#hfDiagFUpper')).toBeVisible();
 });
 
-test('atlas angular factors follow the current F pair and match the full tools table and plotted values', async ({ page }) => {
+test('atlas coefficient table lists every polarization and F→F′ branch of the selected transition', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -475,33 +475,75 @@ test('atlas angular factors follow the current F pair and match the full tools t
   const full = page.locator('#hfCGTableBody');
   const strip = page.locator('#selectionContext');
   const graph = page.locator('#atlasMfDiagram');
+  const count = page.locator('#atlasMfCoefficientCount');
+  const readRows = body => body.locator('tr[data-key]').evaluateAll(items =>
+    items.map(row => ({ key: row.dataset.key, cells: Array.from(row.cells).map(cell => cell.textContent.trim()) })));
   const readFactors = body => body.locator('tr[data-key]').evaluateAll(items =>
     items.map(row => [row.dataset.key, row.cells[3].textContent.trim()]));
-  const checkPair = async (upper, count, fullCount) => {
+  const polarizations = list => [...new Set(list.map(row => row.cells[2]))].sort();
+  const checkComplete = async expected => {
     await expect(table).toBeVisible();
     await expect(table.getByRole('columnheader')).toHaveCount(4);
     await expect(table).not.toHaveAttribute('aria-describedby', /.+/);
     await expect(page.locator('#atlasMfCoefficientPair, #atlasMfContext, #atlasMfCoefficients .atlas-mf-context')).toHaveCount(0);
-    await expect(rows.locator('tr[data-key]')).toHaveCount(count);
-    await expect(full.locator('tr[data-key]')).toHaveCount(fullCount);
+    await expect(rows.locator('tr[data-key]')).toHaveCount(expected);
+    await expect(full.locator('tr[data-key]')).toHaveCount(expected);
+    await expect(count).toHaveText(`全部偏振 · ${expected} 条允许通道`);
     const factors = await readFactors(rows);
-    expect(factors).toEqual((await readFactors(full)).filter(([key]) => key.split('|')[2] === String(upper)));
+    // The atlas table and the full CG matrix in #secCalc share the same row set and signed values
+    // (the atlas table groups rows by F→F′ and polarization, so compare by channel key).
+    const factorMap = list => Object.fromEntries(list);
+    expect(factorMap(factors)).toEqual(factorMap(await readFactors(full)));
     const labels = Object.fromEntries(await graph.locator('.hf-trans-cg[data-key]').evaluateAll(items =>
       items.map(item => [item.dataset.key, item.textContent.trim()])));
     for (const [key, value] of factors.filter(([key]) => key in labels)) expect(labels[key]).toBe(value);
-    return factors;
+    return readRows(rows);
   };
 
   await pick(page, 'T2');
-  expect((await checkPair(0.5, 4, 10)).map(([, value]) => value)).toContain('−1/3');
+  const t2Rows = await checkComplete(10);
+  // A single ordinary transition (¹S₀→³P₁) carries both upper F′ branches and all three polarizations.
+  expect(polarizations(t2Rows)).toEqual(['π', 'σ⁺', 'σ⁻'].sort());
+  expect(t2Rows.map(row => row.cells[3])).toContain('−1/3');
+  const t2Groups = rows.locator('tr.atlas-cg-group');
+  await expect(t2Groups).toHaveCount(2);
+  await expect(t2Groups.nth(0)).toContainText('F = 1/2 → F′ = 1/2');
+  await expect(t2Groups.nth(0)).toContainText('4 条');
+  await expect(t2Groups.nth(1)).toContainText('F = 1/2 → F′ = 3/2');
+  await expect(t2Groups.nth(1)).toContainText('6 条');
+  const t2F32 = t2Rows.filter(row => row.key.split('|')[2] === '1.5');
+  expect(t2F32.map(row => row.key).sort()).toEqual([
+    '0.5|-0.5|1.5|-1.5|-1',
+    '0.5|-0.5|1.5|-0.5|0',
+    '0.5|-0.5|1.5|0.5|1',
+    '0.5|0.5|1.5|-0.5|-1',
+    '0.5|0.5|1.5|0.5|0',
+    '0.5|0.5|1.5|1.5|1',
+  ].sort());
+  expect(polarizations(t2F32)).toEqual(['π', 'σ⁺', 'σ⁻'].sort());
+  expect(t2F32.map(row => row.cells[3])).toContain('√2/3');
+
+  // Clicking a row selects its channel; the complete table stays in place.
   const t2Channel = '0.5|0.5|1.5|1.5|1';
-  await page.locator('#atlasMfPolSeg [data-pol="sigmap"]').click();
-  await graph.locator(`[data-channel-key="${t2Channel}"]`).press('Enter');
-  await checkPair(1.5, 6, 10);
+  await rows.locator(`[data-channel-key="${t2Channel}"]`).click();
   await expect(rows.locator(`[data-channel-key="${t2Channel}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows.locator(`tr[data-key="${t2Channel}"]`)).toHaveClass(/selected-cg/);
+  await expect(graph.locator(`[data-channel-key="${t2Channel}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#atlasMfRule')).toContainText('+1');
+  await expect(page.locator('#atlasMfPolSeg [data-pol="sigmap"]')).toHaveAttribute('aria-pressed', 'true');
+  await checkComplete(10);
+  // Selecting another line on the diagram moves the table highlight back to that row.
+  const t2Other = '0.5|-0.5|1.5|0.5|1';
+  await graph.locator(`[data-channel-key="${t2Other}"]`).press('Enter');
+  await expect(rows.locator(`[data-channel-key="${t2Other}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows.locator(`tr[data-key="${t2Other}"]`)).toHaveClass(/selected-cg/);
+  await expect(rows.locator(`[data-channel-key="${t2Channel}"]`)).toHaveAttribute('aria-pressed', 'false');
+  await checkComplete(10);
 
   await pick(page, 'T3');
-  expect((await checkPair(0.5, 4, 4)).map(([, value]) => value)).toContain('−√6/6');
+  const t3Rows = await checkComplete(4);
+  expect(polarizations(t3Rows)).toEqual(['π', 'σ⁺', 'σ⁻'].sort());
+  expect(t3Rows.map(row => row.cells[3])).toContain('−√6/6');
   const t3Channel = rows.locator('[data-channel-key="0.5|0.5|0.5|-0.5|-1"]');
   await t3Channel.press('Space');
   await expect(t3Channel).toBeFocused();
@@ -511,11 +553,38 @@ test('atlas angular factors follow the current F pair and match the full tools t
   await expect(strip.locator('[data-selection-channel]')).toContainText('σ⁻');
   await expect(page).toHaveURL(/#secLevel$/);
 
+  // A Rydberg transition with two F′ branches lists both branches before and after switching F′.
   await pick(page, 'NS-65-F32');
-  await checkPair(1.5, 6, 10);
-  await page.locator('#atlasMfFpSeg [data-fp="0.5"]').click();
+  await page.locator('#atlasMfPolSeg [data-pol="pi"]').click();
+  const nsRows = await checkComplete(10);
+  expect(polarizations(nsRows)).toEqual(['π', 'σ⁺', 'σ⁻'].sort());
+  const nsGroups = rows.locator('tr.atlas-cg-group');
+  await expect(nsGroups).toHaveCount(2);
+  await expect(nsGroups.nth(0)).toContainText('F = 1/2 → F′ = 1/2');
+  await expect(nsGroups.nth(0)).toContainText('4 条');
+  await expect(nsGroups.nth(1)).toContainText('F = 1/2 → F′ = 3/2');
+  await expect(nsGroups.nth(1)).toContainText('6 条');
+  await expect(nsGroups.nth(1)).toHaveClass(/is-current/);
+  const nsF32 = nsRows.filter(row => row.key.split('|')[2] === '1.5');
+  expect(nsF32).toHaveLength(6);
+  expect(polarizations(nsF32)).toEqual(['π', 'σ⁺', 'σ⁻'].sort());
+  const nsF12 = nsRows.filter(row => row.key.split('|')[2] === '0.5');
+  expect(nsF12).toHaveLength(4);
+  expect(polarizations(nsF12)).toEqual(['π', 'σ⁺', 'σ⁻'].sort());
+  // Choosing a row in the other branch switches the selected branch and highlights it.
+  const nsBranchChannel = '0.5|0.5|0.5|0.5|0';
+  await rows.locator(`[data-channel-key="${nsBranchChannel}"]`).click();
   await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F12');
-  await checkPair(0.5, 4, 10);
+  await expect(page.locator('#atlasMfFpSeg [data-fp="0.5"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(rows.locator(`[data-channel-key="${nsBranchChannel}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(graph.locator(`[data-channel-key="${nsBranchChannel}"]`)).toHaveAttribute('aria-pressed', 'true');
+  const nsRows12 = await checkComplete(10);
+  expect(nsRows12).toEqual(nsRows);
+  await expect(rows.locator('tr.atlas-cg-group').nth(0)).toHaveClass(/is-current/);
+  await page.locator('#atlasMfFpSeg [data-fp="1.5"]').click();
+  await expect(strip).toHaveAttribute('data-selection-transition', 'NS-65-F32');
+  await checkComplete(10);
+
   await page.goto('./#secCalc');
   await expect(table).toBeHidden();
   await expect(page.locator('#hfCGTable')).toBeVisible();
@@ -526,6 +595,7 @@ test('atlas angular factors follow the current F pair and match the full tools t
   await pick(page, 'T4');
   await expect(rows.locator('tr[data-key]')).toHaveCount(0);
   await expect(rows).toContainText('尚未收录按 F 分辨的超精细诱导 E1 矩阵元');
+  await expect(count).toHaveText('');
   expect(errors).toEqual([]);
 });
 
@@ -567,8 +637,13 @@ test('the mF module owns the Rydberg F′ selector and switches the diagram, coe
     items.map(item => [item.dataset.key, ...Array.from(item.cells).map(cell => cell.textContent.trim())]));
   const keysOf = table => table.map(([key]) => key.split('|')[2]);
   const table32 = await readTable();
-  expect(table32).toHaveLength(6);
-  expect(keysOf(table32).every(Fp => Fp === '1.5')).toBe(true);
+  expect(table32).toHaveLength(10);
+  // Both saved F′ branches stay in the complete table; the selector marks the current branch.
+  expect(keysOf(table32).filter(Fp => Fp === '1.5')).toHaveLength(6);
+  expect(keysOf(table32).filter(Fp => Fp === '0.5')).toHaveLength(4);
+  await expect(rows.locator('tr.atlas-cg-group').nth(1)).toContainText('F = 1/2 → F′ = 3/2');
+  await expect(rows.locator('tr.atlas-cg-group').nth(1)).toHaveClass(/is-current/);
+  await expect(rows.locator('tr.atlas-cg-group').nth(0)).not.toHaveClass(/is-current/);
   expect(await graph.locator('.hf-trans-cg[data-key]').count()).toBeGreaterThan(0);
 
   const upper32 = graph.locator('.hf-mf-group[aria-label="末态 F′=3/2"]');
@@ -594,9 +669,12 @@ test('the mF module owns the Rydberg F′ selector and switches the diagram, coe
   await expect(page.locator('#rydbergPairRows button[data-rydberg-id="NS-65-F12"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#rydbergPairRows button[data-rydberg-id="NS-65-F32"]')).toHaveAttribute('aria-pressed', 'false');
   const table12 = await readTable();
-  expect(table12).toHaveLength(4);
-  expect(keysOf(table12).every(Fp => Fp === '0.5')).toBe(true);
-  expect(table12).not.toEqual(table32);
+  expect(table12).toHaveLength(10);
+  expect(keysOf(table12).filter(Fp => Fp === '0.5')).toHaveLength(4);
+  expect(keysOf(table12).filter(Fp => Fp === '1.5')).toHaveLength(6);
+  expect(table12).toEqual(table32);
+  await expect(rows.locator('tr.atlas-cg-group').nth(0)).toHaveClass(/is-current/);
+  await expect(rows.locator('tr.atlas-cg-group').nth(1)).not.toHaveClass(/is-current/);
   await expect(graph.locator('.hf-mf-group[aria-label="末态 F′=1/2"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(graph.locator('.hf-mf-group[aria-label="末态 F′=3/2"]')).toHaveAttribute('aria-pressed', 'false');
   await expect(graph.locator('.hf-mf-group[aria-label="末态 F′=1/2"] .hf-mf-f-label'))
@@ -687,6 +765,50 @@ test('every viewport keeps main above mF and stacks data below when narrow', asy
     const wrap = document.querySelector('#atlasMfDiagram').getBoundingClientRect();
     return svg.right <= wrap.right + 1 && svg.left >= wrap.left - 1;
   })).toBe(true);
+});
+
+test('long multi-branch tables scroll inside the coefficient panel and keep the selected row visible', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440', 'Checks the wide desktop scroll container.');
+  await pick(page, 'T7');
+  const scroller = page.locator('.atlas-cg-scroll');
+  const rows = page.locator('#atlasMfCoefficientRows');
+  await expect(rows.locator('tr[data-key]')).toHaveCount(28);
+  const groups = rows.locator('tr.atlas-cg-group');
+  await expect(groups).toHaveCount(3);
+  await expect(groups.nth(0)).toContainText('F = 3/2 → F′ = 1/2');
+  await expect(groups.nth(1)).toContainText('F = 3/2 → F′ = 3/2');
+  await expect(groups.nth(2)).toContainText('F = 5/2 → F′ = 3/2');
+  await expect(groups.nth(2)).toContainText('12 条');
+  const metrics = await scroller.evaluate(el => ({
+    overflowY: getComputedStyle(el).overflowY,
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }));
+  expect(metrics.overflowY).toBe('auto');
+  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight + 1);
+  await page.locator('#atlasMfPolSeg [data-pol="pi"]').click();
+  // Choose a π channel from the last group on the diagram; its table row starts below the fold.
+  const key = '2.5|1.5|1.5|1.5|0';
+  await page.locator(`#atlasMfDiagram [data-channel-key="${key}"]`).press('Enter');
+  await expect(rows.locator(`[data-channel-key="${key}"]`)).toHaveAttribute('aria-pressed', 'true');
+  const visible = await page.evaluate(rowKey => {
+    const boxEl = document.querySelector('.atlas-cg-scroll');
+    const head = boxEl.querySelector('thead');
+    const row = boxEl.querySelector(`tr[data-key="${rowKey}"]`);
+    const box = boxEl.getBoundingClientRect();
+    const rect = row.getBoundingClientRect();
+    const headHeight = head ? head.getBoundingClientRect().height : 0;
+    return {
+      scrollTop: boxEl.scrollTop,
+      top: rect.top,
+      bottom: rect.bottom,
+      visibleTop: box.top + headHeight,
+      visibleBottom: box.bottom,
+    };
+  }, key);
+  expect(visible.scrollTop).toBeGreaterThan(0);
+  expect(visible.top).toBeGreaterThanOrEqual(visible.visibleTop - 1);
+  expect(visible.bottom).toBeLessThanOrEqual(visible.visibleBottom + 1);
 });
 
 test('360px and 320px stack both diagrams, coefficients and data without clipping or inner scrolling', async ({ page }, testInfo) => {

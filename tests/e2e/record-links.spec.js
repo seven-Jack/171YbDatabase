@@ -128,7 +128,7 @@ test('series and legacy R2 links distinguish both F′ choices and show older da
   await expect(opened.locator('#rydbergFp')).toHaveCount(0);
   await expect(opened.locator('#atlasMfFpSeg [data-fp="0.5"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(opened.locator('#atlasMfFpSeg [data-fp="1.5"]')).toHaveAttribute('aria-pressed', 'false');
-  await expect(opened.locator('#atlasMfCoefficientRows tr[data-key]')).toHaveCount(4);
+  await expect(opened.locator('#atlasMfCoefficientRows tr[data-key]')).toHaveCount(10);
   await expect(opened.locator('#rydbergLegacyContext')).toBeHidden();
   await opened.reload();
   await ready(opened);

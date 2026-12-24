@@ -251,7 +251,7 @@ test('the compact branch form still validates n and ν and opens the chosen bran
   await expect(context).toHaveAttribute('data-selection-transition', 'NS-100-F12');
   await expect(nu).toHaveValue('94.6698383275');
   await expect(page.locator('#atlasMfFpSeg [data-fp="0.5"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#atlasMfCoefficientRows tr[data-key]')).toHaveCount(4);
+  await expect(page.locator('#atlasMfCoefficientRows tr[data-key]')).toHaveCount(10);
   await n.press('Enter');
   await expect(n).toBeFocused();
   await expect(page).toHaveURL(/#rydbergSelection$/);
@@ -353,67 +353,67 @@ test('valid n and ν stay on the Rydberg branch after Enter, submit, and blur', 
   };
 
   await page.locator('#rydbergPairRows button[data-rydberg-id="NS-65-F32"]').click();
-  await expectBranch('NS-65-F32', 65, '60.561073029', 6);
+  await expectBranch('NS-65-F32', 65, '60.561073029', 10);
 
   // n + Enter applies the branch and keeps focus, scroll position and the atlas page.
   await n.scrollIntoViewIfNeeded();
   await n.click();
   await page.keyboard.type('85');
-  await expectBranch('NS-85-F32', 85, '80.561101041', 6);
+  await expectBranch('NS-85-F32', 85, '80.561101041', 10);
   const afterTypingN = await scrollY();
   await n.press('Enter');
   await expect(n).toBeFocused();
   await expectOnRydbergBranch(n);
   expect(await scrollY()).toBe(afterTypingN);
-  await expectBranch('NS-85-F32', 85, '80.561101041', 6);
+  await expectBranch('NS-85-F32', 85, '80.561101041', 10);
 
   // n + blur also applies in place without jumping or scrolling.
   await page.locator('#rydbergSelection strong').click();
   await n.click();
   await page.keyboard.type('66');
-  await expectBranch('NS-66-F32', 66, '61.561069356', 6);
+  await expectBranch('NS-66-F32', 66, '61.561069356', 10);
   const beforeNBlur = await scrollY();
   await page.locator('#rydbergSelection strong').click();
   await expect(n).not.toBeFocused();
   await expectOnRydbergBranch(n);
   expect(await scrollY()).toBe(beforeNBlur);
-  await expectBranch('NS-66-F32', 66, '61.561069356', 6);
+  await expectBranch('NS-66-F32', 66, '61.561069356', 10);
 
   // Switch to F′=1/2, then apply a valid ν with Enter.
   await fp12.click();
-  await expectBranch('NS-66-F12', 66, '61.1559441426', 4);
+  await expectBranch('NS-66-F12', 66, '61.1559441426', 10);
   await nu.click();
   await page.keyboard.type('24.5448869845');
-  await expectBranch('NS-29-F12', 29, '24.5448869845', 4);
+  await expectBranch('NS-29-F12', 29, '24.5448869845', 10);
   const afterTypingNu = await scrollY();
   await nu.press('Enter');
   await expect(nu).toBeFocused();
   await expectOnRydbergBranch(nu);
   expect(await scrollY()).toBe(afterTypingNu);
-  await expectBranch('NS-29-F12', 29, '24.5448869845', 4);
+  await expectBranch('NS-29-F12', 29, '24.5448869845', 10);
   await expect(fp12).toHaveAttribute('aria-pressed', 'true');
 
   // ν + blur applies in place as well.
   await page.locator('#rydbergSelection strong').click();
   await nu.click();
   await page.keyboard.type('94.6698383275');
-  await expectBranch('NS-100-F12', 100, '94.6698383275', 4);
+  await expectBranch('NS-100-F12', 100, '94.6698383275', 10);
   const beforeNuBlur = await scrollY();
   await page.locator('#rydbergSelection strong').click();
   await expect(nu).not.toBeFocused();
   await expectOnRydbergBranch(nu);
   expect(await scrollY()).toBe(beforeNuBlur);
-  await expectBranch('NS-100-F12', 100, '94.6698383275', 4);
+  await expectBranch('NS-100-F12', 100, '94.6698383275', 10);
 
   // Programmatic form submission also stays on the Rydberg branch.
   await n.click();
   await page.keyboard.type('65');
-  await expectBranch('NS-65-F12', 65, '60.1761270465', 4);
+  await expectBranch('NS-65-F12', 65, '60.1761270465', 10);
   const beforeSubmit = await scrollY();
   await form.evaluate(element => element.requestSubmit());
   await expectOnRydbergBranch(n);
   expect(await scrollY()).toBe(beforeSubmit);
-  await expectBranch('NS-65-F12', 65, '60.1761270465', 4);
+  await expectBranch('NS-65-F12', 65, '60.1761270465', 10);
 });
 
 test('restores legacy R2 and round-trips the new selected branch', async ({ page }) => {
@@ -528,7 +528,7 @@ test('n and ν inputs ignore wheel steps, clear on focus, restore on blur, and k
   await expect(page.locator('#rydbergDetailsTitle')).toHaveText('85S 零场分支');
   await expect(context).toHaveAttribute('data-selection-transition', 'NS-85-F32');
   await expect(fp32).toHaveAttribute('aria-pressed', 'true');
-  await expect(rows).toHaveCount(6);
+  await expect(rows).toHaveCount(10);
 
   // An invalid draft reports the error while focused and reverts on blur.
   await n.fill('28');
@@ -566,7 +566,7 @@ test('n and ν inputs ignore wheel steps, clear on focus, restore on blur, and k
   await expect(line).toHaveAttribute('data-id', 'NS-65-F12');
   await expect(page.locator('#rydbergDetailsTitle')).toHaveText('65S 零场分支');
   await expect(context).toHaveAttribute('data-selection-transition', 'NS-65-F12');
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(10);
 
   // Wheel scrolling over either input never steps the value, focused or not.
   const nBox = await n.boundingBox();
