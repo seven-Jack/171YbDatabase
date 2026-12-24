@@ -139,7 +139,7 @@ export function renderAtlasSelectionHTML(state = {}) {
 
 const activePanels = new WeakMap();
 
-export function initAtlasSelection({ calculator, host = globalThis.document?.getElementById('atlasSelectionDetails'), live = globalThis.document?.getElementById('atlasSelectionLive'), context = globalThis.document?.getElementById('atlasMfContext'), sources = globalThis.document?.getElementById('atlasSourceIndex') } = {}) {
+export function initAtlasSelection({ calculator, host = globalThis.document?.getElementById('atlasSelectionDetails'), live = globalThis.document?.getElementById('atlasSelectionLive'), sources = globalThis.document?.getElementById('atlasSourceIndex') } = {}) {
   if (!host || !calculator?.onChange) return Object.freeze({ destroy() {} });
   if (activePanels.has(host)) return activePanels.get(host);
   let lastKey = Symbol('uninitialized');
@@ -162,12 +162,6 @@ export function initAtlasSelection({ calculator, host = globalThis.document?.get
     if (live && result.announcement !== lastAnnouncement) {
       live.textContent = result.announcement;
       lastAnnouncement = result.announcement;
-    }
-    if (context) {
-      const selection = buildSelectionContext(state);
-      context.textContent = view.transition
-        ? `${selection.transitionText} · ${selection.channelText}`
-        : '选择一条跃迁，查看其允许的超精细通道。';
     }
   };
   const unsubscribe = calculator.onChange(render);

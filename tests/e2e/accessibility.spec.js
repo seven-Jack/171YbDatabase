@@ -29,7 +29,6 @@ for(const [id,key,rows] of [['T3','Enter',4],['NS-65-F32','Space',10]]){
     await expect(target).toHaveAttribute('aria-pressed','true');
     await expect(target).toBeFocused();
     await expect(page.getByTestId('current-context').locator('strong')).toContainText(`${id} ·`);
-    await expect(page.locator('#atlasMfContext')).toContainText(id);
     await expect(page.locator('#atlasSelectionDetails')).toContainText(id);
     await expect(page.locator('#atlasMfDiagram svg')).toBeVisible();
     await expect(page.locator('#hfCGTableBody tr')).toHaveCount(rows);

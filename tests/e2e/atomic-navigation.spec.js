@@ -157,7 +157,6 @@ test('atlas selection carries the same transition, channel and Rabi result acros
   await line.click();
   await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
   await expect(page.locator('#atlasSelectionDetails')).toContainText('T2');
-  await expect(page.locator('#atlasMfContext')).toContainText('T2');
   await openPolarizationDiagram(page);
   await expect(page.locator('[data-page="tools"]')).toBeVisible();
   await expect(page.getByTestId('current-context').locator('strong')).toContainText('T2 ·');
@@ -246,7 +245,7 @@ test('the main plot keeps wavelength ink and non-color cues when changing select
   await clock.press('Enter');
   await expect(clock).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#atlasMfPolSeg [data-pol="sigmap"]').click();
-  await expect(page.locator('#atlasMfContext')).toContainText('σ⁺');
+  await expect(page.locator('#selectionContext [data-selection-channel]')).toContainText('σ⁺');
   expect(await readInk()).toEqual(ink);
 });
 

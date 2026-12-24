@@ -13,7 +13,7 @@ async function pick(page, id, key = 'Enter') {
   await line.focus();
   await page.keyboard.press(key);
   await expect(line).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#atlasMfContext')).toContainText(id);
+  await expect(page.locator('#atlasMfContext')).toHaveCount(0);
   await expect(page.locator('#atlasSelectionDetails')).toContainText(id);
   await expect(page.locator('#levelDiagram .transition-line[aria-pressed="true"]')).toHaveCount(1);
 }
@@ -183,7 +183,6 @@ test('two selected transitions refresh the mF diagram and the data panel in plac
   await channel.scrollIntoViewIfNeeded();
   const channelBox = await channel.boundingBox();
   await page.mouse.click(channelBox.x + channelBox.width / 2, channelBox.y + channelBox.height / 2);
-  await expect(page.locator('#atlasMfContext')).toContainText('σ⁺');
   await expect(page.locator('#atlasSelectionDetails')).toContainText('当前通道');
   await expect(page.locator('#atlasSelectionDetails')).toContainText('mF=');
   await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
@@ -464,7 +463,6 @@ test('atlas angular factors follow the current F pair and match the full tools t
   const table = page.getByRole('table', { name: /分量系数/ });
   const rows = page.locator('#atlasMfCoefficientRows');
   const full = page.locator('#hfCGTableBody');
-  const pair = page.locator('#atlasMfCoefficientPair');
   const strip = page.locator('#selectionContext');
   const graph = page.locator('#atlasMfDiagram');
   const readFactors = body => body.locator('tr[data-key]').evaluateAll(items =>
@@ -472,7 +470,8 @@ test('atlas angular factors follow the current F pair and match the full tools t
   const checkPair = async (upper, count, fullCount) => {
     await expect(table).toBeVisible();
     await expect(table.getByRole('columnheader')).toHaveCount(4);
-    await expect(pair).toHaveText(`F = 1/2 → F′ = ${upper === 1.5 ? '3/2' : '1/2'}`);
+    await expect(table).not.toHaveAttribute('aria-describedby', /.+/);
+    await expect(page.locator('#atlasMfCoefficientPair, #atlasMfContext, #atlasMfCoefficients .atlas-mf-context')).toHaveCount(0);
     await expect(rows.locator('tr[data-key]')).toHaveCount(count);
     await expect(full.locator('tr[data-key]')).toHaveCount(fullCount);
     const factors = await readFactors(rows);

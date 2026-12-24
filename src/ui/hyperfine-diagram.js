@@ -111,7 +111,6 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
   ].filter(view => view.root);
   const elCGTableBody = document.getElementById('hfCGTableBody');
   const atlasCGTableBody = document.getElementById('atlasMfCoefficientRows');
-  const atlasCGPair = document.getElementById('atlasMfCoefficientPair');
 
   // ---- Format helpers ----
 
@@ -830,7 +829,6 @@ export function initHyperfineCalculator({CORE_LEVELS,CORE_TRANSITIONS,RYDBERG_QC
       // follows the selected record and F pair, even when the diagram shows both.
       const selectedRecord = state.transition?.n === undefined ? channels : angularChannels(state);
       const selectedPair = selectedRecord.filter(ch => ch.F === state.F_lower && ch.Fp === state.F_upper);
-      atlasCGPair.textContent = `F = ${fStr(state.F_lower)} → F′ = ${fStr(state.F_upper)}`;
       renderCGTable(atlasCGTableBody, selectedPair, true);
     }
     // Transition lines (π / σ⁺ / σ⁻)

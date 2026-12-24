@@ -31,17 +31,17 @@
 <link rel="stylesheet" href="src/styles/ui-consistency.css?v=quantum-consistency-20261029.1">
   <link rel="stylesheet" href="src/styles/diagram-details.css?v=atlas-sticky-selection-20261223.1">
   <link rel="stylesheet" href="src/styles/workspace-tooltips.css?v=quantum-direct-lines-20261029.1">
-  <link rel="stylesheet" href="src/styles/selection-context.css?v=atlas-sticky-selection-20261223.1">
+  <link rel="stylesheet" href="src/styles/selection-context.css?v=selection-contrast-20261224.1">
   <link rel="stylesheet" href="src/styles/chart-axis-controls.css?v=quantum-axis-clarity-20261029.1">
   <link rel="stylesheet" href="src/styles/evidence.css?v=clock-evidence-status-20261031.1">
   <link rel="stylesheet" href="src/styles/chart-readout.css?v=chart-readout-20261031.1">
-  <link rel="stylesheet" href="src/styles/atlas-workspace.css?v=atlas-layout-20261118.1">
+  <link rel="stylesheet" href="src/styles/atlas-workspace.css?v=selection-contrast-20261224.1">
   <link rel="stylesheet" href="src/styles/onboarding.css?v=guided-atlas-20261207.1">
   <link rel="stylesheet" href="src/styles/chart-presentation.css">
   <link rel="stylesheet" href="src/styles/research-desk.css?v=header-guide-20261207.1">
   <link rel="stylesheet" href="src/styles/docs-theme.css?v=docs-sidebar-20261216.1">
   <link rel="stylesheet" href="src/styles/docs-layout.css?v=atlas-sticky-selection-20261223.1">
-  <link rel="stylesheet" href="src/styles/apple-hig.css?v=atlas-sticky-selection-20261223.1">
+  <link rel="stylesheet" href="src/styles/apple-hig.css?v=selection-contrast-20261224.1">
   <link rel="stylesheet" href="src/styles/atomic-navigation.css?v=atlas-sticky-selection-20261223.1">
   <link rel="stylesheet" href="src/styles/database-basics.css">
   <link rel="stylesheet" href="src/wiki/wiki.css">
@@ -227,7 +227,6 @@
         <div class="workspace-panel-head">
           <h3 id="atlasMfTitle" tabindex="-1"><span>所选跃迁 · m<sub>F</sub> 分量</span></h3>
         </div>
-        <p class="atlas-mf-context" id="atlasMfContext" aria-live="polite">选择一条跃迁，查看其允许的超精细通道。</p>
         <div class="hf-trans-toolbar">
           <span class="hf-trans-hint polarization-label">偏振</span>
           <div class="hf-pol-seg hf-trans-pol" id="atlasMfPolSeg" role="group" aria-label="偏振选择">
@@ -248,9 +247,8 @@
     <section class="hf-calc-panel atlas-mf-coefficients" id="atlasMfCoefficients" aria-labelledby="atlasMfCoefficientTitle">
       <div>
         <div class="workspace-panel-head"><h3 id="atlasMfCoefficientTitle"><span>m<sub>F</sub> 分量系数</span></h3></div>
-        <p class="atlas-mf-context" id="atlasMfCoefficientPair"></p>
       </div>
-      <table class="cg-table atlas-cg-table" aria-labelledby="atlasMfCoefficientTitle" aria-describedby="atlasMfCoefficientPair">
+      <table class="cg-table atlas-cg-table" aria-labelledby="atlasMfCoefficientTitle">
         <thead>
           <tr><th scope="col">初态 m<sub>F</sub></th><th scope="col">末态 m<sub>F</sub>′</th><th scope="col">偏振</th><th scope="col">角向因子<span>M<sub>fi</sub> / d<sub>reduced</sub></span></th></tr>
         </thead>

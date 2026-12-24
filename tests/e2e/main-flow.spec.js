@@ -103,7 +103,7 @@ test('mobile atlas zoom and touch selection lead from the 556 nm line to its cha
   await atlasLine.scrollIntoViewIfNeeded();
   const atlasBounds = await atlasLine.boundingBox();
   await page.touchscreen.tap(atlasBounds.x + atlasBounds.width / 2, atlasBounds.y + atlasBounds.height / 2);
-  await expect(page.locator('#atlasMfContext')).toContainText('σ⁺');
+  await expect(page.locator('#selectionContext [data-selection-channel]')).toContainText('σ⁺');
   await expect(page.locator('#atlasSelectionDetails')).toContainText('F=1/2');
   await openPolarizationDiagram(page);
   const line = page.locator('#hfTransLines [role="button"][data-channel-key="0.5|0.5|1.5|1.5|1"]');
@@ -385,6 +385,5 @@ test('activating the plotted stroke opens its polarization channels', async ({pa
   else await page.mouse.click(point.x, point.y);
   await expect(page.locator('.docs-page[data-page="levels"]')).toBeVisible();
   await expect(page.locator('#selectionContext')).toHaveAttribute('data-selection-transition', 'T3');
-  await expect(page.locator('#atlasMfContext')).toContainText('T3');
   await expect(page.locator('#atlasMfDiagram svg')).toBeVisible();
 });
